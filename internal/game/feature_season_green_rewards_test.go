@@ -127,6 +127,8 @@ func TestSeasonGreenSkips(t *testing.T) {
 	withEvNow(t, evTestNow)
 	noCfg := seasonGreenInit(7)
 	noCfg.Object("playerServerSeasonInfo").PutInt("seasonConfigId", 0)
+	endsNow := evActivity(seasonGreenActivity)
+	endsNow.PutLong("endTime", evTestNow.UnixMilli()) // CheckIsSend's 1 s tolerance passes, the season check does not
 	noneDue := func(cmd string, p *sfs.SFSObject) *sfs.SFSObject {
 		return seasonGreenReply(15, []int32{1}, [2]int64{1, 10}, [2]int64{2, 20})
 	}
@@ -136,6 +138,8 @@ func TestSeasonGreenSkips(t *testing.T) {
 		want  string
 	}{
 		"out of season":         {evInit(30, evActivity(seasonGreenActivity)), seasonGreenS7, ""},
+		"ended season":          {evSeasonEnded(seasonGreenInit(7)), seasonGreenS7, ""}, // config 1477 still reads
+		"activity ends now":     {evWithSeason(evInit(30, endsNow), 7), seasonGreenS7, ""},
 		"no Season Green":       {evWithSeason(evInit(30), 7), seasonGreenS7, ""},
 		"not a Mummy season":    {seasonGreenInit(6), seasonGreenS7, ""},
 		"Desert season":         {seasonGreenInit(1), seasonGreenS7, ""},

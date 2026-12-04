@@ -182,6 +182,7 @@ func TestSeasonLastWarSkips(t *testing.T) {
 		want  string
 	}{
 		"out of season":         {evInit(30, evActivity(seasonLastWarActivity)), seasonLastWarS7, ""},
+		"ended season":          {evSeasonEnded(seasonLastWarInit(7, 30)), seasonLastWarS7, ""}, // config 1477 still reads
 		"no Last War activity":  {evWithSeason(evInit(30), 7), seasonLastWarS7, ""},
 		"HQ below 12":           {seasonLastWarInit(7, 11), seasonLastWarS7, ""},
 		"Desert season":         {seasonLastWarInit(1, 30), seasonLastWarS7, ""},

@@ -1074,7 +1074,7 @@ func collectCore(conn *session.GameConn, in *Init) error {
 
 	toCollect := collectibleBuildings(buildings)
 	if in.Raw != nil {
-		toCollect = readyBuildings(conn, toCollect, in, now)
+		toCollect = readyBuildings(toCollect, in, now)
 	}
 	if len(toCollect) == 0 {
 		slog.Info("no matching collectible buildings found on this account")
@@ -1133,13 +1133,14 @@ type productionLevel struct {
 // readyBuildings drops the collectible buildings the real client would not send a collect for
 // right now, so a run stops drawing 602026 "in production, please be patient" replies:
 //
-//   - a Season 6 or 7 farm (weekCardOnlyFarm) that is not a farm of the current season week card
-//     (currentWeekCardFarms); when that card can't be read, none is dropped (one Warn);
+//   - a Season 6 or 7 farm (weekCardOnlyFarm) that is not a farm of the current season week card,
+//     the active season config's week_card (currentWeekCardFarms); when that card can't be read,
+//     none is dropped (one Warn);
 //   - a season week-card farm once the season has settled (weekCardSettleTime);
 //   - a building with nothing stored yet (productionReady).
 //
 // Each skip is logged with the values that decided it.
-func readyBuildings(conn *session.GameConn, buildings []Building, in *Init, now time.Time) []Building {
+func readyBuildings(buildings []Building, in *Init, now time.Time) []Building {
 	settle := weekCardSettleTime(in)
 	var (
 		cardRead  bool
@@ -1152,7 +1153,7 @@ func readyBuildings(conn *session.GameConn, buildings []Building, in *Init, now 
 		if weekCardOnlyFarm(b.BId()) {
 			if !cardRead { // read once, and only for a run that has such a farm
 				cardRead = true
-				cardFarms, cardKnown = currentWeekCardFarms(conn, in, now)
+				cardFarms, cardKnown = currentWeekCardFarms(in, now)
 			}
 			if cardKnown && !cardFarms.has(b.BId()) {
 				slog.Info("skipping season farm: not a farm of the current season week card", "name", name, "uuid", b.Uuid())
@@ -1239,22 +1240,31 @@ func weekCardSettleTime(in *Init) int64 {
 }
 
 // currentWeekCardFarms is the current season week card's row of season_weekcard: the farms the
-// client adds to its production lines (GetAllBuildIds, ProductLineManager.lua:57-80, via
-// SeasonUtil.GetSeasonWeekCardConfig, SeasonUtil.lua:2018-2024, Lua 845) and so the only Season 6
-// or 7 farms it collects; collect bubbles exist only for that set too (BuildBubbleManager.lua:
-// 736-739). The client builds that set once per launch (theProductLineBuildsDict,
-// ProductLineManager.lua:55-62); each goclient run is a fresh login, so this reads it once per run
-// from the init push (SeasonDataManager:InitData, InitMessage.lua:22; Go does not apply a later
-// push.season.info.update, PushSeasonInfoUpdateMessage.lua:9-35).
+// client adds to its production lines and so the only Season 6 or 7 farms it collects; collect
+// bubbles exist only for that set too (BuildBubbleManager.lua:736-739, Lua 845).
 //
-// The card and where it came from are logged at Info. When the card can't be read (no open
-// week-card activity and no active season config, a config lw_season lacks or without a
-// week_card, or a card seasonWeekCardFarms lacks), ok is false after one Warn: the caller then
-// keeps every family, the behaviour before this gate, since dropping them all would also drop the
-// current season's farms. The init fields this reads (seasonConfigId, nextSeasonConfigId and the
-// season times) are static-only, not validated live.
-func currentWeekCardFarms(conn *session.GameConn, in *Init, now time.Time) (farms seasonWeekCardFarm, ok bool) {
-	card, source, why := seasonCurrentWeekCard(Activities(conn, in).All(actTypeSeasonPeriodicCard), in, now)
+// The client builds that set once (GetAllBuildIds, ProductLineManager.lua:55-80, Lua 845): it
+// caches theProductLineBuildsDict in a file-local nothing resets, and builds it while handling the
+// init push. InitMessage runs SeasonDataManager:InitData (Net/Msgs/InitMessage.lua:22), then
+// ProductLineManager:HandleInit (:52), whose ProductLineUpdate broadcast reaches
+// BuildBubbleManager:CheckShowByBubbleType and GetAllBuildIds (BuildBubbleManager.lua:5215-5220,
+// 5257-5261), and only later ActivityListDataManager:InitActivityListData (:70). So when
+// GetAllBuildIds reads the card (SeasonUtil.GetSeasonWeekCardConfig, SeasonUtil.lua:2018-2024),
+// SeasonPeriodicCardManager:GetCurWeekCardId (SeasonPeriodicCardManager.lua:115-123) finds no
+// week-card activity (228) in the still-empty list and takes the season config's week_card: an
+// open week-card activity never changes the collect set (seasonCurrentWeekCard). Each goclient
+// run is a fresh login, so this reads the card once per run from the init push; Go does not apply
+// a later push.season.info.update (PushSeasonInfoUpdateMessage.lua:9-35), and the client's cached
+// set ignores it too.
+//
+// The card and the config it came from are logged at Info. When the card can't be read (init has
+// no playerServerSeasonInfo or it makes no season config active, a config lw_season lacks or
+// without a week_card, or a card seasonWeekCardFarms lacks), ok is false after one Warn: the
+// caller then keeps every family, the behaviour before this gate, since dropping them all would
+// also drop the current season's farms. The init fields this reads (seasonConfigId,
+// nextSeasonConfigId and the season times) are static-only, not validated live.
+func currentWeekCardFarms(in *Init, now time.Time) (farms seasonWeekCardFarm, ok bool) {
+	card, source, why := seasonCurrentWeekCard(in, now)
 	if why == "" {
 		if farms, ok = seasonWeekCardFarms[card]; ok {
 			slog.Info("season week card for the collect", "weekCard", card, "from", source,
@@ -1268,62 +1278,29 @@ func currentWeekCardFarms(conn *session.GameConn, in *Init, now time.Time) (farm
 	return seasonWeekCardFarm{}, false
 }
 
-// seasonCurrentWeekCard is SeasonPeriodicCardManager:GetCurWeekCardId (SeasonPeriodicCardManager.lua:
-// 115-123, Lua 845; unchanged from Lua 835):
-//   - the first valid SeasonPeriodicCard (228) activity's para (GetOneOpenActivityByType,
-//     ActivityListDataManager.lua:1859-1870: IsValid, the show window and the HQ level,
-//     ActivityInfoData.lua:436-497), with the condition_giftbag swap (seasonWeekCardID). The
-//     client walks its activity list unordered (pairs), so when several valid ones name different
-//     cards, which one it takes is unknown and the card can't be read;
-//   - when there is none or its card is not above 0, the week_card of the season config
-//     SeasonDataManager:GetSeasonConfig returns (SeasonDataManager.lua:1030-1035): the config of
-//     init playerServerSeasonInfo the season mode makes active (seasonActiveConfigID).
+// seasonCurrentWeekCard is the card GetAllBuildIds builds the collect set from (see
+// currentWeekCardFarms): GetCurWeekCardId's fallback, the week_card of the season config
+// SeasonDataManager:GetSeasonConfig returns (SeasonDataManager.lua:1030-1035, Lua 845), the config
+// of init playerServerSeasonInfo the season mode makes active (seasonActiveConfigID): seasonConfigId
+// in season and in the halt, nextSeasonConfigId from the next season's preview. A config without
+// a week_card gives the client card 0, and it then adds no farm.
 //
-// source says where the card came from; why is set, with card 0, when it can't be read (the
-// client then has card 0 and adds no farm).
-func seasonCurrentWeekCard(acts []Activity, in *Init, now time.Time) (card int32, source, why string) {
-	nowMs, hq := now.UnixMilli(), activityHQLevel(in)
-	var first Activity
-	valid := 0
-	for _, a := range acts {
-		// stageQuestActivityValid is GetValidType == Now, which has no type-228 branch.
-		if a.Type != actTypeSeasonPeriodicCard || !stageQuestActivityValid(a, nowMs, hq) {
-			continue
-		}
-		dayStart, dayOK := in.ServerDayStart(now)
-		if !dayOK && seasonWeekCardGiftbagRE.MatchString(a.ConditionGiftbag()) {
-			return 0, "", fmt.Sprintf("activity %d has a condition_giftbag card swap, and init has no tomorrow to date it", a.ID)
-		}
-		id, ok := seasonWeekCardID(a, dayStart)
-		if !ok {
-			id = 0 // the client's card not above 0: it falls back to the config
-		}
-		if valid > 0 && id != card {
-			return 0, "", fmt.Sprintf("valid week-card activities (228) %d and %d name different cards (%d, %d); the client takes either",
-				first.ID, a.ID, card, id)
-		}
-		if valid == 0 {
-			first, card = a, id
-		}
-		valid++
-	}
-	if card > 0 {
-		return card, fmt.Sprintf("activity %d", first.ID), ""
-	}
+// source names the config the card came from; why is set, with card 0, when it can't be read.
+func seasonCurrentWeekCard(in *Init, now time.Time) (card int32, source, why string) {
 	p := in.Object("playerServerSeasonInfo")
 	if p == nil {
-		return 0, "", "no valid week-card activity (228), and init has no playerServerSeasonInfo"
+		return 0, "", "init has no playerServerSeasonInfo"
 	}
-	cfgID, mode := seasonActiveConfigID(p, nowMs)
+	cfgID, mode := seasonActiveConfigID(p, now.UnixMilli())
 	if cfgID <= 0 {
-		return 0, "", fmt.Sprintf("no valid week-card activity (228), and playerServerSeasonInfo makes no season config active (mode %d)", mode)
+		return 0, "", fmt.Sprintf("playerServerSeasonInfo makes no season config active (mode %d)", mode)
 	}
 	row, ok := seasonConfigTable[int32(cfgID)]
 	if !ok {
-		return 0, "", fmt.Sprintf("no valid week-card activity (228), and table lw_season lacks the active season config %d (mode %d)", cfgID, mode)
+		return 0, "", fmt.Sprintf("table lw_season lacks the active season config %d (mode %d)", cfgID, mode)
 	}
 	if row.weekCard <= 0 {
-		return 0, "", fmt.Sprintf("no valid week-card activity (228), and lw_season %d (mode %d) has no week_card", cfgID, mode)
+		return 0, "", fmt.Sprintf("lw_season %d (mode %d) has no week_card", cfgID, mode)
 	}
 	return row.weekCard, fmt.Sprintf("lw_season %d (mode %d)", cfgID, mode), ""
 }
