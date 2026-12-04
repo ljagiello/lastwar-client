@@ -96,8 +96,8 @@ func TestHandCopiedActivityListsMatchTheTable(t *testing.T) {
 
 // TestHandCopiedListsMatchTheDump checks the lists copied from other tables against the dump in
 // LASTWAR_TABLES (the model is coverage/work/cov-tables/check2.py and check3.py). Skipped without
-// it. Lists copied from Lua constants (railwayTruckStations, allianceDuelUnlocks, seasonMummyYards)
-// have no table to check against.
+// it. Lists copied from Lua constants (railwayTruckStations, allianceDuelUnlocks, seasonMummyYards,
+// productLineBuilds) have no table to check against.
 func TestHandCopiedListsMatchTheDump(t *testing.T) {
 	num := func(v any) int64 {
 		n, err := strconv.ParseFloat(eventDumpScalar(v), 64)
@@ -275,6 +275,29 @@ func TestHandCopiedListsMatchTheDump(t *testing.T) {
 		for bid := range cards {
 			if _, ok := collectCmdFor(bid); !ok {
 				t.Errorf("week-card farm %d has no collect command", bid)
+			}
+		}
+	})
+
+	// The core collect gates the Season 6 and 7 families on the current card's row
+	// (currentWeekCardFarms): every season_weekcard row's farm_building and farm_building_weekcard.
+	t.Run("seasonWeekCardFarms", func(t *testing.T) {
+		rows := eventTableDump(t, "season_weekcard")
+		for id, r := range rows {
+			want := seasonWeekCardFarm{card: int32(max(num(r["farm_building_weekcard"]), 0))}
+			for f := range strings.SplitSeq(eventDumpScalar(r["farm_building"]), "|") {
+				if f != "" {
+					want.farms = append(want.farms, int32(num(f)))
+				}
+			}
+			if got, ok := seasonWeekCardFarms[int32(key(id))]; !ok || got.card != want.card || !slices.Equal(got.farms, want.farms) {
+				t.Errorf("seasonWeekCardFarms[%s] = %+v, %v; season_weekcard farm_building %v, farm_building_weekcard %d",
+					id, got, ok, want.farms, want.card)
+			}
+		}
+		for id := range seasonWeekCardFarms {
+			if _, ok := rows[strconv.Itoa(int(id))]; !ok {
+				t.Errorf("seasonWeekCardFarms lists %d, which table season_weekcard lacks", id)
 			}
 		}
 	})

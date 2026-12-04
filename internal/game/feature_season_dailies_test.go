@@ -68,7 +68,7 @@ func TestEvSeasonID(t *testing.T) {
 func TestEvSeasonConfig(t *testing.T) {
 	withEvNow(t, evTestNow)
 	cfg, id, ok := evSeasonConfig(evWithSeason(evInit(1), 7))
-	if !ok || id != 1477 || cfg != (seasonConfigRow{season: 7, typ: 4, type1: 1, achievements: 9000, trends: 70}) {
+	if !ok || id != 1477 || cfg != (seasonConfigRow{season: 7, typ: 4, type1: 1, achievements: 9000, trends: 70, weekCard: 10014}) {
 		t.Errorf("S7 config = %+v, %d, %v", cfg, id, ok)
 	}
 	unknown := evWithSeason(evInit(1), 6)

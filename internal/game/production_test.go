@@ -160,7 +160,7 @@ func TestReadyBuildingsWeekCardSettleGuard(t *testing.T) {
 	}
 	for _, c := range cases {
 		var got []int64
-		for _, b := range readyBuildings(all, c.in, now) {
+		for _, b := range readyBuildings(nil, all, c.in, now) {
 			got = append(got, b.Uuid())
 		}
 		if !slices.Equal(got, c.want) {
