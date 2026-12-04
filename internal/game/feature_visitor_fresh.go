@@ -19,9 +19,10 @@ func init() {
 }
 
 // visitorQueue1Types are the queue types (Visitor.QueueType) the client keeps in Queue1, the queue
-// visitor.fresh refills: 0, 1, 5, 6, 9, 12, 18 and 20 in 1.0.370 (Scene/CityVisitor/Const.lua:10-43).
-// 9 is BattlePlanCaptive (:19, :42), new with the Season 7 Battle Plan captives.
-var visitorQueue1Types = map[int32]bool{0: true, 1: true, 5: true, 6: true, 9: true, 12: true, 18: true, 20: true}
+// visitor.fresh refills: 0, 1, 5, 6, 12, 18 and 20 in 1.0.371 (Scene/CityVisitor/Const.lua:10-43,
+// Lua 845). 9, BattlePlanCaptive (:19), was Queue1 in 1.0.370 (Lua 835 :42); 1.0.371 maps it to
+// Queue2 (Lua 845 :42), so Season 7 Battle Plan captives no longer take a Queue1 slot.
+var visitorQueue1Types = map[int32]bool{0: true, 1: true, 5: true, 6: true, 12: true, 18: true, 20: true}
 
 // effectVisitorEventFunctionOpen is VISITOR_EVENT_FUNCTION_OPEN (Global/EnumType.lua:4603).
 const effectVisitorEventFunctionOpen = "90004"

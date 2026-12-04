@@ -53,8 +53,9 @@ func captiveReply(removed *sfs.SFSArray) func(visitorRequest) *sfs.SFSObject {
 
 func TestCaptiveVisitorsIsOptIn(t *testing.T) { assertCityGapFeature(t, captiveVisitorsFeature) }
 
-// One accept can clear several captives (removedVisitorUids): the cleared ones are not sent again
-// and visitor-fresh, which runs after this feature, no longer counts them.
+// One accept can clear several captives (removedVisitorUids): the cleared ones are not sent again.
+// visitor-fresh, which runs after this feature, then refills: captives are Queue2 in 1.0.371 (Lua
+// 845 Scene/CityVisitor/Const.lua:42), so they never count against maxNum.
 func TestCaptiveVisitorsMarksEveryRemovedUid(t *testing.T) {
 	captureVisitorLog(t)
 	now := time.Now()
@@ -84,7 +85,7 @@ func TestCaptiveVisitorsMarksEveryRemovedUid(t *testing.T) {
 		}
 	}
 	if want := []string{"visitor.operate", "visitor.fresh"}; !slices.Equal(cmds, want) {
-		t.Errorf("server saw %v, want %v (one accept, then the refill of the emptied queue)", cmds, want)
+		t.Errorf("server saw %v, want %v (one accept, then the refill)", cmds, want)
 	}
 	if !slices.Equal(uids, []int64{1}) {
 		t.Errorf("accepted uids %v, want [1]", uids)

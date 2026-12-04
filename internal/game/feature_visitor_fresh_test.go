@@ -66,6 +66,10 @@ func TestVisitorFreshSendsWhenQueueHasRoom(t *testing.T) {
 		"queue2 not counted": freshTestInit(2, int32(1),
 			queuedTestVisitor(1, 2001, 0, arrived), queuedTestVisitor(2, 21001, 8, now.Add(time.Hour)),
 			queuedTestVisitor(3, 5001, 4, arrived)),
+		// BattlePlanCaptive (queue type 9, eventId 22001) is Queue2 in 1.0.371 (Lua 845
+		// Scene/CityVisitor/Const.lua:42; Queue1 in 1.0.370), so captives don't fill the queue.
+		"captives don't fill the queue": freshTestInit(2, int32(1),
+			queuedTestVisitor(1, 22001, 9, arrived), queuedTestVisitor(2, 22001, 9, arrived)),
 	}
 	for name, in := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -105,9 +109,6 @@ func TestVisitorFreshSkips(t *testing.T) {
 		"newest inside the margin": freshTestInit(5, int32(1),
 			queuedTestVisitor(1, 2001, 0, now.Add(-visitorArrivalMargin/2))),
 		"function not open": freshTestInit(5, int32(0), queuedTestVisitor(1, 2001, 0, arrived)),
-		// B14: BattlePlanCaptive (queue type 9, eventId 22001) is Queue1 in 1.0.370 (Const.lua:19, 42).
-		"captives fill the queue": freshTestInit(2, int32(1),
-			queuedTestVisitor(1, 22001, 9, arrived), queuedTestVisitor(2, 22001, 9, arrived)),
 	}
 	for name, in := range cases {
 		fake := &fakeNetErrConn{}

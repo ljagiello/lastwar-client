@@ -198,8 +198,8 @@ const MaxVisitorsUpperBound = 300
 //
 // The client keeps every list entry (InitData, CityVisitorManager.lua:344-360). maxNum bounds only
 // Queue1, the timed queue visitor.fresh refills (GetNewVisitorInfo, :190-208); Queue2 holds the
-// queue types 2, 4, 7, 8, 11 and 19 (Const.lua:27-43), a SystemGift (8) for one, so a real list
-// can be longer than maxNum. The list is therefore not cut at maxNum (visitor-fresh applies it to
+// queue types 2, 4, 7, 8, 11 and 19, and from 1.0.371 also 9, the Battle Plan captive (Const.lua:
+// 27-43, Lua 845), a SystemGift (8) for one, so a real list can be longer than maxNum. The list is therefore not cut at maxNum (visitor-fresh applies it to
 // the Queue1 count), and a list longer than maxNum is logged at Info.
 //
 // The scan stops after MaxVisitorsUpperBound RAW items, valid or not (round 26), with a Warn: a
