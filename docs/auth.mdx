@@ -26,7 +26,7 @@ A stock SFS2X `LoginRequest` (`action=1`, system controller), but every call sit
 | `gameUid` | server-assigned account id (also used as the SFS username) |
 | `serverId` | `zone` string minus its `"APS"` prefix |
 | `at` | the HTTP-obtained access token, only if non-empty |
-| `appVersion` / `versionCode` | the build identity. An access token is bound to the `packageName`/`platform`/`appVersion`/`versionCode` it was issued under (confirmed live). The 1.0.370 builds are `1.0.370`/`918` (iOS) and `1.0.370`/`1911` (Android), and `goclient` claims them by default; the iOS app captured on 2026-10-04 still sent `1.0.344`/`786`. A session config without the two fields keeps claiming `1.0.344`/`786` (iOS) or `1.0.364`/`1892` (Android) and the run warns to add them. The iOS app moved to 1.0.371/922 on 2026-12-03; a session captured from it records that build |
+| `appVersion` / `versionCode` | the build identity. An access token is bound to the `packageName`/`platform`/`appVersion`/`versionCode` it was issued under (confirmed live). The 1.0.370 builds are `1.0.370`/`918` (iOS) and `1.0.370`/`1911` (Android), and `goclient` claims them by default; the iOS app captured on 2026-10-04 still sent `1.0.344`/`786`. A session config without the two fields keeps claiming `1.0.344`/`786` (iOS) or `1.0.364`/`1892` (Android) and the run warns to add them. By 2026-12-03 the iOS app was 1.0.371/922; a session captured from it records that build |
 | `SecurityCode` | `MD5(cmdBaseTime + "4d1c383ccbedf3d98320d6ea06d8dedc" + gameUid)`, hardcoded salt |
 | `OneCode` | char-interleave of `MD5(rand32)` and `rand32` itself |
 | `CoreV` | hash chain: `MD5(reverse(base64(rand32)))` then `MD5(that + rand32)`, interleaved |

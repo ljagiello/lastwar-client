@@ -3,8 +3,9 @@ package game
 import "testing"
 
 // TestTables40863SeasonSevenRows pins Season 7 rows that tables 40863 add or change over 40413 and
-// that the season features read, so a regeneration from an older dump fails here (40413 lacks all
-// of them; 40589, which the 1.0.371 app bundles, lacks the two activity rows):
+// that the season features read, so a regeneration from an older dump fails here (40413 lacks the
+// config and activity rows and has the old trend targets; 40589, which the 1.0.371 app bundles,
+// lacks the two activity rows):
 //   - lw_season 1569-1616 are new Season 7 (MummyV2) configs, achievements group 9000 and trends
 //     group 70 (season-dailies, season-achievements); 1569 is one of them;
 //   - lw_season_trends group 70 moved its targets: 600 is 1,000,000 (was 2,000,000) and 607 is
