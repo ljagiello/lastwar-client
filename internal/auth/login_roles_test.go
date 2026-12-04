@@ -75,7 +75,7 @@ func readState(t *testing.T, path string) string {
 // binds the requested role's gameUid and name instead of the top-level ones.
 func TestLoginEmailBindsRequestedServer(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
-	push := pushWithRoles(liveShapeRole(783, "APS783", "uid-783", "Main"), liveShapeRole(72, "APS72", "uid-72", "Alt"))
+	push := pushWithRoles(liveShapeRole(2, "APS2", "uid-2", "Main"), liveShapeRole(72, "APS72", "uid-72", "Alt"))
 	push.PutUtfString("gameUserName", "Main")
 	pipe := emailFlowServer(t, push)
 
@@ -100,15 +100,15 @@ func TestLoginEmailBindsRequestedServer(t *testing.T) {
 // before.
 func TestLoginEmailWithoutServerKeepsTopLevel(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
-	pipe := emailFlowServer(t, pushWithRoles(liveShapeRole(783, "APS783", "uid-783", "Main"), liveShapeRole(72, "APS72", "uid-72", "Alt")))
+	pipe := emailFlowServer(t, pushWithRoles(liveShapeRole(2, "APS2", "uid-2", "Main"), liveShapeRole(72, "APS72", "uid-72", "Alt")))
 
 	result, err := Login(LoginOptions{Email: "player@example.com", CodePipe: pipe})
 	if err != nil {
 		t.Fatalf("Login: %v", err)
 	}
 	defer func() { _ = result.Conn.Close() }()
-	if got := readState(t, gameUidStatePath()); got != "uid-783" {
-		t.Errorf("persisted gameUid = %q, want the top-level uid-783", got)
+	if got := readState(t, gameUidStatePath()); got != "uid-2" {
+		t.Errorf("persisted gameUid = %q, want the top-level uid-2", got)
 	}
 }
 
@@ -118,7 +118,7 @@ func TestLoginEmailWithoutServerKeepsTopLevel(t *testing.T) {
 // base Login may be on disk; only the binding is withheld.)
 func TestLoginEmailUnknownServerSavesNoLoginKey(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
-	pipe := emailFlowServer(t, pushWithRoles(liveShapeRole(783, "APS783", "uid-783", "Main")))
+	pipe := emailFlowServer(t, pushWithRoles(liveShapeRole(2, "APS2", "uid-2", "Main")))
 
 	_, err := Login(LoginOptions{Email: "player@example.com", CodePipe: pipe, Server: "72"})
 	if err == nil || !strings.Contains(err.Error(), "no role on server 72") || !strings.Contains(err.Error(), "fresh LASTWAR_STATE_DIR") {
@@ -127,7 +127,7 @@ func TestLoginEmailUnknownServerSavesNoLoginKey(t *testing.T) {
 	if lk := readState(t, loginKeyStatePath()); lk != "" {
 		t.Errorf("persisted loginKey %q, want none", lk)
 	}
-	if uid := readState(t, gameUidStatePath()); uid == "uid-783" {
+	if uid := readState(t, gameUidStatePath()); uid == "uid-2" {
 		t.Errorf("persisted the account role's gameUid %q", uid)
 	}
 }
@@ -140,7 +140,7 @@ func TestLoginEmailBindsTheAccountLoginKey(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	alt := liveShapeRole(72, "APS72", "uid-72", "Alt")
 	alt.PutUtfString("loginKey", "lk-role-72")
-	pipe := emailFlowServer(t, pushWithRoles(liveShapeRole(783, "APS783", "uid-783", "Main"), alt))
+	pipe := emailFlowServer(t, pushWithRoles(liveShapeRole(2, "APS2", "uid-2", "Main"), alt))
 
 	var buf bytes.Buffer
 	orig := slog.Default()
@@ -166,14 +166,14 @@ func TestLoginEmailBindsTheAccountLoginKey(t *testing.T) {
 // of the top-level gameUid.
 func TestLoginEmailRecordsTopLevelRoleZone(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
-	pipe := emailFlowServer(t, pushWithRoles(liveShapeRole(72, "APS72", "uid-72", "Alt"), liveShapeRole(783, "APS783", "uid-783", "Main")))
+	pipe := emailFlowServer(t, pushWithRoles(liveShapeRole(72, "APS72", "uid-72", "Alt"), liveShapeRole(2, "APS2", "uid-2", "Main")))
 	result, err := Login(LoginOptions{Email: "player@example.com", CodePipe: pipe})
 	if err != nil {
 		t.Fatalf("Login: %v", err)
 	}
 	defer func() { _ = result.Conn.Close() }()
-	if got := readState(t, zoneStatePath()); got != "APS783" {
-		t.Errorf("persisted zone = %q, want the top-level role's APS783", got)
+	if got := readState(t, zoneStatePath()); got != "APS2" {
+		t.Errorf("persisted zone = %q, want the top-level role's APS2", got)
 	}
 }
 
@@ -207,7 +207,7 @@ func TestLoginEmailNoGameUidIsNoBind(t *testing.T) {
 func TestLoginFastPathIgnoresServer(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	for name, v := range map[string]string{".lastwar_goclient_device_id": "dev_n3d", ".lastwar_goclient_loginkey": "lk-account", ".lastwar_goclient_gameuid": "uid-783"} {
+	for name, v := range map[string]string{".lastwar_goclient_device_id": "dev_n3d", ".lastwar_goclient_loginkey": "lk-account", ".lastwar_goclient_gameuid": "uid-2"} {
 		if err := os.WriteFile(home+"/"+name, []byte(v), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -216,7 +216,7 @@ func TestLoginFastPathIgnoresServer(t *testing.T) {
 	host, port := testutil.SplitHostPortInt(t, addr)
 	testutil.UseFakeGSLServer(t, testutil.NewFakeGSLServer(t, gsl.LoginServerListRespon{
 		Code:       "0",
-		ServerList: []gsl.LoginServerInfo{{IP: gsl.FlexString(host), Port: testutil.FlexPort(port), Zone: "APS783", GameUid: "uid-783"}},
+		ServerList: []gsl.LoginServerInfo{{IP: gsl.FlexString(host), Port: testutil.FlexPort(port), Zone: "APS2", GameUid: "uid-2"}},
 		At:         &gsl.LoginToken{Token: "tok-1"},
 	}))
 
@@ -232,7 +232,7 @@ func TestLoginFastPathIgnoresServer(t *testing.T) {
 	if !strings.Contains(buf.String(), "ignoring -server because a loginKey is already persisted") {
 		t.Errorf("want the -server warning:\n%s", buf.String())
 	}
-	if got := readState(t, gameUidStatePath()); got != "uid-783" {
+	if got := readState(t, gameUidStatePath()); got != "uid-2" {
 		t.Errorf("persisted gameUid = %q, want it unchanged", got)
 	}
 }
@@ -244,7 +244,7 @@ func TestLoginRejectsABadServerBeforeAnyRequest(t *testing.T) {
 	orig := gsl.CheckVersionHosts
 	gsl.CheckVersionHosts = []string{"http://gsl.invalid"}
 	defer func() { gsl.CheckVersionHosts = orig }()
-	for _, bad := range []string{"APS", "State#783"} {
+	for _, bad := range []string{"APS", "State#2"} {
 		if _, err := Login(LoginOptions{Email: "player@example.com", Server: bad}); err == nil || !strings.Contains(err.Error(), "-server") {
 			t.Errorf("Server %q: err = %v, want the -server error", bad, err)
 		}

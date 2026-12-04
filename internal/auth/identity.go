@@ -134,7 +134,7 @@ type deviceIdentity struct {
 	Username  string
 	GameUid   string
 	LoginKey  string
-	// Zone is the zone of the role the -email flow bound ("APS783"), which the client caches as
+	// Zone is the zone of the role the -email flow bound ("APS1"), which the client caches as
 	// SERVER_ZONE and sends as GSL `zone` (Assembly-CSharp.decompiled.cs:77411, 77437, 1.0.370);
 	// BootstrapOwnDevice sends it. "" until a bind records one.
 	Zone string

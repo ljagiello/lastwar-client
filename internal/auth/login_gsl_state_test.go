@@ -302,7 +302,7 @@ func TestCheckVersionForClaimsTheLoginBuild(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			f := newFakeGSL(t, liveCheckVersionTables, gsl.LoginServerListRespon{})
 			testutil.UseFakeGSLServer(t, f.Server)
-			if _, _, err := CheckVersionFor(gsl.DefaultHTTPClient(), c.ios, c.app, c.code, "APS783", "dev-1"); err != nil {
+			if _, _, err := CheckVersionFor(gsl.DefaultHTTPClient(), c.ios, c.app, c.code, "APS2", "dev-1"); err != nil {
 				t.Fatal(err)
 			}
 			qs := f.checkVersionQueries()
@@ -311,7 +311,7 @@ func TestCheckVersionForClaimsTheLoginBuild(t *testing.T) {
 			}
 			want := url.Values{
 				"packageName": {c.wantPkg}, "platform": {c.wantPlatform}, "appVersion": {c.wantApp},
-				"buildId": {c.wantID}, "server": {"APS783"}, "table_env": {"table_online"},
+				"buildId": {c.wantID}, "server": {"APS2"}, "table_env": {"table_online"},
 				"gm": {"0"}, "uid": {""}, "deviceId": {""}, "returnJson": {"1"}, "unityVersion": {"440"},
 			}
 			if qs[0].Encode() != want.Encode() {
@@ -502,7 +502,7 @@ func TestBuildLoginParamsResVersion(t *testing.T) {
 	}
 	for _, c := range cases {
 		for _, iosMode := range []bool{true, false} {
-			p := BuildLoginParams(LoginParamsInput{IOSMode: iosMode, ServerID: "783", ResVersion: c.in})
+			p := BuildLoginParams(LoginParamsInput{IOSMode: iosMode, ServerID: "2", ResVersion: c.in})
 			if got := p.GetString("resVersion"); got != c.wantRes {
 				t.Errorf("IOSMode=%v ResVersion %q: resVersion = %q, want %q", iosMode, c.in, got, c.wantRes)
 			}

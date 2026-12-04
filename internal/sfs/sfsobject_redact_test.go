@@ -220,7 +220,7 @@ func TestStringRedactedFormatsAllPrimitiveArrayTypesForNonSensitiveFields(t *tes
 // redacts sensitive data reached via implicit fmt.Stringer auto-invocation.
 func TestStringRedactedMatchesStringForNonSensitiveData(t *testing.T) {
 	o := NewSFSObject()
-	o.PutUtfString("uid", "1113165390000783")
+	o.PutUtfString("uid", "1000000000000001")
 	o.PutInt("level", 5)
 	o.PutBool("collected", true)
 

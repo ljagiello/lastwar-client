@@ -49,9 +49,9 @@ func TestProductionIOSLookupGameServerFormGolden(t *testing.T) {
 		want   string
 	}{
 		{"no captured device", auth.CapturedDevice{},
-			"uuid=0123456789ABCDEF0123456789ABCDEF_n3d&airKey=lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk&loginFlag=1&country=US&is3D=1&lang=en&simOp=&platform=iOS&isSimulator=0&zone=APS783&gameuid=1234567890123&newServer=1&openCountry=US"},
+			"uuid=0123456789ABCDEF0123456789ABCDEF_n3d&airKey=lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk&loginFlag=1&country=US&is3D=1&lang=en&simOp=&platform=iOS&isSimulator=0&zone=APS1&gameuid=1234567890123&newServer=1&openCountry=US"},
 		{"captured device", auth.CapturedDevice{FromCountry: "CA", Lang: "fr"},
-			"uuid=0123456789ABCDEF0123456789ABCDEF_n3d&airKey=lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk&loginFlag=1&country=CA&is3D=1&lang=fr&simOp=&platform=iOS&isSimulator=0&zone=APS783&gameuid=1234567890123&newServer=1&openCountry=US"},
+			"uuid=0123456789ABCDEF0123456789ABCDEF_n3d&airKey=lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk&loginFlag=1&country=CA&is3D=1&lang=fr&simOp=&platform=iOS&isSimulator=0&zone=APS1&gameuid=1234567890123&newServer=1&openCountry=US"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			var plain string
@@ -70,7 +70,7 @@ func TestProductionIOSLookupGameServerFormGolden(t *testing.T) {
 					return
 				}
 				plain = string(b)
-				_, _ = fmt.Fprintf(w, `{"code":0,"serverList":[{"id":"783","ip":"c.example","port":"10783","zone":"APS783","gameUid":%q}]}`, gameUID)
+				_, _ = fmt.Fprintf(w, `{"code":0,"serverList":[{"id":"1","ip":"c.example","port":"10001","zone":"APS1","gameUid":%q}]}`, gameUID)
 			}))
 			defer server.Close()
 			u, err := url.Parse(server.URL)
@@ -81,13 +81,13 @@ func TestProductionIOSLookupGameServerFormGolden(t *testing.T) {
 
 			s, err := auth.LookupGameServer(auth.ServerLookup{
 				HTTPClient: client, GateHost: server.URL, RSAPub: &priv.PublicKey, DeviceID: deviceID,
-				IOSMode: true, Zone: "APS783", GameUid: gameUID, AccessTok: "at-test", Device: c.device,
+				IOSMode: true, Zone: "APS1", GameUid: gameUID, AccessTok: "at-test", Device: c.device,
 			})
 			if err != nil {
 				t.Fatalf("LookupGameServer: %v", err)
 			}
-			if s.IP != "c.example" || s.Port != 10783 {
-				t.Errorf("server %s:%d, want c.example:10783", s.IP, s.Port)
+			if s.IP != "c.example" || s.Port != 10001 {
+				t.Errorf("server %s:%d, want c.example:10001", s.IP, s.Port)
 			}
 			if plain != c.want {
 				t.Errorf("production iOS lookup form changed:\n got %s\nwant %s", plain, c.want)

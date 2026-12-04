@@ -12,7 +12,7 @@ import (
 	"lastwar-client/internal/sfs"
 )
 
-// The chat twins' fixtures reuse the fireworks ones: the player fwSelf on server 783 in alliance
+// The chat twins' fixtures reuse the fireworks ones: the player fwSelf on server 1 in alliance
 // fwAlliance, ally A's HQ at 347520 and ally B's at 500001 (fwRankReply).
 
 // fuBuildingOwner owns the alliance building the S0 boss chest sits on; not an alliance member.
@@ -90,7 +90,7 @@ func fuFind(server, point int64) *sfs.SFSObject {
 
 // fwCard is a post 693 (or 695) card with the card's field names (FireworkGift.lua:64-103).
 func fwCard(post int, seq int64, ago time.Duration, custom, claimers string) chat.Post {
-	return chat.Post{Type: post, RoomID: "alliance_783_" + fwAlliance, Group: chat.GroupAlliance, SeqID: seq, Sender: fwLauncher,
+	return chat.Post{Type: post, RoomID: "alliance_1_" + fwAlliance, Group: chat.GroupAlliance, SeqID: seq, Sender: fwLauncher,
 		ServerTimeMs: evTestNow.Add(-ago).UnixMilli(), CustomJSON: custom, ClientUpdateExtra: claimers}
 }
 
@@ -152,7 +152,7 @@ func TestFireworksChatClaimsTheCardsChests(t *testing.T) {
 		// 693, ten minutes old: its chest on ally A's HQ.
 		fwCard(693, 1, 10*time.Minute, `{"uuid":9101,"ownerUid":"uid-ally-aaaa1111","configId":661501,"index":0}`, "uid-x|uid-y"),
 		// 695, the S0 alliance-boss chest on an alliance building, expiring in an hour.
-		fwCard(695, 2, 5*time.Minute, fmt.Sprintf(`{"uuid":9102,"ownerUid":%q,"configId":671003,"expiredTime":%d,"pointId":612345,"serverId":783}`, fuBuildingOwner, soon), ""),
+		fwCard(695, 2, 5*time.Minute, fmt.Sprintf(`{"uuid":9102,"ownerUid":%q,"configId":671003,"expiredTime":%d,"pointId":612345,"serverId":1}`, fuBuildingOwner, soon), ""),
 		fwCard(693, 3, 9*time.Minute, `{"uuid":9101,"ownerUid":"uid-ally-aaaa1111","configId":661501}`, ""),            // the same chest again
 		fwCard(693, 4, 120*time.Minute, `{"uuid":9104,"ownerUid":"uid-ally-aaaa1111","configId":661501}`, ""),          // fireworks.k2: 120 min
 		fwCard(693, 5, time.Minute, `{"uuid":9105,"ownerUid":"uid-ally-aaaa1111","configId":661501}`, "uid-self-0001"), // claimed by the player
@@ -167,14 +167,14 @@ func TestFireworksChatClaimsTheCardsChests(t *testing.T) {
 			return p
 		}(),
 	}
-	withRPChat(t, &chat.Result{RoomID: "alliance_783_" + fwAlliance, Granted: true, Posts: posts}, nil)
+	withRPChat(t, &chat.Result{RoomID: "alliance_1_" + fwAlliance, Granted: true, Posts: posts}, nil)
 	logs := captureFwLogs(t)
 	conn, fake := startFuFireworks(t, fuFireworkTiles(), map[int64]*sfs.SFSObject{
-		9101: fuFind(783, 347520),
-		9102: fuFind(783, 612345),
-		9108: fuFind(783, 0),      // gone
-		9109: fuFind(999, 6001),   // on another server
-		9103: fuFind(783, 347520), // full on the tile
+		9101: fuFind(1, 347520),
+		9102: fuFind(1, 612345),
+		9108: fuFind(1, 0),      // gone
+		9109: fuFind(999, 6001), // on another server
+		9103: fuFind(1, 347520), // full on the tile
 	}, nil)
 	if err := runFireworksChat(conn, fuChatInit()); err != nil {
 		t.Fatal(err)
@@ -206,7 +206,7 @@ func TestFireworksChatClaimsTheCardsChests(t *testing.T) {
 	for i, b := range blocks {
 		v, _ := b.Params.Get("index")
 		idx = append(idx, v.Val.([]int32)...)
-		if b.Params.GetInt("serverId") != 783 || b.Params.Has("clearUuidSet") != (i == 0) {
+		if b.Params.GetInt("serverId") != 1 || b.Params.Has("clearUuidSet") != (i == 0) {
 			t.Errorf("block request %d: %s", i, b.Params.StringRedacted())
 		}
 	}
@@ -260,7 +260,7 @@ func TestFireworksChatFollowsFireworksInOneRun(t *testing.T) {
 		fwCard(693, 1, 10*time.Minute, `{"uuid":9001,"ownerUid":"uid-ally-aaaa1111","configId":661501}`, ""),
 		fwCard(695, 2, 5*time.Minute, fmt.Sprintf(`{"uuid":9102,"ownerUid":%q,"configId":671003}`, fuBuildingOwner), ""),
 	}
-	finds := map[int64]*sfs.SFSObject{9001: fuFind(783, 347520), 9102: fuFind(783, 612345)}
+	finds := map[int64]*sfs.SFSObject{9001: fuFind(1, 347520), 9102: fuFind(1, 612345)}
 
 	alone, aloneFake := startFuFireworks(t, tiles, finds, nil)
 	if err := runFireworks(alone, fwTestInit()); err != nil {
@@ -300,7 +300,7 @@ func TestFireworksChatFollowsFireworksInOneRun(t *testing.T) {
 func TestFireworksChatLeavesTheSharedScanAlone(t *testing.T) {
 	withEvNow(t, evTestNow)
 	tiles := fuFireworkTiles()
-	finds := map[int64]*sfs.SFSObject{9102: fuFind(783, 612345)}
+	finds := map[int64]*sfs.SFSObject{9102: fuFind(1, 612345)}
 	alone, aloneFake := startFuFireworks(t, tiles, finds, nil)
 	if err := runFireworks(alone, fwTestInit()); err != nil {
 		t.Fatal(err)
@@ -335,7 +335,7 @@ func TestFireworksChatHonoursFireworksStop(t *testing.T) {
 			withRPChat(t, &chat.Result{Granted: true, Posts: []chat.Post{
 				fwCard(695, 2, 5*time.Minute, fmt.Sprintf(`{"uuid":9102,"ownerUid":%q,"configId":671003}`, fuBuildingOwner), ""),
 			}}, nil)
-			conn, fake := startFuFireworks(t, fuFireworkTiles(), map[int64]*sfs.SFSObject{9102: fuFind(783, 612345)},
+			conn, fake := startFuFireworks(t, fuFireworkTiles(), map[int64]*sfs.SFSObject{9102: fuFind(1, 612345)},
 				func(*sfs.SFSObject) *sfs.SFSObject { return evErr(code) })
 			in := fuChatInit()
 			_ = runFireworks(conn, in)
@@ -360,7 +360,7 @@ func TestFireworksChatLookupErrorSkipsTheCard(t *testing.T) {
 	}}, nil)
 	conn, fake := startFuFireworks(t, fuFireworkTiles(), map[int64]*sfs.SFSObject{
 		9102: evErr("firework_tips_1019"),
-		9101: fuFind(783, 347520),
+		9101: fuFind(1, 347520),
 	}, nil)
 	if err := runFireworksChat(conn, fuChatInit()); err != nil {
 		t.Fatal(err)

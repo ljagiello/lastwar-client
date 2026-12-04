@@ -34,7 +34,7 @@ func pushWithRoles(roles ...*sfs.SFSObject) *sfs.SFSObject {
 	}
 	p := sfs.NewSFSObject()
 	p.PutUtfString("loginKey", "account-login-key")
-	p.PutUtfString("gameUid", "uid-783")
+	p.PutUtfString("gameUid", "uid-2")
 	p.PutSFSArray("accountArr", arr)
 	return p
 }
@@ -45,7 +45,7 @@ func TestAccountRolesReadsTheLiveShape(t *testing.T) {
 	str.PutUtfString("zone", "APS72")
 	str.PutUtfString("gameUid", "uid-72")
 	arr := sfs.NewSFSArray()
-	arr.AddSFSObject(liveShapeRole(783, "APS783", "uid-783", "Commander"))
+	arr.AddSFSObject(liveShapeRole(2, "APS2", "uid-2", "Commander"))
 	arr.AddInt(5) // not an object: skipped
 	arr.AddSFSObject(str)
 	p := sfs.NewSFSObject()
@@ -55,7 +55,7 @@ func TestAccountRolesReadsTheLiveShape(t *testing.T) {
 	if len(roles) != 2 {
 		t.Fatalf("roles = %d, want 2", len(roles))
 	}
-	if r := roles[0]; r.ServerID != "783" || r.Zone != "APS783" || r.GameUid != "uid-783" || r.Name != "Commander" {
+	if r := roles[0]; r.ServerID != "2" || r.Zone != "APS2" || r.GameUid != "uid-2" || r.Name != "Commander" {
 		t.Errorf("role 0 = %q/%q/%q/%q", r.ServerID, r.Zone, r.GameUid, r.Name)
 	}
 	if r := roles[1]; r.ServerID != "72" || r.GameUid != "uid-72" {
@@ -73,13 +73,13 @@ func TestAccountRolesReadsTheLiveShape(t *testing.T) {
 
 func TestPickRole(t *testing.T) {
 	roles := accountRoles(pushWithRoles(
-		liveShapeRole(783, "APS783", "uid-783", "A"),
+		liveShapeRole(2, "APS2", "uid-2", "A"),
 		liveShapeRole(72, "APS72", "uid-72", "B"),
 	))
-	for _, server := range []string{"783", "APS783", "aps783", " 783 "} {
+	for _, server := range []string{"2", "APS2", "aps2", " 2 "} {
 		r, err := pickRole(roles, server)
-		if err != nil || r.GameUid != "uid-783" {
-			t.Errorf("pickRole(%q) = %q, %v; want uid-783", server, r.GameUid, err)
+		if err != nil || r.GameUid != "uid-2" {
+			t.Errorf("pickRole(%q) = %q, %v; want uid-2", server, r.GameUid, err)
 		}
 	}
 	if r, err := pickRole(roles, "72"); err != nil || r.GameUid != "uid-72" {
@@ -87,20 +87,20 @@ func TestPickRole(t *testing.T) {
 	}
 
 	_, err := pickRole(roles, "999")
-	if err == nil || !strings.Contains(err.Error(), "[783 72]") {
+	if err == nil || !strings.Contains(err.Error(), "[2 72]") {
 		t.Errorf("no match: err = %v, want the account's servers listed", err)
 	}
 	if _, err := pickRole(roles, ""); err == nil {
 		t.Error("an empty server must not match a role")
 	}
 
-	dup := accountRoles(pushWithRoles(liveShapeRole(783, "APS783", "uid-a", "A"), liveShapeRole(783, "APS783", "uid-b", "B")))
-	if _, err := pickRole(dup, "783"); err == nil || !strings.Contains(err.Error(), "uid-a") {
+	dup := accountRoles(pushWithRoles(liveShapeRole(2, "APS2", "uid-a", "A"), liveShapeRole(2, "APS2", "uid-b", "B")))
+	if _, err := pickRole(dup, "2"); err == nil || !strings.Contains(err.Error(), "uid-a") {
 		t.Errorf("two roles on one server: err = %v, want both gameUids named", err)
 	}
 
-	noUid := accountRoles(pushWithRoles(liveShapeRole(783, "APS783", "", "A")))
-	if _, err := pickRole(noUid, "783"); err == nil {
+	noUid := accountRoles(pushWithRoles(liveShapeRole(2, "APS2", "", "A")))
+	if _, err := pickRole(noUid, "2"); err == nil {
 		t.Error("a role without a gameUid can't be bound")
 	}
 
@@ -114,12 +114,12 @@ func TestPickRole(t *testing.T) {
 }
 
 func TestValidServerRejectsNonNumbers(t *testing.T) {
-	for _, ok := range []string{"783", "APS783", "aps8092", " 72 "} {
+	for _, ok := range []string{"2", "APS2", "aps8092", " 72 "} {
 		if err := validServer(ok); err != nil {
 			t.Errorf("validServer(%q) = %v, want nil", ok, err)
 		}
 	}
-	for _, bad := range []string{"APS", "", "  ", "State#783", "78x", "APS-1"} {
+	for _, bad := range []string{"APS", "", "  ", "State#2", "2x", "APS-1"} {
 		if err := validServer(bad); err == nil {
 			t.Errorf("validServer(%q) = nil, want an error", bad)
 		}
@@ -152,7 +152,7 @@ func TestPickRoleMatchesEitherField(t *testing.T) {
 // TestOldUidIsRedacted: an accountArr entry's oldUid is the deviceId the role was created on, so a
 // redacted dump of the push hides it.
 func TestOldUidIsRedacted(t *testing.T) {
-	e := liveShapeRole(783, "APS783", "uid-783", "Main")
+	e := liveShapeRole(2, "APS2", "uid-2", "Main")
 	e.PutUtfString("oldUid", "secret-old-device_n3d1")
 	if out := pushWithRoles(e).StringRedacted(); strings.Contains(out, "secret-old-device_n3d1") {
 		t.Errorf("StringRedacted shows oldUid: %s", out)
@@ -167,11 +167,11 @@ func TestLogAccountRolesOmitsDeviceAndHosts(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
 	defer slog.SetDefault(orig)
 
-	e := liveShapeRole(783, "APS783", "uid-783", "SecretName")
+	e := liveShapeRole(2, "APS2", "uid-2", "SecretName")
 	e.PutUtfString("loginKey", "lk-secret-role")
 	logAccountRoles(accountRoles(pushWithRoles(e)))
 	out := buf.String()
-	for _, want := range []string{"server=783", "zone=APS783", "gameUid=uid-783", "level=35", "power=247419474", "serverName=State#783"} {
+	for _, want := range []string{"server=2", "zone=APS2", "gameUid=uid-2", "level=35", "power=247419474", "serverName=State#2"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("log lacks %s:\n%s", want, out)
 		}

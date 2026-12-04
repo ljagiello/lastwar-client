@@ -20,7 +20,7 @@ func ownDeviceGSLReply() gsl.LoginServerListRespon {
 		Code: "0", LastLoggedServer: "1",
 		ServerList: []gsl.LoginServerInfo{
 			{ID: "1", IP: "gw-1.example", Port: testutil.FlexPort(10001), Zone: "APS1", GameUid: "uid-1"},
-			{ID: "783", IP: lookupGateways, Port: testutil.FlexPort(lookupPort), Zone: lookupZone, GameUid: "uid-783"},
+			{ID: "2", IP: lookupGateways, Port: testutil.FlexPort(lookupPort), Zone: lookupZone, GameUid: "uid-2"},
 		},
 		At: &gsl.LoginToken{Token: "at-own", Time: "1791900000"},
 		Rt: &gsl.LoginToken{Token: "rt-own", Time: "1791900000"},
@@ -28,7 +28,7 @@ func ownDeviceGSLReply() gsl.LoginServerListRespon {
 }
 
 // emailBindingGameServer walks Login's email path and pushes an account with two roles: uid-1 on
-// server 1 (the top-level pick) and uid-783 on 783, whose entry carries its own loginKey. Its
+// server 1 (the top-level pick) and uid-2 on server 2, whose entry carries its own loginKey. Its
 // init carries no buildings, so a plain -email run going on into the game sits out
 // FetchBuildings' 12 s wait before exiting 0. mode "error" pushes an errorCode instead,
 // as for a refused code; "kick" pushes push.user.off, as when the account logs in elsewhere.
@@ -67,7 +67,7 @@ func emailBindingGameServer(mode string) func(*session.GameConn) {
 		for _, r := range []struct {
 			id                  int32
 			zone, uid, loginKey string
-		}{{1, "APS1", "uid-1", ""}, {783, "APS783", "uid-783", "lk-role-783"}} {
+		}{{1, "APS1", "uid-1", ""}, {2, "APS2", "uid-2", "lk-role-2"}} {
 			role := sfs.NewSFSObject()
 			role.PutInt("id", r.id)
 			role.PutUtfString("zone", r.zone)
@@ -123,7 +123,7 @@ func TestMainOwnDeviceSessionWithEmail(t *testing.T) {
 		return
 	}
 
-	bound := map[string]string{".lastwar_goclient_device_id": "dev_n3d", ".lastwar_goclient_loginkey": "lk-account", ".lastwar_goclient_gameuid": "uid-783"}
+	bound := map[string]string{".lastwar_goclient_device_id": "dev_n3d", ".lastwar_goclient_loginkey": "lk-account", ".lastwar_goclient_gameuid": "uid-2"}
 	type tc struct {
 		name, args   string
 		seed         map[string]string
@@ -139,11 +139,11 @@ func TestMainOwnDeviceSessionWithEmail(t *testing.T) {
 		wantIOS      bool   // the config's iosMode, and the iOS build
 	}
 	for _, c := range []tc{
-		{name: "fresh device, -server 783", args: "-email player@example.com -server 783",
+		{name: "fresh device, -server 2", args: "-email player@example.com -server 2",
 			wantLog: []string{"account role", "binding the role on the requested server", "device bound by email verification", "wrote own-device session config"},
 			noLog:   []string{"ignoring -email", "this device already logged in as a guest"},
-			// The 783 entry carries its own loginKey; the account's top-level one is bound anyway (AccountManager.lua:207-215, 1.0.370 audit B80).
-			wantGameUid: "uid-783", wantLoginKey: "lk-account", wantZone: lookupZone},
+			// The server 2 entry carries its own loginKey; the account's top-level one is bound anyway (AccountManager.lua:207-215, 1.0.370 audit B80).
+			wantGameUid: "uid-2", wantLoginKey: "lk-account", wantZone: lookupZone},
 		// The bind's Login and the loginKey trade both run as iOS: the first two lines are the
 		// Login's own, the third the trade's, and nothing in the run says Android.
 		{name: "fresh device, -cs-ios", args: "-email player@example.com -cs-ios",
@@ -155,37 +155,37 @@ func TestMainOwnDeviceSessionWithEmail(t *testing.T) {
 			wantLog:     []string{"account role", "device bound by email verification", "wrote own-device session config"},
 			noLog:       []string{"binding the role on the requested server"},
 			wantGameUid: "uid-1", wantLoginKey: "lk-account", wantZone: "APS1"},
-		{name: "already bound", args: "-email player@example.com -server 783", seed: bound,
+		{name: "already bound", args: "-email player@example.com -server 2", seed: bound,
 			wantLog:     []string{"ignoring -email and -server: this device is already bound", `"serverGiven":true`, "wrote own-device session config"},
 			noLog:       []string{"step 6: request email verify code", "check-version: fetch RSA pubkey and pick gate host"},
-			wantGameUid: "uid-783", wantLoginKey: "lk-account", wantZone: lookupZone, wantDeviceID: "dev_n3d"},
-		{name: "-server without -email", args: "-server 783", seed: bound,
+			wantGameUid: "uid-2", wantLoginKey: "lk-account", wantZone: lookupZone, wantDeviceID: "dev_n3d"},
+		{name: "-server without -email", args: "-server 2", seed: bound,
 			wantLog:     []string{"ignoring -server because -email is not set", "wrote own-device session config"},
-			wantGameUid: "uid-783", wantLoginKey: "lk-account", wantZone: lookupZone, wantDeviceID: "dev_n3d"},
-		{name: "reused guest (username)", args: "-email player@example.com -server 783",
+			wantGameUid: "uid-2", wantLoginKey: "lk-account", wantZone: lookupZone, wantDeviceID: "dev_n3d"},
+		{name: "reused guest (username)", args: "-email player@example.com -server 2",
 			seed:        map[string]string{".lastwar_goclient_device_id": "dev_n3d", ".lastwar_goclient_username": "guest-1"},
 			wantLog:     []string{"this device already logged in as a guest", "device bound by email verification"},
-			wantGameUid: "uid-783", wantLoginKey: "lk-account", wantZone: lookupZone, wantDeviceID: "dev_n3d"},
-		{name: "reused guest (gameUid)", args: "-email player@example.com -server 783",
+			wantGameUid: "uid-2", wantLoginKey: "lk-account", wantZone: lookupZone, wantDeviceID: "dev_n3d"},
+		{name: "reused guest (gameUid)", args: "-email player@example.com -server 2",
 			seed:        map[string]string{".lastwar_goclient_device_id": "dev_n3d", ".lastwar_goclient_gameuid": "uid-guest"},
 			wantLog:     []string{"this device already logged in as a guest", "device bound by email verification"},
-			wantGameUid: "uid-783", wantLoginKey: "lk-account", wantZone: lookupZone, wantDeviceID: "dev_n3d"},
+			wantGameUid: "uid-2", wantLoginKey: "lk-account", wantZone: lookupZone, wantDeviceID: "dev_n3d"},
 		{name: "no role on -server", args: "-email player@example.com -server 999", wantCode: 1,
 			wantLog: []string{"no role on server 999", "fresh LASTWAR_STATE_DIR"},
 			noLog:   []string{"own-device bootstrap failed", "wrote own-device session config"}},
-		{name: "code refused", args: "-email player@example.com -server 783", pushMode: "error", wantCode: 2,
+		{name: "code refused", args: "-email player@example.com -server 2", pushMode: "error", wantCode: 2,
 			wantLog: []string{"LOGIN-WITH-CODE FAILED"},
 			noLog:   []string{"own-device bootstrap failed", "wrote own-device session config"}},
-		{name: "kicked while binding", args: "-email player@example.com -server 783", pushMode: "kick", wantCode: exitCodeSessionEnded,
+		{name: "kicked while binding", args: "-email player@example.com -server 2", pushMode: "kick", wantCode: exitCodeSessionEnded,
 			wantLog: []string{"the server ended this session"},
 			noLog:   []string{"own-device bootstrap failed", "wrote own-device session config"}},
 		{name: "device identity unreadable", args: "-email player@example.com",
 			seed: map[string]string{".lastwar_goclient_device_id": "<dir>"}, wantCode: 1,
 			wantLog: []string{"load device identity failed"},
 			noLog:   []string{"step 6: request email verify code", "wrote own-device session config"}},
-		{name: "plain -email -server", args: "-email player@example.com -server 783", plain: true,
+		{name: "plain -email -server", args: "-email player@example.com -server 2", plain: true,
 			wantLog:     []string{"binding the role on the requested server"},
-			wantGameUid: "uid-783", wantLoginKey: "lk-account"},
+			wantGameUid: "uid-2", wantLoginKey: "lk-account"},
 		// The plain login reads -cs-ios too, so the flag isn't reported as ignored.
 		{name: "plain -email -cs-ios", args: "-email player@example.com -cs-ios", plain: true,
 			wantLog:     []string{`"check-version: fetch RSA pubkey and pick gate host","iosMode":true`, `"step 2: GSL getserverlist","opt":"new","platform":"iOS"`},
@@ -265,7 +265,7 @@ func TestMainOwnDeviceSessionWithEmail(t *testing.T) {
 					t.Errorf("session config build = %s/%s, want the iOS 1.0.371/922", cfg.AppVersion, cfg.VersionCode)
 				}
 			}
-			for _, secret := range []string{"lk-account", "lk-role-783", "at-own", "rt-own"} {
+			for _, secret := range []string{"lk-account", "lk-role-2", "at-own", "rt-own"} {
 				if strings.Contains(stderr, secret) {
 					t.Errorf("log contains %q; stderr=%s", secret, stderr)
 				}
@@ -285,7 +285,7 @@ func TestMainCrossServerIgnoresEmailAndServer(t *testing.T) {
 	if os.Getenv("LASTWAR_TEST_HELPER_PROCESS") == "1" {
 		t.Setenv("HOME", t.TempDir())
 		gsl.CheckVersionHosts = []string{"http://gsl.invalid"} // never the real GSL
-		os.Args = []string{"lastwar-client", "-no-config", "-cs-at", "at-x", "-email", "player@example.com", "-server", "783"}
+		os.Args = []string{"lastwar-client", "-no-config", "-cs-at", "at-x", "-email", "player@example.com", "-server", "2"}
 		Run()
 		return
 	}

@@ -107,7 +107,7 @@ func TestRunCrossServerTestCheckVersionAndCheckDeviceChange(t *testing.T) {
 
 			synctest.Test(t, func(t *testing.T) {
 				runCrossServerTest(crossServerTestOpts{
-					ip: "gw.invalid", port: 10783, zone: "APS783", gameUid: "uid-1", at: "tok-1", iosMode: c.iosMode,
+					ip: "gw.invalid", port: 10002, zone: "APS2", gameUid: "uid-1", at: "tok-1", iosMode: c.iosMode,
 					appVersion: c.appVersion, versionCode: c.versionCode,
 					httpClient: &http.Client{Transport: handlerTransport{handler}},
 					dialGame:   dial,
@@ -124,7 +124,7 @@ func TestRunCrossServerTestCheckVersionAndCheckDeviceChange(t *testing.T) {
 				t.Fatalf("check-version calls = %d, want 1 (the Login's own build only)", len(cvQueries))
 			}
 			if q := cvQueries[0]; q.Get("platform") != c.wantPlatform || q.Get("packageName") != c.wantPkg || q.Get("appVersion") != c.wantApp ||
-				q.Get("buildId") != c.wantBuildID || q.Get("server") != "APS783" || q.Get("table_env") != "table_online" || q.Get("uid") != "" || q.Get("deviceId") != "" {
+				q.Get("buildId") != c.wantBuildID || q.Get("server") != "APS2" || q.Get("table_env") != "table_online" || q.Get("uid") != "" || q.Get("deviceId") != "" {
 				t.Errorf("check-version = %v, want the anonymous %s %s/%s query", q, c.wantPlatform, c.wantApp, c.wantBuildID)
 			}
 			if gslCalls != 1 {

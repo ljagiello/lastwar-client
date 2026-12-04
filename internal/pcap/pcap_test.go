@@ -97,14 +97,14 @@ func TestParseClassicAndReassemble(t *testing.T) {
 	client, server := "192.168.1.5", "203.0.113.9"
 	frames := [][]byte{
 		// client opens the connection (SYN, no payload) at ISN 1000
-		ethIPv4TCP(t, client, server, 5555, 17783, 1000, tcpSYN, nil),
+		ethIPv4TCP(t, client, server, 5555, 17001, 1000, tcpSYN, nil),
 		// server->client: "hello" then "world", but sent OUT OF ORDER
-		ethIPv4TCP(t, server, client, 17783, 5555, 2005, tcpACK, []byte("world")), // second, arrives first
-		ethIPv4TCP(t, server, client, 17783, 5555, 2000, tcpACK, []byte("hello")), // first, arrives second
+		ethIPv4TCP(t, server, client, 17001, 5555, 2005, tcpACK, []byte("world")), // second, arrives first
+		ethIPv4TCP(t, server, client, 17001, 5555, 2000, tcpACK, []byte("hello")), // first, arrives second
 		// a full RETRANSMIT of "hello" (same seq) -- must not duplicate
-		ethIPv4TCP(t, server, client, 17783, 5555, 2000, tcpACK, []byte("hello")),
+		ethIPv4TCP(t, server, client, 17001, 5555, 2000, tcpACK, []byte("hello")),
 		// client->server payload
-		ethIPv4TCP(t, client, server, 5555, 17783, 1001, tcpACK, []byte("ping")),
+		ethIPv4TCP(t, client, server, 5555, 17001, 1001, tcpACK, []byte("ping")),
 	}
 	pkts, err := Parse(classicPcap(linkEthernet, frames...))
 	if err != nil {
@@ -137,8 +137,8 @@ func TestParseClassicAndReassemble(t *testing.T) {
 func TestParsePCAPNG(t *testing.T) {
 	client, server := "10.0.0.2", "198.51.100.7"
 	frames := [][]byte{
-		ethIPv4TCP(t, server, client, 17783, 4444, 500, tcpACK, []byte("AB")),
-		ethIPv4TCP(t, server, client, 17783, 4444, 502, tcpACK, []byte("CD")),
+		ethIPv4TCP(t, server, client, 17001, 4444, 500, tcpACK, []byte("AB")),
+		ethIPv4TCP(t, server, client, 17001, 4444, 502, tcpACK, []byte("CD")),
 	}
 	pkts, err := Parse(pcapngFile(linkEthernet, frames...))
 	if err != nil {
@@ -159,7 +159,7 @@ func TestTLSDetectionAndOrdering(t *testing.T) {
 	tlsHello := []byte{0x16, 0x03, 0x01, 0x00, 0x10}
 	frames := [][]byte{
 		ethIPv4TCP(t, "192.168.1.5", "203.0.113.1", 5000, 443, 10, tcpACK, tlsHello),
-		ethIPv4TCP(t, "192.168.1.5", "203.0.113.2", 5001, 17783, 20, tcpACK, []byte{0x80, 0x00, 0x01}),
+		ethIPv4TCP(t, "192.168.1.5", "203.0.113.2", 5001, 17001, 20, tcpACK, []byte{0x80, 0x00, 0x01}),
 	}
 	pkts, _ := Parse(classicPcap(linkEthernet, frames...))
 	convs := Conversations(pkts)
@@ -342,8 +342,8 @@ func TestClientInference(t *testing.T) {
 	priv, pub := "192.168.1.7", "203.0.113.4"
 	// no SYN captured; one endpoint is private -> inferred as client
 	frames := [][]byte{
-		eth(ethIPv4, ipv4TCP(t, priv, pub, 5, 17783, 100, tcpACK, []byte("q"))),
-		eth(ethIPv4, ipv4TCP(t, pub, priv, 17783, 5, 200, tcpACK, []byte("r"))),
+		eth(ethIPv4, ipv4TCP(t, priv, pub, 5, 17001, 100, tcpACK, []byte("q"))),
+		eth(ethIPv4, ipv4TCP(t, pub, priv, 17001, 5, 200, tcpACK, []byte("r"))),
 	}
 	c := Conversations(mustParse(t, classicPcap(linkEthernet, frames...)))[0]
 

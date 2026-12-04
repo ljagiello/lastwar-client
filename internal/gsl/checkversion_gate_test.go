@@ -121,7 +121,7 @@ func TestCheckVersionAsAsksEarlyAccessHosts(t *testing.T) {
 	EACheckVersionHosts = []string{server.URL}
 	defer func() { EACheckVersionHosts = origEA }()
 
-	_, host, err := CheckVersionAs(client, productionIOSBuild, "APS783", "device-21_n3d")
+	_, host, err := CheckVersionAs(client, productionIOSBuild, "APS1", "device-21_n3d")
 	if err != nil {
 		t.Fatalf("CheckVersionAs: %v", err)
 	}
@@ -150,7 +150,7 @@ func TestCheckVersionAsForcedUpdateStops(t *testing.T) {
 			CheckVersionHosts = []string{first.URL, second.URL}
 			defer func() { CheckVersionHosts = orig }()
 
-			cv, host, err := CheckVersionAs(DefaultHTTPClient(), productionIOSBuild, "APS783", "dev")
+			cv, host, err := CheckVersionAs(DefaultHTTPClient(), productionIOSBuild, "APS1", "dev")
 			if !errors.Is(err, ErrForcedUpdate) {
 				t.Fatalf("err = %v, want ErrForcedUpdate", err)
 			}
@@ -173,7 +173,7 @@ func TestCheckVersionAsUpdateTypesThatProceed(t *testing.T) {
 		}))
 		orig := CheckVersionHosts
 		CheckVersionHosts = []string{server.URL}
-		_, _, err := CheckVersionAs(DefaultHTTPClient(), productionIOSBuild, "APS783", "dev")
+		_, _, err := CheckVersionAs(DefaultHTTPClient(), productionIOSBuild, "APS1", "dev")
 		CheckVersionHosts = orig
 		server.Close()
 		if err != nil {

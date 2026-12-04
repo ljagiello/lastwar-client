@@ -25,8 +25,8 @@ import (
 // The game server a lookup returns in these tests: the zone's three gateways on its current port.
 const (
 	lookupGateways = "gw-a.example|gw-b.example|gw-c.example"
-	lookupPort     = 10783
-	lookupZone     = "APS783"
+	lookupPort     = 10002
+	lookupZone     = "APS2"
 	lookupGameUid  = "uid-1"
 )
 
@@ -34,7 +34,7 @@ func lookupReply() gsl.LoginServerListRespon {
 	return gsl.LoginServerListRespon{
 		Code: "0",
 		ServerList: []gsl.LoginServerInfo{
-			{ID: "783", IP: lookupGateways, Port: testutil.FlexPort(lookupPort), Zone: lookupZone, GameUid: lookupGameUid},
+			{ID: "2", IP: lookupGateways, Port: testutil.FlexPort(lookupPort), Zone: lookupZone, GameUid: lookupGameUid},
 		},
 	}
 }
@@ -109,7 +109,7 @@ func TestRunCrossServerTestLooksUpMissingAddress(t *testing.T) {
 	lookups := countGetServerList(client)
 	zoneSeen := make(chan string, 1)
 	dial, dialed := recordingDial(map[string]func(*session.GameConn){
-		"gw-a.example:10783": session.FakeInitPushServer(zoneSeen),
+		"gw-a.example:10002": session.FakeInitPushServer(zoneSeen),
 	})
 	cfgPath := t.TempDir() + "/session.json"
 
@@ -124,8 +124,8 @@ func TestRunCrossServerTestLooksUpMissingAddress(t *testing.T) {
 	if n := lookups(); n != 1 {
 		t.Errorf("getserverlist requests = %d, want 1", n)
 	}
-	if got := dialed(); len(got) != 1 || got[0] != "gw-a.example:10783" {
-		t.Errorf("dialed %v, want [gw-a.example:10783]", got)
+	if got := dialed(); len(got) != 1 || got[0] != "gw-a.example:10002" {
+		t.Errorf("dialed %v, want [gw-a.example:10002]", got)
 	}
 	if z := <-zoneSeen; z != lookupZone {
 		t.Errorf("Login zone = %q, want the looked-up %q", z, lookupZone)
@@ -181,8 +181,8 @@ func TestRunCrossServerTestIOSLookupUsesTheIOSCheckVersion(t *testing.T) {
 		t.Errorf("lookup form platform=%q zone=%q gameuid=%q, want iOS %s %s (an empty form wasn't sealed with the check-version key)",
 			f.Get("platform"), f.Get("zone"), f.Get("gameuid"), lookupZone, lookupGameUid)
 	}
-	if d := dialed(); len(d) != 1 || d[0] != "gw-a.example:10783" {
-		t.Errorf("dialed %v, want [gw-a.example:10783]", d)
+	if d := dialed(); len(d) != 1 || d[0] != "gw-a.example:10002" {
+		t.Errorf("dialed %v, want [gw-a.example:10002]", d)
 	}
 }
 
@@ -198,15 +198,15 @@ func TestRunCrossServerTestLooksUpBeforeEveryLogin(t *testing.T) {
 		wantDial   string
 		wantSaveIP string // "" = the session config isn't written
 	}{
-		{"GSL lists another server", lookupReply(), "gw-a.example:10783", lookupGateways},
-		{"GSL refuses (211)", gsl.LoginServerListRespon{Code: "211"}, "10.0.0.1:17783", ""},
-		{"GSL lists no server (E120)", gsl.LoginServerListRespon{Code: "0"}, "10.0.0.1:17783", ""},
+		{"GSL lists another server", lookupReply(), "gw-a.example:10002", lookupGateways},
+		{"GSL refuses (211)", gsl.LoginServerListRespon{Code: "211"}, "10.0.0.1:17002", ""},
+		{"GSL lists no server (E120)", gsl.LoginServerListRespon{Code: "0"}, "10.0.0.1:17002", ""},
 		// An entry without the role's gameUid is GSL's lastLoggedServer or first entry, not the
 		// role's server: the configured address stays.
 		{"GSL lists another server without the role's gameUid", gsl.LoginServerListRespon{
 			Code:       "0",
 			ServerList: []gsl.LoginServerInfo{{ID: "901", IP: "other.example", Port: testutil.FlexPort(10901), Zone: "APS901"}},
-		}, "10.0.0.1:17783", ""},
+		}, "10.0.0.1:17002", ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -218,7 +218,7 @@ func TestRunCrossServerTestLooksUpBeforeEveryLogin(t *testing.T) {
 
 			synctest.Test(t, func(t *testing.T) {
 				runCrossServerTest(crossServerTestOpts{
-					ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
+					ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
 					configSavePath: cfgPath, httpClient: client, dialGame: dial,
 				})
 				synctest.Wait()
@@ -249,7 +249,7 @@ func TestRunCrossServerTestLooksUpBeforeEveryLogin(t *testing.T) {
 func lookupTokensReply() gsl.LoginServerListRespon {
 	return gsl.LoginServerListRespon{
 		Code:       "0",
-		ServerList: []gsl.LoginServerInfo{{ID: "783", IP: "10.0.0.1", Port: testutil.FlexPort(17783), Zone: lookupZone, GameUid: lookupGameUid}},
+		ServerList: []gsl.LoginServerInfo{{ID: "2", IP: "10.0.0.1", Port: testutil.FlexPort(17002), Zone: lookupZone, GameUid: lookupGameUid}},
 		At:         &gsl.LoginToken{Token: "at-gsl", Time: "1791900000"},
 		Rt:         &gsl.LoginToken{Token: "rt-gsl", Time: "1791900001"},
 	}
@@ -263,12 +263,12 @@ func TestRunCrossServerTestAdoptsLookupTokens(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	client := testutil.UseInMemoryGSL(t, lookupTokensReply())
 	var seen loginAts
-	dial, dialed := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17783": tokenCheckingServer("at-gsl", &seen)})
-	cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17783, Zone: lookupZone, GameUid: lookupGameUid, AccessToken: "at-1"})
+	dial, dialed := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17002": tokenCheckingServer("at-gsl", &seen)})
+	cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17002, Zone: lookupZone, GameUid: lookupGameUid, AccessToken: "at-1"})
 
 	synctest.Test(t, func(t *testing.T) {
 		runCrossServerTest(crossServerTestOpts{
-			ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
+			ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
 			configSavePath: cfgPath, httpClient: client, dialGame: dial,
 		})
 		synctest.Wait()
@@ -277,8 +277,8 @@ func TestRunCrossServerTestAdoptsLookupTokens(t *testing.T) {
 	if got := seen.get(); fmt.Sprint(got) != "[at-gsl]" {
 		t.Errorf("Login access tokens = %v, want [at-gsl]", got)
 	}
-	if got := dialed(); fmt.Sprint(got) != "[10.0.0.1:17783]" {
-		t.Errorf("dialed %v, want [10.0.0.1:17783]", got)
+	if got := dialed(); fmt.Sprint(got) != "[10.0.0.1:17002]" {
+		t.Errorf("dialed %v, want [10.0.0.1:17002]", got)
 	}
 	cfg := readSessionConfig(t, cfgPath)
 	if cfg.AccessToken != "at-gsl" || cfg.AccessTokenTime != 1791900000 || cfg.RefreshToken != "rt-gsl" || cfg.RefreshTokenTime != 1791900001 || cfg.IP != "10.0.0.1" {
@@ -298,8 +298,8 @@ func TestRunCrossServerTestFallsBackToTheConfiguredLogin(t *testing.T) {
 	listedWithAt.At = &gsl.LoginToken{Token: "at-gsl", Time: "1791900000"}
 	listedRefuse := func(configured func(*session.GameConn)) map[string]func(*session.GameConn) {
 		return map[string]func(*session.GameConn){
-			"gw-a.example:10783": nil, "gw-b.example:10783": nil, "gw-c.example:10783": nil,
-			"10.0.0.1:17783": configured,
+			"gw-a.example:10002": nil, "gw-b.example:10002": nil, "gw-c.example:10002": nil,
+			"10.0.0.1:17002": configured,
 		}
 	}
 	cases := []struct {
@@ -314,23 +314,23 @@ func TestRunCrossServerTestFallsBackToTheConfiguredLogin(t *testing.T) {
 	}{
 		{"listed gateways refuse", lookupReply(), func(seen *loginAts) map[string]func(*session.GameConn) {
 			return listedRefuse(tokenCheckingServer("at-1", seen))
-		}, "[gw-a.example:10783 gw-b.example:10783 gw-c.example:10783 10.0.0.1:17783]", "[at-1]", "", "", 0},
+		}, "[gw-a.example:10002 gw-b.example:10002 gw-c.example:10002 10.0.0.1:17002]", "[at-1]", "", "", 0},
 		{"listed gateways refuse, the configured address refuses the handed-back token", listedWithAt, func(seen *loginAts) map[string]func(*session.GameConn) {
 			return listedRefuse(tokenCheckingServer("at-1", seen))
-		}, "[gw-a.example:10783 gw-b.example:10783 gw-c.example:10783 10.0.0.1:17783 10.0.0.1:17783]", "[at-gsl at-1]", "", "", 0},
+		}, "[gw-a.example:10002 gw-b.example:10002 gw-c.example:10002 10.0.0.1:17002 10.0.0.1:17002]", "[at-gsl at-1]", "", "", 0},
 		{"listed gateways refuse, the configured address takes the handed-back token", listedWithAt, func(seen *loginAts) map[string]func(*session.GameConn) {
 			return listedRefuse(tokenCheckingServer("at-gsl", seen))
-		}, "[gw-a.example:10783 gw-b.example:10783 gw-c.example:10783 10.0.0.1:17783]", "[at-gsl]", "at-gsl", "rt-1", 1791900000},
+		}, "[gw-a.example:10002 gw-b.example:10002 gw-c.example:10002 10.0.0.1:17002]", "[at-gsl]", "at-gsl", "rt-1", 1791900000},
 		{"handed-back token refused", gsl.LoginServerListRespon{
 			Code:       "0",
-			ServerList: []gsl.LoginServerInfo{{ID: "783", IP: "10.0.0.1", Port: testutil.FlexPort(17783), Zone: lookupZone, GameUid: lookupGameUid}},
+			ServerList: []gsl.LoginServerInfo{{ID: "2", IP: "10.0.0.1", Port: testutil.FlexPort(17002), Zone: lookupZone, GameUid: lookupGameUid}},
 			At:         &gsl.LoginToken{Token: "at-gsl", Time: "1791900000"},
 		}, func(seen *loginAts) map[string]func(*session.GameConn) {
-			return map[string]func(*session.GameConn){"10.0.0.1:17783": tokenCheckingServer("at-1", seen)}
-		}, "[10.0.0.1:17783 10.0.0.1:17783]", "[at-gsl at-1]", "", "", 0},
+			return map[string]func(*session.GameConn){"10.0.0.1:17002": tokenCheckingServer("at-1", seen)}
+		}, "[10.0.0.1:17002 10.0.0.1:17002]", "[at-gsl at-1]", "", "", 0},
 		{"handed-back token refused, refresh token rotated", lookupTokensReply(), func(seen *loginAts) map[string]func(*session.GameConn) {
-			return map[string]func(*session.GameConn){"10.0.0.1:17783": tokenCheckingServer("at-1", seen)}
-		}, "[10.0.0.1:17783 10.0.0.1:17783]", "[at-gsl at-1]", "at-1", "rt-gsl", 0},
+			return map[string]func(*session.GameConn){"10.0.0.1:17002": tokenCheckingServer("at-1", seen)}
+		}, "[10.0.0.1:17002 10.0.0.1:17002]", "[at-gsl at-1]", "at-1", "rt-gsl", 0},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -338,7 +338,7 @@ func TestRunCrossServerTestFallsBackToTheConfiguredLogin(t *testing.T) {
 			client := testutil.UseInMemoryGSL(t, c.reply)
 			var seen loginAts
 			dial, dialed := recordingDial(c.handlers(&seen))
-			cfg := SessionConfig{IP: "10.0.0.1", Port: 17783, Zone: lookupZone, GameUid: lookupGameUid, AccessToken: "at-1", RefreshToken: "rt-1"}
+			cfg := SessionConfig{IP: "10.0.0.1", Port: 17002, Zone: lookupZone, GameUid: lookupGameUid, AccessToken: "at-1", RefreshToken: "rt-1"}
 			cfgPath := writeSessionConfig(t, cfg)
 			before, err := os.ReadFile(cfgPath)
 			if err != nil {
@@ -347,7 +347,7 @@ func TestRunCrossServerTestFallsBackToTheConfiguredLogin(t *testing.T) {
 
 			synctest.Test(t, func(t *testing.T) {
 				runCrossServerTest(crossServerTestOpts{
-					ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", refreshTok: "rt-1",
+					ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", refreshTok: "rt-1",
 					configSavePath: cfgPath, httpClient: client, dialGame: dial,
 				})
 				synctest.Wait()
@@ -383,14 +383,14 @@ func TestRunCrossServerTestLookupTokensSavedBeforeLogin(t *testing.T) {
 	if os.Getenv("LASTWAR_TEST_HELPER_PROCESS") == "1" {
 		t.Setenv("HOME", t.TempDir())
 		client := testutil.UseInMemoryGSL(t, lookupTokensReply())
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17783": banningServer})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17002": banningServer})
 		runCrossServerTest(crossServerTestOpts{
-			ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", refreshTok: "rt-1",
+			ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", refreshTok: "rt-1",
 			configSavePath: os.Getenv("LASTWAR_TEST_CFG"), httpClient: client, dialGame: dial,
 		})
 		return
 	}
-	cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17783, Zone: lookupZone, GameUid: lookupGameUid,
+	cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17002, Zone: lookupZone, GameUid: lookupGameUid,
 		AccessToken: "at-1", RefreshToken: "rt-1", Features: map[string]bool{"radar": true}})
 	code, stderr := runRefreshHelper(t, "TestRunCrossServerTestLookupTokensSavedBeforeLogin", "LASTWAR_TEST_CFG="+cfgPath)
 	if code != exitCodeAccountBlocked {
@@ -401,7 +401,7 @@ func TestRunCrossServerTestLookupTokensSavedBeforeLogin(t *testing.T) {
 		t.Errorf("saved at=%q (%d) rt=%q (%d), want the lookup's at-gsl and rotated rt-gsl",
 			cfg.AccessToken, cfg.AccessTokenTime, cfg.RefreshToken, cfg.RefreshTokenTime)
 	}
-	if !cfg.Features["radar"] || cfg.IP != "10.0.0.1" || cfg.Port != 17783 {
+	if !cfg.Features["radar"] || cfg.IP != "10.0.0.1" || cfg.Port != 17002 {
 		t.Errorf("the token save changed other fields: ip=%q port=%d features=%v", cfg.IP, cfg.Port, cfg.Features)
 	}
 	// The subprocess logs through slog's text handler, which doesn't quote values.
@@ -430,17 +430,17 @@ func TestRunCrossServerTestFallbackRestoresTheConfiguredAccessToken(t *testing.T
 			return resp, err
 		})
 		var seen loginAts
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17783": tokenCheckingServer("never", &seen)})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17002": tokenCheckingServer("never", &seen)})
 		atTime, _ := strconv.ParseInt(os.Getenv("LASTWAR_TEST_AT_TIME"), 10, 64)
 		runCrossServerTest(crossServerTestOpts{
-			ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", accessTokTime: atTime, refreshTok: "rt-1",
+			ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", accessTokTime: atTime, refreshTok: "rt-1",
 			configSavePath: os.Getenv("LASTWAR_TEST_CFG"), httpClient: client, dialGame: dial,
 		})
 		return
 	}
 	// An hour old: not due for a refresh, so the run looks the server up first.
 	atTime := time.Now().Add(-time.Hour).Unix()
-	cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17783, Zone: lookupZone, GameUid: lookupGameUid,
+	cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17002, Zone: lookupZone, GameUid: lookupGameUid,
 		AccessToken: "at-1", AccessTokenTime: atTime, RefreshToken: "rt-1"})
 	code, stderr := runRefreshHelper(t, "TestRunCrossServerTestFallbackRestoresTheConfiguredAccessToken",
 		"LASTWAR_TEST_CFG="+cfgPath, "LASTWAR_TEST_AT_TIME="+strconv.FormatInt(atTime, 10))
@@ -489,13 +489,13 @@ func TestRunCrossServerTestRefusedTokenKeepsTheListedAddress(t *testing.T) {
 		client := testutil.UseInMemoryGSL(t, reply)
 		var seen loginAts
 		dial, dialed := recordingDial(map[string]func(*session.GameConn){
-			"gw-a.example:10783": tokenCheckingServer("at-1", &seen),
-			"10.0.0.1:17783":     nil,
+			"gw-a.example:10002": tokenCheckingServer("at-1", &seen),
+			"10.0.0.1:17002":     nil,
 		})
 		atTime, _ := strconv.ParseInt(os.Getenv("LASTWAR_TEST_AT_TIME"), 10, 64)
 		synctest.Test(t, func(t *testing.T) {
 			runCrossServerTest(crossServerTestOpts{
-				ip: "10.0.0.1", port: 17783, zone: "APS1", gameUid: lookupGameUid, at: "at-1", accessTokTime: atTime, refreshTok: c.configRt,
+				ip: "10.0.0.1", port: 17002, zone: "APS1", gameUid: lookupGameUid, at: "at-1", accessTokTime: atTime, refreshTok: c.configRt,
 				configSavePath: os.Getenv("LASTWAR_TEST_CFG"), httpClient: client, dialGame: dial,
 			})
 			synctest.Wait()
@@ -506,14 +506,14 @@ func TestRunCrossServerTestRefusedTokenKeepsTheListedAddress(t *testing.T) {
 	for i, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			atTime := time.Now().Add(-time.Hour).Unix()
-			cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17783, Zone: "APS1", GameUid: lookupGameUid,
+			cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17002, Zone: "APS1", GameUid: lookupGameUid,
 				AccessToken: "at-1", AccessTokenTime: atTime, RefreshToken: c.configRt})
 			code, stderr := runRefreshHelper(t, "TestRunCrossServerTestRefusedTokenKeepsTheListedAddress",
 				"LASTWAR_TEST_CASE="+strconv.Itoa(i), "LASTWAR_TEST_CFG="+cfgPath, "LASTWAR_TEST_AT_TIME="+strconv.FormatInt(atTime, 10))
 			if code != 0 {
 				t.Fatalf("exit code = %d, want 0 (the listed server takes the configured token); stderr=%s", code, stderr)
 			}
-			if want := "dialed=[gw-a.example:10783 gw-a.example:10783] logins=[at-gsl at-1]"; !strings.Contains(stderr, want) {
+			if want := "dialed=[gw-a.example:10002 gw-a.example:10002] logins=[at-gsl at-1]"; !strings.Contains(stderr, want) {
 				t.Errorf("want %q (both Logins at the listed server, the configured address never dialed); stderr=%s", want, stderr)
 			}
 			if got := strings.Contains(stderr, "saved the looked-up tokens"); got != c.wantRotatedRtSaved {
@@ -559,15 +559,15 @@ func TestRunCrossServerTestRefusedLookupTokenFallsBackAtEverySite(t *testing.T) 
 		wantConfigTime bool // the saved at keeps the time the session config gave it
 	}{
 		{"no address configured", "", 0, false, "at-1", "", []gsl.LoginServerListRespon{handedBack}, "at-1",
-			"[gw-a.example:10783 gw-a.example:10783]", "[at-gsl at-1]", 1, "at-1", true},
-		{"typed address does not answer", "10.0.0.1", 17783, true, "at-1", "", []gsl.LoginServerListRespon{handedBack}, "at-1",
-			"[10.0.0.1:17783 gw-a.example:10783 gw-a.example:10783]", "[at-gsl at-1]", 1, "at-1", true},
-		{"pre-Login lookup failed, configured address does not answer", "10.0.0.1", 17783, false, "at-1", "",
+			"[gw-a.example:10002 gw-a.example:10002]", "[at-gsl at-1]", 1, "at-1", true},
+		{"typed address does not answer", "10.0.0.1", 17002, true, "at-1", "", []gsl.LoginServerListRespon{handedBack}, "at-1",
+			"[10.0.0.1:17002 gw-a.example:10002 gw-a.example:10002]", "[at-gsl at-1]", 1, "at-1", true},
+		{"pre-Login lookup failed, configured address does not answer", "10.0.0.1", 17002, false, "at-1", "",
 			[]gsl.LoginServerListRespon{{Code: "500"}, handedBack}, "at-1",
-			"[10.0.0.1:17783 gw-a.example:10783 gw-a.example:10783]", "[at-gsl at-1]", 2, "at-1", true},
-		{"refreshed before the Login, configured address does not answer", "10.0.0.1", 17783, false, "", "rt-1",
+			"[10.0.0.1:17002 gw-a.example:10002 gw-a.example:10002]", "[at-gsl at-1]", 2, "at-1", true},
+		{"refreshed before the Login, configured address does not answer", "10.0.0.1", 17002, false, "", "rt-1",
 			[]gsl.LoginServerListRespon{refreshReply(), handedBack}, refreshedAt,
-			"[10.0.0.1:17783 gw-a.example:10783 gw-a.example:10783]", "[at-gsl " + refreshedAt + "]", 2, refreshedAt, false},
+			"[10.0.0.1:17002 gw-a.example:10002 gw-a.example:10002]", "[at-gsl " + refreshedAt + "]", 2, refreshedAt, false},
 	}
 	if os.Getenv("LASTWAR_TEST_HELPER_PROCESS") == "1" {
 		t.Setenv("HOME", t.TempDir())
@@ -577,8 +577,8 @@ func TestRunCrossServerTestRefusedLookupTokenFallsBackAtEverySite(t *testing.T) 
 		lookups := countGetServerList(client)
 		var seen loginAts
 		dial, dialed := recordingDial(map[string]func(*session.GameConn){
-			"gw-a.example:10783": tokenCheckingServer(c.good, &seen),
-			"10.0.0.1:17783":     nil,
+			"gw-a.example:10002": tokenCheckingServer(c.good, &seen),
+			"10.0.0.1:17002":     nil,
 		})
 		atTime, _ := strconv.ParseInt(os.Getenv("LASTWAR_TEST_AT_TIME"), 10, 64)
 		synctest.Test(t, func(t *testing.T) {
@@ -632,7 +632,7 @@ func TestRunCrossServerTestRefreshesWhenTheRetryAfterE011CannotConnect(t *testin
 		t.Setenv("HOME", t.TempDir())
 		reply := gsl.LoginServerListRespon{
 			Code:       "0",
-			ServerList: []gsl.LoginServerInfo{{ID: "783", IP: "gw-a.example", Port: testutil.FlexPort(lookupPort), Zone: lookupZone, GameUid: lookupGameUid}},
+			ServerList: []gsl.LoginServerInfo{{ID: "2", IP: "gw-a.example", Port: testutil.FlexPort(lookupPort), Zone: lookupZone, GameUid: lookupGameUid}},
 			At:         &gsl.LoginToken{Token: "at-gsl", Time: "1791900000"},
 		}
 		client := testutil.UseInMemoryGSL(t, reply, refreshReply())
@@ -655,7 +655,7 @@ func TestRunCrossServerTestRefreshesWhenTheRetryAfterE011CannotConnect(t *testin
 			mu.Lock()
 			addrs = append(addrs, addr)
 			var answer func(*session.GameConn)
-			if addr == "gw-a.example:10783" && len(answers) > 0 {
+			if addr == "gw-a.example:10002" && len(answers) > 0 {
 				answer, answers = answers[0], answers[1:]
 			}
 			mu.Unlock()
@@ -667,7 +667,7 @@ func TestRunCrossServerTestRefreshesWhenTheRetryAfterE011CannotConnect(t *testin
 		atTime, _ := strconv.ParseInt(os.Getenv("LASTWAR_TEST_AT_TIME"), 10, 64)
 		synctest.Test(t, func(t *testing.T) {
 			runCrossServerTest(crossServerTestOpts{
-				ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", accessTokTime: atTime, refreshTok: "rt-1",
+				ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", accessTokTime: atTime, refreshTok: "rt-1",
 				configSavePath: os.Getenv("LASTWAR_TEST_CFG"), httpClient: client, dialGame: dial,
 			})
 			synctest.Wait()
@@ -678,7 +678,7 @@ func TestRunCrossServerTestRefreshesWhenTheRetryAfterE011CannotConnect(t *testin
 		return
 	}
 	atTime := time.Now().Add(-time.Hour).Unix()
-	config := SessionConfig{IP: "10.0.0.1", Port: 17783, Zone: lookupZone, GameUid: lookupGameUid,
+	config := SessionConfig{IP: "10.0.0.1", Port: 17002, Zone: lookupZone, GameUid: lookupGameUid,
 		AccessToken: "at-1", AccessTokenTime: atTime, RefreshToken: "rt-1"}
 	run := func(t *testing.T, name string) (string, int, string) {
 		cfgPath := writeSessionConfig(t, config)
@@ -692,7 +692,7 @@ func TestRunCrossServerTestRefreshesWhenTheRetryAfterE011CannotConnect(t *testin
 		if code != 0 {
 			t.Fatalf("exit code = %d, want 0 (the refreshed token logs in at the listed server); stderr=%s", code, stderr)
 		}
-		if want := "dialed=[gw-a.example:10783 gw-a.example:10783 gw-a.example:10783] logins=[at-gsl " + refreshedAt + "]"; !strings.Contains(stderr, want) {
+		if want := "dialed=[gw-a.example:10002 gw-a.example:10002 gw-a.example:10002] logins=[at-gsl " + refreshedAt + "]"; !strings.Contains(stderr, want) {
 			t.Errorf("want %q; stderr=%s", want, stderr)
 		}
 		if n := strings.Count(stderr, "getserverlist request"); n != 2 {
@@ -727,7 +727,7 @@ func TestRunCrossServerTestNoLookupWithExplicitAddress(t *testing.T) {
 
 	synctest.Test(t, func(t *testing.T) {
 		runCrossServerTest(crossServerTestOpts{
-			ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", ipExplicit: true,
+			ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", ipExplicit: true,
 			httpClient: client, dialGame: dial,
 		})
 		synctest.Wait()
@@ -736,8 +736,8 @@ func TestRunCrossServerTestNoLookupWithExplicitAddress(t *testing.T) {
 	if n := lookups(); n != 0 {
 		t.Errorf("getserverlist requests = %d, want 0", n)
 	}
-	if got := dialed(); len(got) != 1 || got[0] != "10.0.0.1:17783" {
-		t.Errorf("dialed %v, want [10.0.0.1:17783]", got)
+	if got := dialed(); len(got) != 1 || got[0] != "10.0.0.1:17002" {
+		t.Errorf("dialed %v, want [10.0.0.1:17002]", got)
 	}
 }
 
@@ -753,7 +753,7 @@ func TestRunCrossServerTestNoRetryAtAServerWithoutTheRole(t *testing.T) {
 		}
 		client := testutil.UseInMemoryGSL(t, gsl.LoginServerListRespon{Code: "500"}, other)
 		runCrossServerTest(crossServerTestOpts{
-			ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
+			ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
 			configSavePath: t.TempDir() + "/session.json", httpClient: client,
 			dialGame: func(addr string, _ time.Duration) (*session.GameConn, error) {
 				fmt.Fprintf(os.Stderr, "dial %s\n", addr)
@@ -775,7 +775,7 @@ func TestRunCrossServerTestNoRetryAtAServerWithoutTheRole(t *testing.T) {
 	if !strings.Contains(log, "without this role's gameUid; not retrying there") {
 		t.Errorf("want the not-retrying warning; stderr=%s", log)
 	}
-	if strings.Contains(log, "dial other.example") || strings.Count(log, "dial 10.0.0.1:17783") != 1 {
+	if strings.Contains(log, "dial other.example") || strings.Count(log, "dial 10.0.0.1:17002") != 1 {
 		t.Errorf("want one dial of the configured address and none of other.example; stderr=%s", log)
 	}
 }
@@ -794,12 +794,12 @@ func TestRunCrossServerTestLooksUpAfterUnreachableAddress(t *testing.T) {
 			t.Setenv("HOME", t.TempDir())
 			client := testutil.UseInMemoryGSL(t, gsl.LoginServerListRespon{Code: "500"}, lookupReply())
 			lookups := countGetServerList(client)
-			dial, dialed := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17783": stale})
+			dial, dialed := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17002": stale})
 			cfgPath := t.TempDir() + "/session.json"
 
 			synctest.Test(t, func(t *testing.T) {
 				runCrossServerTest(crossServerTestOpts{
-					ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
+					ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
 					configSavePath: cfgPath, httpClient: client, dialGame: dial,
 				})
 				synctest.Wait()
@@ -808,7 +808,7 @@ func TestRunCrossServerTestLooksUpAfterUnreachableAddress(t *testing.T) {
 			if n := lookups(); n != 2 {
 				t.Errorf("getserverlist requests = %d, want 2 (the failed pre-Login lookup, then the retry)", n)
 			}
-			want := []string{"10.0.0.1:17783", "gw-a.example:10783"}
+			want := []string{"10.0.0.1:17002", "gw-a.example:10002"}
 			if got := dialed(); fmt.Sprint(got) != fmt.Sprint(want) {
 				t.Errorf("dialed %v, want %v", got, want)
 			}
@@ -830,7 +830,7 @@ func TestRunCrossServerTestNoLookupOnTokenRejection(t *testing.T) {
 		t.Setenv("HOME", t.TempDir())
 		client := testutil.UseInMemoryGSL(t, gsl.LoginServerListRespon{
 			Code:       "0",
-			ServerList: []gsl.LoginServerInfo{{ID: "783", IP: "10.0.0.1", Port: testutil.FlexPort(17783), Zone: lookupZone, GameUid: lookupGameUid}},
+			ServerList: []gsl.LoginServerInfo{{ID: "2", IP: "10.0.0.1", Port: testutil.FlexPort(17002), Zone: lookupZone, GameUid: lookupGameUid}},
 		})
 		reject := func(server *session.GameConn) {
 			if _, err := server.ReadEnvelope(); err != nil {
@@ -841,9 +841,9 @@ func TestRunCrossServerTestNoLookupOnTokenRejection(t *testing.T) {
 			resp.PutShort("ec", 28)
 			_ = server.SendEnvelope(session.ControllerSystem, session.ActionLogin, resp)
 		}
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17783": reject})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:17002": reject})
 		runCrossServerTest(crossServerTestOpts{
-			ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
+			ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1",
 			httpClient: client, dialGame: dial,
 		})
 		return
@@ -932,7 +932,7 @@ func TestConnectFailed(t *testing.T) {
 }
 
 func TestSameGameServer(t *testing.T) {
-	srv := auth.GameServer{IP: "a|b", Port: 10783, Zone: "APS783"}
+	srv := auth.GameServer{IP: "a|b", Port: 10002, Zone: "APS2"}
 	cases := []struct {
 		name string
 		ip   string
@@ -940,11 +940,11 @@ func TestSameGameServer(t *testing.T) {
 		zone string
 		want bool
 	}{
-		{"same", "a|b", 10783, "APS783", true},
-		{"same hosts, other order", "b|a", 10783, "APS783", true},
-		{"other port", "a|b", 17783, "APS783", false},
-		{"other zone", "a|b", 10783, "APS8092", false},
-		{"captured IPs vs hostnames", "1.2.3.4|5.6.7.8", 10783, "APS783", false},
+		{"same", "a|b", 10002, "APS2", true},
+		{"same hosts, other order", "b|a", 10002, "APS2", true},
+		{"other port", "a|b", 17002, "APS2", false},
+		{"other zone", "a|b", 10002, "APS8092", false},
+		{"captured IPs vs hostnames", "1.2.3.4|5.6.7.8", 10002, "APS2", false},
 	}
 	for _, c := range cases {
 		if got := sameGameServer(srv, c.ip, c.port, c.zone); got != c.want {

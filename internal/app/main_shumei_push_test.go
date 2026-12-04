@@ -56,7 +56,7 @@ func TestRunCrossServerTestSavesThePushedShumeiID(t *testing.T) {
 		client := testutil.UseInMemoryGSL(t, lookupReply())
 		var mu sync.Mutex
 		var tas []string
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10783": pushShumeiServer(&tas, &mu, push)})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10002": pushShumeiServer(&tas, &mu, push)})
 		synctest.Test(t, func(t *testing.T) {
 			runCrossServerTest(crossServerTestOpts{
 				ip: cfg.IP, port: cfg.Port, zone: cfg.Zone, gameUid: cfg.GameUid, deviceID: runDevice, at: cfg.AccessToken, iosMode: true,

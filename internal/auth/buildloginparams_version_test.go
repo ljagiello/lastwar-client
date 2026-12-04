@@ -23,7 +23,7 @@ func TestBuildLoginParamsBuildIdentity(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			c.in.ServerID = "783"
+			c.in.ServerID = "2"
 			p := BuildLoginParams(c.in)
 			if got := p.GetString("appVersion"); got != c.wantApp {
 				t.Errorf("appVersion = %q, want %q", got, c.wantApp)

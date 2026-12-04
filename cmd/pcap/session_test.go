@@ -44,21 +44,21 @@ func loginCapture(t *testing.T, accepted bool) string {
 	t.Helper()
 	params := sfs.NewSFSObject()
 	params.PutUtfString("deviceId", testDevice)
-	params.PutUtfString("gameUid", "1000000000000783")
+	params.PutUtfString("gameUid", "1000000000000002")
 	params.PutUtfString("appVersion", "1.0.344")
 	params.PutUtfString("versionCode", "786")
 	params.PutUtfString("platform", "0")
 	params.PutUtfString("shumeiBoxId", testShumei)
 	params.PutUtfString("at", testToken)
 	req := sfs.NewSFSObject()
-	req.PutUtfString("zn", "APS783")
-	req.PutUtfString("un", "1000000000000783")
+	req.PutUtfString("zn", "APS2")
+	req.PutUtfString("un", "1000000000000002")
 	req.PutUtfString("pw", "")
 	req.PutSFSObject("p", params)
 
 	resp := sfs.NewSFSObject()
 	if accepted {
-		resp.PutUtfString("zn", "APS783")
+		resp.PutUtfString("zn", "APS2")
 		resp.PutShort("rs", 0)
 		resp.PutSFSObject("p", sfs.NewSFSObject())
 	} else {
@@ -70,9 +70,9 @@ func loginCapture(t *testing.T, accepted bool) string {
 	s2c := framedEnvelope(t, 0, 1, resp)
 	const client, server = "192.168.1.9", "203.0.113.5"
 	frames := [][]byte{
-		ethV4TCP(t, client, server, 5000, 10783, 1000, 0x02, nil),
-		ethV4TCP(t, client, server, 5000, 10783, 1001, 0x10, c2s),
-		ethV4TCP(t, server, client, 10783, 5000, 7001, 0x10, s2c),
+		ethV4TCP(t, client, server, 5000, 10002, 1000, 0x02, nil),
+		ethV4TCP(t, client, server, 5000, 10002, 1001, 0x10, c2s),
+		ethV4TCP(t, server, client, 10002, 5000, 7001, 0x10, s2c),
 	}
 	path := filepath.Join(t.TempDir(), "login.pcap")
 	if err := os.WriteFile(path, classicPcap(t, frames...), 0o644); err != nil {
@@ -134,7 +134,7 @@ func TestRunSessionOutWritesAcceptedLogin(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := app.SessionConfig{
-		IP: "203.0.113.5", Port: 10783, Zone: "APS783", GameUid: "1000000000000783",
+		IP: "203.0.113.5", Port: 10002, Zone: "APS2", GameUid: "1000000000000002",
 		DeviceID: testDevice, ShumeiBoxId: testShumei, AccessToken: testToken, IOSMode: true,
 		AppVersion: "1.0.344", VersionCode: "786",
 	}
@@ -211,7 +211,7 @@ func TestRunSessionOutKeepsTheExistingConfigsOtherKeys(t *testing.T) {
 			}
 			// The capture's own keys (loginCapture: an iOS Login with no device fields, no shumeiId).
 			for k, want := range map[string]string{
-				"ip": `"203.0.113.5"`, "port": "10783", "zone": `"APS783"`, "gameUid": `"1000000000000783"`, "deviceId": `"` + testDevice + `"`,
+				"ip": `"203.0.113.5"`, "port": "10002", "zone": `"APS2"`, "gameUid": `"1000000000000002"`, "deviceId": `"` + testDevice + `"`,
 				"shumeiBoxId": `"` + testShumei + `"`, "accessToken": `"` + testToken + `"`, "iosMode": "true",
 				"appVersion": `"1.0.344"`, "versionCode": `"786"`,
 			} {
@@ -281,11 +281,11 @@ func TestRunSessionOutRecordsProbedGateways(t *testing.T) {
 	pong.PutLong("serverTime", 1791171496667)
 	const client = "192.168.1.9"
 	frames := [][]byte{
-		ethV4TCP(t, client, "198.51.100.7", 5001, 10783, 2000, 0x02, nil),
-		ethV4TCP(t, client, "198.51.100.7", 5001, 10783, 2001, 0x10, framedEnvelope(t, 0, 29, ping)),
-		ethV4TCP(t, "198.51.100.7", client, 10783, 5001, 8001, 0x10, framedEnvelope(t, 0, 29, pong)),
-		ethV4TCP(t, client, "192.0.2.44", 5002, 10783, 3000, 0x02, nil),
-		ethV4TCP(t, client, "192.0.2.44", 5002, 10783, 3001, 0x10, framedEnvelope(t, 0, 29, ping)),
+		ethV4TCP(t, client, "198.51.100.7", 5001, 10002, 2000, 0x02, nil),
+		ethV4TCP(t, client, "198.51.100.7", 5001, 10002, 2001, 0x10, framedEnvelope(t, 0, 29, ping)),
+		ethV4TCP(t, "198.51.100.7", client, 10002, 5001, 8001, 0x10, framedEnvelope(t, 0, 29, pong)),
+		ethV4TCP(t, client, "192.0.2.44", 5002, 10002, 3000, 0x02, nil),
+		ethV4TCP(t, client, "192.0.2.44", 5002, 10002, 3001, 0x10, framedEnvelope(t, 0, 29, ping)),
 	}
 	var extra []byte
 	for _, f := range frames {
@@ -324,13 +324,13 @@ func TestAcceptedLoginWithoutShumei(t *testing.T) {
 	login := func(withToken bool) []byte {
 		params := sfs.NewSFSObject()
 		params.PutUtfString("deviceId", testDevice)
-		params.PutUtfString("gameUid", "1000000000000783")
+		params.PutUtfString("gameUid", "1000000000000002")
 		params.PutUtfString("platform", "0")
 		if withToken {
 			params.PutUtfString("at", testToken)
 		}
 		req := sfs.NewSFSObject()
-		req.PutUtfString("zn", "APS783")
+		req.PutUtfString("zn", "APS2")
 		req.PutSFSObject("p", params)
 		return framedEnvelope(t, 0, 1, req)
 	}
@@ -389,7 +389,7 @@ func TestAcceptedLoginRecordsCapturedDevice(t *testing.T) {
 	login := func(platform string) []byte {
 		params := sfs.NewSFSObject()
 		params.PutUtfString("deviceId", testDevice)
-		params.PutUtfString("gameUid", "1000000000000783")
+		params.PutUtfString("gameUid", "1000000000000002")
 		params.PutUtfString("platform", platform)
 		params.PutUtfString("at", testToken)
 		for k, v := range map[string]string{
@@ -399,7 +399,7 @@ func TestAcceptedLoginRecordsCapturedDevice(t *testing.T) {
 			params.PutUtfString(k, v)
 		}
 		req := sfs.NewSFSObject()
-		req.PutUtfString("zn", "APS783")
+		req.PutUtfString("zn", "APS2")
 		req.PutSFSObject("p", params)
 		return framedEnvelope(t, 0, 1, req)
 	}
@@ -445,13 +445,13 @@ func TestAcceptedLoginRecordsTaAndShumeiID(t *testing.T) {
 	login := func(platform string) []byte {
 		params := sfs.NewSFSObject()
 		params.PutUtfString("deviceId", testDevice)
-		params.PutUtfString("gameUid", "1000000000000783")
+		params.PutUtfString("gameUid", "1000000000000002")
 		params.PutUtfString("platform", platform)
 		params.PutUtfString("at", testToken)
 		params.PutUtfString("phone_model", "iPhone99,9")
 		params.PutUtfString("ta", ta)
 		req := sfs.NewSFSObject()
-		req.PutUtfString("zn", "APS783")
+		req.PutUtfString("zn", "APS2")
 		req.PutSFSObject("p", params)
 		return framedEnvelope(t, 0, 1, req)
 	}

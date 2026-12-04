@@ -70,8 +70,8 @@ func synthCapture(t *testing.T) string {
 		t.Fatal(err)
 	}
 	frames := [][]byte{
-		ethV4TCP(t, "192.168.1.9", "203.0.113.5", 5000, 17783, 1000, 0x02, nil),    // SYN
-		ethV4TCP(t, "192.168.1.9", "203.0.113.5", 5000, 17783, 1001, 0x10, framed), // data
+		ethV4TCP(t, "192.168.1.9", "203.0.113.5", 5000, 17002, 1000, 0x02, nil),    // SYN
+		ethV4TCP(t, "192.168.1.9", "203.0.113.5", 5000, 17002, 1001, 0x10, framed), // data
 	}
 	path := filepath.Join(t.TempDir(), "cap.pcap")
 	if err := os.WriteFile(path, classicPcap(t, frames...), 0o644); err != nil {

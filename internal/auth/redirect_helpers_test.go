@@ -125,9 +125,9 @@ func TestGetIntFlexible(t *testing.T) {
 	})
 	t.Run("string-numeric field", func(t *testing.T) {
 		o := sfs.NewSFSObject()
-		o.PutUtfString("port", "17783")
-		if got := getIntFlexible(o, "port"); got != 17783 {
-			t.Fatalf("got %d, want 17783", got)
+		o.PutUtfString("port", "17002")
+		if got := getIntFlexible(o, "port"); got != 17002 {
+			t.Fatalf("got %d, want 17002", got)
 		}
 	})
 	t.Run("absent", func(t *testing.T) {

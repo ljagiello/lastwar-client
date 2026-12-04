@@ -20,8 +20,8 @@ import (
 // carry the Login's deviceId and airKey and the config's shumeiId (A-CS:59117-59125), which this
 // input leaves empty (production_ios_golden_test.go pins the filled ones).
 func TestBuildLoginParamsTaIOSUnchanged(t *testing.T) {
-	p := BuildLoginParams(LoginParamsInput{IOSMode: true, ServerID: "783", AppVersion: "1.0.364", VersionCode: "1892", ResVersion: "1.0.364.42"})
-	const want = `{"#os":"iOS","#disk":"50.0/100.0","#device_id":"00000000-0000-0000-0000-000000000000","#os_version":"0.0","#system_language":"en","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.364","#fps":0,"#ram":"0.0/0.0","#simulator":false,"#zone_offset":0,"#manufacturer":"Apple","#screen_height":0,"#network_type":"WIFI","#device_model":"unknown","#screen_width":0,"#install_time":"2000-01-01 00:00:00.000","lw_net":"wifi","lw_res_version":"1.0.364.42","lw_buildcode":"1892","lw_line":"","pd_dl":0,"lw_ab":"0","lw_platform":"AppStore","lw_game_session_id":"00000000-0000-0000-0000-000000000000","lw_first_launch":false,"lw_alliance_id":"00000000000000000000000000000000","lw_device_id":"","lw_device_level":0,"lw_main_level":0,"lw_shumei_id":"","lw_airKey":"","lw_version":"1.0.364","lw_power":0,"lw_zone":"APS783"}`
+	p := BuildLoginParams(LoginParamsInput{IOSMode: true, ServerID: "2", AppVersion: "1.0.364", VersionCode: "1892", ResVersion: "1.0.364.42"})
+	const want = `{"#os":"iOS","#disk":"50.0/100.0","#device_id":"00000000-0000-0000-0000-000000000000","#os_version":"0.0","#system_language":"en","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.364","#fps":0,"#ram":"0.0/0.0","#simulator":false,"#zone_offset":0,"#manufacturer":"Apple","#screen_height":0,"#network_type":"WIFI","#device_model":"unknown","#screen_width":0,"#install_time":"2000-01-01 00:00:00.000","lw_net":"wifi","lw_res_version":"1.0.364.42","lw_buildcode":"1892","lw_line":"","pd_dl":0,"lw_ab":"0","lw_platform":"AppStore","lw_game_session_id":"00000000-0000-0000-0000-000000000000","lw_first_launch":false,"lw_alliance_id":"00000000000000000000000000000000","lw_device_id":"","lw_device_level":0,"lw_main_level":0,"lw_shumei_id":"","lw_airKey":"","lw_version":"1.0.364","lw_power":0,"lw_zone":"APS2"}`
 	if got := p.GetString("ta"); got != want {
 		t.Errorf("iOS ta changed:\n got %s\nwant %s", got, want)
 	}
@@ -30,14 +30,14 @@ func TestBuildLoginParamsTaIOSUnchanged(t *testing.T) {
 // TestBuildLoginParamsTaAndroidMarkers covers discussion #22: an Android Login with ta="{}" gets
 // ec=28/E005, so the Android blob must carry the Android platform markers and build.
 func TestBuildLoginParamsTaAndroidMarkers(t *testing.T) {
-	p := BuildLoginParams(LoginParamsInput{ServerID: "783", AppVersion: "1.0.364", VersionCode: "1892"})
+	p := BuildLoginParams(LoginParamsInput{ServerID: "2", AppVersion: "1.0.364", VersionCode: "1892"})
 	var ta map[string]any
 	if err := json.Unmarshal([]byte(p.GetString("ta")), &ta); err != nil {
 		t.Fatalf("ta is not a JSON object: %v", err)
 	}
 	for k, want := range map[string]any{
 		"#os": "Android", "#bundle_id": gsl.PackageName, "lw_platform": "market_global",
-		"#app_version": "1.0.364", "lw_version": "1.0.364", "lw_buildcode": "1892", "lw_zone": "APS783",
+		"#app_version": "1.0.364", "lw_version": "1.0.364", "lw_buildcode": "1892", "lw_zone": "APS2",
 		"lw_device_id": "", "lw_shumei_id": "", "lw_airKey": "",
 	} {
 		if ta[k] != want {
@@ -65,7 +65,7 @@ func TestBuildLoginParamsTaAndroidMarkers(t *testing.T) {
 // MD5 of the build fields (generateHighVersionUUID).
 func TestBuildLoginParamsAndroidDeviceFields(t *testing.T) {
 	const deviceID = "0123456789abcdef0123456789abcdef_n3d"
-	p := BuildLoginParams(LoginParamsInput{DeviceID: deviceID, AirKey: "lwDid_x", ServerID: "783", AppVersion: "1.0.364", VersionCode: "1892"})
+	p := BuildLoginParams(LoginParamsInput{DeviceID: deviceID, AirKey: "lwDid_x", ServerID: "2", AppVersion: "1.0.364", VersionCode: "1892"})
 	hw := shumei.HardwareFor(deviceID)
 
 	for key, want := range map[string]string{

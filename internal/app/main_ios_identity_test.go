@@ -23,7 +23,7 @@ import (
 // 1.0.364/900 for device dev-1_n3d with the shumeiId the client had cached then.
 const capturedTa = `{"#os":"iOS","#device_model":"iPhone99,9","#app_version":"1.0.364","#fps":120,"lw_res_version":"1.0.364.1","lw_buildcode":"900",` +
 	`"lw_game_session_id":"99999999-8888-7777-6666-555555555555","lw_device_id":"dev-1_n3d","lw_main_level":25,"lw_shumei_id":"cached-1",` +
-	`"lw_airKey":"lwDid_ZGV2LTFfbjNk","lw_version":"1.0.364","lw_zone":"APS783"}`
+	`"lw_airKey":"lwDid_ZGV2LTFfbjNk","lw_version":"1.0.364","lw_zone":"APS2"}`
 
 // loginTaServer accepts any Login, as FakeInitPushServer does, and records the ta it carried.
 func loginTaServer(seen *[]string, mu *sync.Mutex) func(*session.GameConn) {
@@ -60,7 +60,7 @@ func TestRunCrossServerTestReplaysAndKeepsTheCapturedIOSIdentity(t *testing.T) {
 	client := testutil.UseInMemoryGSL(t, lookupReply())
 	var mu sync.Mutex
 	var tas []string
-	dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10783": loginTaServer(&tas, &mu)})
+	dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10002": loginTaServer(&tas, &mu)})
 	path := filepath.Join(t.TempDir(), "session.json")
 	cfg := SessionConfig{
 		Zone: lookupZone, GameUid: lookupGameUid, DeviceID: "dev-1_n3d", AccessToken: "at-1", IOSMode: true,
@@ -84,7 +84,7 @@ func TestRunCrossServerTestReplaysAndKeepsTheCapturedIOSIdentity(t *testing.T) {
 
 	const wantTa = `{"#os":"iOS","#device_model":"iPhone99,9","#app_version":"1.0.370","#fps":120,"lw_res_version":"1.0.364.1","lw_buildcode":"918",` +
 		`"lw_game_session_id":"99999999-8888-7777-6666-555555555555","lw_device_id":"dev-1_n3d","lw_main_level":25,"lw_shumei_id":"pushed-1",` +
-		`"lw_airKey":"lwDid_ZGV2LTFfbjNk","lw_version":"1.0.370","lw_zone":"APS783"}`
+		`"lw_airKey":"lwDid_ZGV2LTFfbjNk","lw_version":"1.0.370","lw_zone":"APS2"}`
 	mu.Lock()
 	defer mu.Unlock()
 	if len(tas) != 1 || tas[0] != wantTa {

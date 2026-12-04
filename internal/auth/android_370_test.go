@@ -145,7 +145,7 @@ func TestBuildLoginParamsAndroid370(t *testing.T) {
 	const deviceID = "0123456789abcdef_n3d"
 	hw := shumei.HardwareFor(deviceID)
 	install := AndroidInstall{InstallTime: time.Date(2026, 3, 4, 5, 6, 7, 890e6, time.UTC), Afuid: "1772600767890-42", DistinctID: "d-1"}
-	p := BuildLoginParams(LoginParamsInput{DeviceID: deviceID, AndroidID: "0123456789abcdef", ServerID: "783", GameUid: "g", Android: install})
+	p := BuildLoginParams(LoginParamsInput{DeviceID: deviceID, AndroidID: "0123456789abcdef", ServerID: "2", GameUid: "g", Android: install})
 
 	if got := p.GetInt("google_available"); got != 1 {
 		t.Errorf("google_available = %d, want 1 (B30)", got)
@@ -188,7 +188,7 @@ func TestBuildLoginParamsAndroid370(t *testing.T) {
 	}
 
 	// iOS keeps what it sent: no #device_type, the 2000 install time, no simOp.
-	ios := BuildLoginParams(LoginParamsInput{IOSMode: true, ServerID: "783", GameUid: "g", Android: install})
+	ios := BuildLoginParams(LoginParamsInput{IOSMode: true, ServerID: "2", GameUid: "g", Android: install})
 	if s := ios.GetString("ta"); strings.Contains(s, "#device_type") || !strings.Contains(s, `"#install_time":"2000-01-01 00:00:00.000"`) {
 		t.Errorf("iOS ta changed: %s", s)
 	}

@@ -187,11 +187,11 @@ func TestRunCrossServerTestReplaysCapturedDevice(t *testing.T) {
 	}
 	client, forms := testutil.UseDecryptingGSL(t, lookupReply())
 	got := make(chan *sfs.SFSObject, 2)
-	cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17783, Zone: lookupZone, GameUid: lookupGameUid, AccessToken: "at-1", IOSMode: true, Device: device})
+	cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: 17002, Zone: lookupZone, GameUid: lookupGameUid, AccessToken: "at-1", IOSMode: true, Device: device})
 
 	synctest.Test(t, func(t *testing.T) {
 		runCrossServerTest(crossServerTestOpts{
-			ip: "10.0.0.1", port: 17783, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", iosMode: true, device: device,
+			ip: "10.0.0.1", port: 17002, zone: lookupZone, gameUid: lookupGameUid, at: "at-1", iosMode: true, device: device,
 			configSavePath: cfgPath, httpClient: client, dialGame: session.NewInMemoryGameDial(loginParamsServer(got)),
 		})
 		synctest.Wait()

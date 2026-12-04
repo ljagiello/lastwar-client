@@ -15,13 +15,13 @@ func TestBaseZoneLoginAddrs(t *testing.T) {
 		name, ip string
 		want     []string
 	}{
-		{"single host", "203.0.113.5", []string{"203.0.113.5:10783"}},
-		{"fallback list, deduplicated and trimmed", "203.0.113.5| 198.51.100.7 ||203.0.113.5", []string{"203.0.113.5:10783", "198.51.100.7:10783"}},
-		{"ipv6 gateway is bracketed", "203.0.113.5|2606:4700:90::1", []string{"203.0.113.5:10783", "[2606:4700:90::1]:10783"}},
+		{"single host", "203.0.113.5", []string{"203.0.113.5:10002"}},
+		{"fallback list, deduplicated and trimmed", "203.0.113.5| 198.51.100.7 ||203.0.113.5", []string{"203.0.113.5:10002", "198.51.100.7:10002"}},
+		{"ipv6 gateway is bracketed", "203.0.113.5|2606:4700:90::1", []string{"203.0.113.5:10002", "[2606:4700:90::1]:10002"}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, err := baseZoneLoginAddrs(c.ip, 10783)
+			got, err := baseZoneLoginAddrs(c.ip, 10002)
 			if err != nil {
 				t.Fatalf("baseZoneLoginAddrs(%q): %v", c.ip, err)
 			}
@@ -31,7 +31,7 @@ func TestBaseZoneLoginAddrs(t *testing.T) {
 		})
 	}
 	// A malformed first entry still fails, exactly like buildBaseZoneLoginAddr.
-	if _, err := baseZoneLoginAddrs("|203.0.113.5", 10783); err == nil {
+	if _, err := baseZoneLoginAddrs("|203.0.113.5", 10002); err == nil {
 		t.Error(`baseZoneLoginAddrs("|203.0.113.5"): expected an error for an empty first host`)
 	}
 }

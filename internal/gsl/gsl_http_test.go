@@ -321,7 +321,7 @@ func TestGetServerListAgainstFakeServer(t *testing.T) {
 		resp := LoginServerListRespon{
 			Code: "0",
 			ServerList: []LoginServerInfo{
-				{ID: flexPort(1), Name: "test-server", IP: "1.2.3.4", Port: flexPort(17783), Zone: "APS1", GameUid: "g1", Status: "0"},
+				{ID: flexPort(1), Name: "test-server", IP: "1.2.3.4", Port: flexPort(17001), Zone: "APS1", GameUid: "g1", Status: "0"},
 			},
 		}
 		_ = json.NewEncoder(w).Encode(resp)
@@ -375,7 +375,7 @@ func TestGetServerListSuccessfulEncryptedRoundTrip(t *testing.T) {
 		reply := LoginServerListRespon{
 			Code: "0",
 			ServerList: []LoginServerInfo{
-				{ID: flexPort(1), Name: "test-server", IP: "1.2.3.4", Port: flexPort(17783), Zone: "APS1", GameUid: "g1", Status: "0"},
+				{ID: flexPort(1), Name: "test-server", IP: "1.2.3.4", Port: flexPort(17001), Zone: "APS1", GameUid: "g1", Status: "0"},
 			},
 			At: &LoginToken{Token: "tok-encrypted-round-trip"},
 		}
@@ -648,7 +648,7 @@ func TestFlexStringInt(t *testing.T) {
 		want int
 	}{
 		{"empty string", FlexString(""), 0},
-		{"valid numeric string", FlexString("17783"), 17783},
+		{"valid numeric string", FlexString("17001"), 17001},
 		{"negative numeric string", FlexString("-1"), -1},
 		{"malformed, non-numeric string", FlexString("not-a-number"), 0},
 	}
@@ -1078,8 +1078,8 @@ func TestGetServerListPortIDAcceptsStringOrNumber(t *testing.T) {
 		name string
 		json string // raw JSON for the "id"/"port" fields, embedded verbatim into the fake response
 	}{
-		{"string id/port", `"17783"`},
-		{"numeric id/port", `17783`},
+		{"string id/port", `"17001"`},
+		{"numeric id/port", `17001`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -1101,11 +1101,11 @@ func TestGetServerListPortIDAcceptsStringOrNumber(t *testing.T) {
 				t.Fatalf("ServerList = %+v, want a single entry", lsr.ServerList)
 			}
 			got := lsr.ServerList[0]
-			if got.Port.Int("port") != 17783 {
-				t.Errorf("Port.Int() = %d, want 17783", got.Port.Int("port"))
+			if got.Port.Int("port") != 17001 {
+				t.Errorf("Port.Int() = %d, want 17001", got.Port.Int("port"))
 			}
-			if got.ID.Int("id") != 17783 {
-				t.Errorf("ID.Int() = %d, want 17783", got.ID.Int("id"))
+			if got.ID.Int("id") != 17001 {
+				t.Errorf("ID.Int() = %d, want 17001", got.ID.Int("id"))
 			}
 		})
 	}

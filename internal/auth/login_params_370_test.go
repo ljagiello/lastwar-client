@@ -40,7 +40,7 @@ func TestBuildLoginParamsReplaysCapturedIOSDevice(t *testing.T) {
 		PhoneModel: "iPhone15,2", OSVersion: "iOS 18.1", HandSetInfo: "mt-1", Idfv: "IDFV-1", DistinctID: "d-1",
 		FromCountry: "PL", Lang: "pl", PhoneScreen: "1179*2556", Afuid: "af-1", FirebaseID: "fb-1",
 	}
-	p := BuildLoginParams(LoginParamsInput{IOSMode: true, ServerID: "783", GameUid: "g", Device: dev})
+	p := BuildLoginParams(LoginParamsInput{IOSMode: true, ServerID: "2", GameUid: "g", Device: dev})
 	for key, want := range map[string]string{
 		"phone_model": "iPhone15,2", "osVersion": "iOS 18.1", "mt": "mt-1", "idfv": "IDFV-1", "distinct_id": "d-1",
 		"fromCountry": "PL", "lang": "pl", "phone_screen": "1179*2556", "afuid": "af-1", "firebaseId": "fb-1",
@@ -53,7 +53,7 @@ func TestBuildLoginParamsReplaysCapturedIOSDevice(t *testing.T) {
 
 	const deviceID = "0123456789abcdef_n3d"
 	hw := shumei.HardwareFor(deviceID)
-	a := BuildLoginParams(LoginParamsInput{DeviceID: deviceID, ServerID: "783", GameUid: "g", Device: dev})
+	a := BuildLoginParams(LoginParamsInput{DeviceID: deviceID, ServerID: "2", GameUid: "g", Device: dev})
 	if a.GetString("phone_model") != hw.Model() || a.GetString("osVersion") != hw.OSVersionString() || a.GetString("fromCountry") != "US" {
 		t.Errorf("Android took the captured iOS device: phone_model=%q osVersion=%q fromCountry=%q",
 			a.GetString("phone_model"), a.GetString("osVersion"), a.GetString("fromCountry"))
@@ -64,7 +64,7 @@ func TestBuildLoginParamsReplaysCapturedIOSDevice(t *testing.T) {
 // the Login still encodes.
 func TestCapturedDeviceOversizedFieldDropped(t *testing.T) {
 	dev := CapturedDevice{PhoneModel: strings.Repeat("x", sfs.MaxUtfStringBytes+1), OSVersion: "iOS 18.1"}
-	p := BuildLoginParams(LoginParamsInput{IOSMode: true, ServerID: "783", Device: dev})
+	p := BuildLoginParams(LoginParamsInput{IOSMode: true, ServerID: "2", Device: dev})
 	if got := p.GetString("phone_model"); got != "GoClient" {
 		t.Errorf("phone_model = %.20q..., want the placeholder", got)
 	}
@@ -90,11 +90,11 @@ func TestCapturedDeviceRedacts(t *testing.T) {
 func TestGameServerFromCarriesReplyTokens(t *testing.T) {
 	lsr := &gsl.LoginServerListRespon{
 		Code:       "0",
-		ServerList: []gsl.LoginServerInfo{{IP: "gw.example", Port: "10783", Zone: "APS783", GameUid: "g"}},
+		ServerList: []gsl.LoginServerInfo{{IP: "gw.example", Port: "10002", Zone: "APS2", GameUid: "g"}},
 		At:         &gsl.LoginToken{Token: "at-new", Time: "100"},
 		Rt:         &gsl.LoginToken{Token: "rt-new", Time: "101"},
 	}
-	s, err := gameServerFrom(lsr, "g", "APS783", "at-old")
+	s, err := gameServerFrom(lsr, "g", "APS2", "at-old")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +102,7 @@ func TestGameServerFromCarriesReplyTokens(t *testing.T) {
 		t.Errorf("tokens = %q/%d %q/%d, want at-new/100 rt-new/101", s.AccessTok, s.AccessTokTime, s.RefreshTok, s.RefreshTokTime)
 	}
 	lsr.At, lsr.Rt = nil, nil
-	if s, err = gameServerFrom(lsr, "g", "APS783", "at-old"); err != nil || s.AccessTok != "" || s.RefreshTok != "" {
+	if s, err = gameServerFrom(lsr, "g", "APS2", "at-old"); err != nil || s.AccessTok != "" || s.RefreshTok != "" {
 		t.Errorf("no reply tokens: got %q/%q (err %v), want none", s.AccessTok, s.RefreshTok, err)
 	}
 }

@@ -15,7 +15,7 @@ import (
 // ones in place, and keeps the captured value where this Login has none.
 func TestReplayTaKeepsTheCapturedBlob(t *testing.T) {
 	const captured = `{"#os":"iOS","#carrier":"中国","#fps":120,"#ram":"1.9/5.6","pd_dl":2.50,"lw_ab":["x",{"y":1}],` +
-		`"lw_version":"1.0.364","lw_device_id":"old-device","lw_shumei_id":"cached-id","lw_res_version":"1.0.364.1","lw_zone":"APS783"}`
+		`"lw_version":"1.0.364","lw_device_id":"old-device","lw_shumei_id":"cached-id","lw_res_version":"1.0.364.1","lw_zone":"APS2"}`
 	got, err := replayTa(captured, []taKey{
 		{"lw_version", "1.0.370"},
 		{"lw_device_id", "new-device_n3d"},
@@ -26,7 +26,7 @@ func TestReplayTaKeepsTheCapturedBlob(t *testing.T) {
 		t.Fatalf("replayTa: %v", err)
 	}
 	const want = `{"#os":"iOS","#carrier":"中国","#fps":120,"#ram":"1.9/5.6","pd_dl":2.50,"lw_ab":["x",{"y":1}],` +
-		`"lw_version":"1.0.370","lw_device_id":"new-device_n3d","lw_shumei_id":"cached-id","lw_res_version":"1.0.364.1","lw_zone":"APS783"}`
+		`"lw_version":"1.0.370","lw_device_id":"new-device_n3d","lw_shumei_id":"cached-id","lw_res_version":"1.0.364.1","lw_zone":"APS2"}`
 	if got != want {
 		t.Errorf("replayTa:\n got %s\nwant %s", got, want)
 	}
@@ -63,7 +63,7 @@ func TestReplayTaRefusesWhatIsNotOneObject(t *testing.T) {
 // three blank.
 func TestBuildLoginParamsTaIOSFillsTheDeviceKeys(t *testing.T) {
 	in := LoginParamsInput{
-		DeviceID: "dev-1_n3d", AirKey: "lwDid_ZGV2LTFfbjNk", ShumeiBoxId: "box-1", ShumeiID: "pushed-1", ServerID: "783",
+		DeviceID: "dev-1_n3d", AirKey: "lwDid_ZGV2LTFfbjNk", ShumeiBoxId: "box-1", ShumeiID: "pushed-1", ServerID: "2",
 	}
 	for _, tc := range []struct {
 		ios                       bool
@@ -98,19 +98,19 @@ func TestBuildLoginParamsTaIOSFillsTheDeviceKeys(t *testing.T) {
 // deviceId and airKey (SetDeviceIdSuperProperty, Assembly-CSharp.decompiled.cs:59117-59125,
 // 1.0.370) and its zone (LoginTracking's lw_zone = AccountCredentialManager.ServerInfo.zone,
 // :59158, 59189), in place, with the key order kept. The capture was made under another deviceId
-// (as a -cs-deviceid run has) on server 781 (before a move); its Login's deviceId and airKey
+// (as a -cs-deviceid run has) on server 1 (before a move); its Login's deviceId and airKey
 // would otherwise differ from the ta's. A Login without a serverId keeps the captured zone.
 func TestBuildLoginParamsReplayedTaTakesTheRunsIDsAndZone(t *testing.T) {
 	const captured = `{"#os":"iOS","#app_version":"1.0.370","lw_res_version":"1.0.370.1","lw_buildcode":"918",` +
 		`"lw_device_id":"made-up-captured_n3d","lw_main_level":25,"lw_shumei_id":"cached-1",` +
-		`"lw_airKey":"lwDid_bWFkZS11cC1jYXB0dXJlZF9uM2Q=","lw_version":"1.0.370","lw_zone":"APS781"}`
+		`"lw_airKey":"lwDid_bWFkZS11cC1jYXB0dXJlZF9uM2Q=","lw_version":"1.0.370","lw_zone":"APS1"}`
 	for _, tc := range []struct{ serverID, want string }{
-		{"783", `{"#os":"iOS","#app_version":"1.0.370","lw_res_version":"1.0.370.1","lw_buildcode":"918",` +
+		{"2", `{"#os":"iOS","#app_version":"1.0.370","lw_res_version":"1.0.370.1","lw_buildcode":"918",` +
 			`"lw_device_id":"dev-1_n3d","lw_main_level":25,"lw_shumei_id":"cached-1",` +
-			`"lw_airKey":"lwDid_ZGV2LTFfbjNk","lw_version":"1.0.370","lw_zone":"APS783"}`},
+			`"lw_airKey":"lwDid_ZGV2LTFfbjNk","lw_version":"1.0.370","lw_zone":"APS2"}`},
 		{"", `{"#os":"iOS","#app_version":"1.0.370","lw_res_version":"1.0.370.1","lw_buildcode":"918",` +
 			`"lw_device_id":"dev-1_n3d","lw_main_level":25,"lw_shumei_id":"cached-1",` +
-			`"lw_airKey":"lwDid_ZGV2LTFfbjNk","lw_version":"1.0.370","lw_zone":"APS781"}`},
+			`"lw_airKey":"lwDid_ZGV2LTFfbjNk","lw_version":"1.0.370","lw_zone":"APS1"}`},
 	} {
 		in := LoginParamsInput{
 			IOSMode: true, DeviceID: "dev-1_n3d", AirKey: "lwDid_ZGV2LTFfbjNk", ServerID: tc.serverID,
@@ -127,7 +127,7 @@ func TestBuildLoginParamsReplayedTaTakesTheRunsIDsAndZone(t *testing.T) {
 // object, or that would no longer fit an SFS string once refreshed, leaves the built blob, with a
 // warning that names no value.
 func TestBuildLoginParamsUnusableCapturedTaSendsTheBuiltBlob(t *testing.T) {
-	base := LoginParamsInput{IOSMode: true, DeviceID: "dev-1_n3d", AirKey: "lwDid_ZGV2LTFfbjNk", ServerID: "783"}
+	base := LoginParamsInput{IOSMode: true, DeviceID: "dev-1_n3d", AirKey: "lwDid_ZGV2LTFfbjNk", ServerID: "2"}
 	built := BuildLoginParams(base).GetString("ta")
 	// Exactly at the cap as captured; the refreshed build and device keys make it longer.
 	const shape = `{"lw_alliance_id":"","lw_buildcode":"1"}`

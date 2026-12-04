@@ -20,9 +20,9 @@ import (
 // RolesInfo.Parse reads no loginKey of its own), then logs in through GSL opt=login. Binding a role
 // other than the top-level one is static analysis only, never tried live.
 type accountRole struct {
-	ServerID   string // the entry's id, e.g. "783"
-	Zone       string // e.g. "APS783"
-	ServerName string // e.g. "State#783"
+	ServerID   string // the entry's id, e.g. "1"
+	Zone       string // e.g. "APS1"
+	ServerName string // e.g. "State#1"
 	GameUid    string
 	Name       string // gameUserName: PII, never logged
 	Level      string
@@ -84,7 +84,7 @@ func logAccountRoles(roles []accountRole) {
 	}
 }
 
-// serverNumber reduces a server given as "783", "APS783" or "aps783" to "783".
+// serverNumber reduces a server given as "1", "APS1" or "aps1" to "1".
 func serverNumber(server string) string {
 	s := strings.TrimSpace(server)
 	if len(s) >= 3 && strings.EqualFold(s[:3], "APS") {
@@ -93,7 +93,7 @@ func serverNumber(server string) string {
 	return s
 }
 
-// validServer checks a -server value ("783" or "APS783") before an email code is spent on it.
+// validServer checks a -server value ("1" or "APS1") before an email code is spent on it.
 func validServer(server string) error {
 	n := serverNumber(server)
 	if n == "" {
@@ -101,13 +101,13 @@ func validServer(server string) error {
 	}
 	for _, c := range n {
 		if c < '0' || c > '9' {
-			return fmt.Errorf("-server %q is not a server number like 783 or a zone like APS783", server)
+			return fmt.Errorf("-server %q is not a server number like 1 or a zone like APS1", server)
 		}
 	}
 	return nil
 }
 
-// pickRole returns the one role on server, given as "783" or "APS783" and matched against the
+// pickRole returns the one role on server, given as "1" or "APS1" and matched against the
 // entry's id or zone. It fails when no role or more than one is there, or when the role has no
 // gameUid; the error names the servers the account has roles on.
 func pickRole(roles []accountRole, server string) (accountRole, error) {
