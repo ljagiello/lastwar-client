@@ -2,8 +2,8 @@ package game
 
 // tableVersion is the game data table version every generated table (*_gen.go) and every list
 // still copied from a table by hand was taken from: tables 40962, live on 2026-12-04 with Lua 848.
-// The Season 7 work was done on 40863 (live early on 2026-12-03 with Lua 845); 40931 (Lua 847, late
-// that day) and 40962 change nothing goclient reads, so regenerating from them changed only the
+// The Season 7 work was done on 40863 (live earlier on 2026-12-03 with Lua 845); 40931 (Lua 847,
+// late that day) and 40962 change nothing goclient reads, so regenerating from them changed only the
 // version headers.
 // The 1.0.371 iOS app (build 922) bundles tables 40589, which lacks Season 7 rows the features
 // read (the sign-in calendars, the Alliance Drill, the dig relic blocks and some season configs),
