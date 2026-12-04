@@ -127,7 +127,9 @@ func TestFeaturePhasesNameRegisteredFeatures(t *testing.T) {
 		"event-milestone-boxes", "food-event-boxes", "food-event-boxes-plan", "gift-box-score-boxes",
 		"sunrise-foundation", "world-boss-kill-rewards", "season-achievements", "season-trends",
 		"season-outpost-boxes", "cross-throne-rewards", "bloody-night-tasks", "jungle-trial-rewards",
-		"mastery-newbie-reward", "theme-prenotice"} {
+		"mastery-newbie-reward", "theme-prenotice",
+		// 1.0.371 audit D8: the Season 7 opt-in claims
+		"season-green-rewards", "season-last-war-tasks", "season-photo-tasks", "season-tower-rewards"} {
 		if featurePhase(name) != phaseProgress {
 			t.Errorf("%s must run last: it claims the progress this run's actions earn", name)
 		}
