@@ -67,7 +67,7 @@ A banned or otherwise blocked account makes it exit with code 4, see "Running un
   run); it hasn't been reproduced here.
 
 - **Follows the 1.0.371 client (iOS build 922; Android stays 1.0.370, build 1911) and the live
-  data tables 40863.** The November 2026 audit of 1.0.370 was fixed in place: login, GSL and
+  data tables 40931.** The November 2026 audit of 1.0.370 was fixed in place: login, GSL and
   transport details, the ShuMei fingerprint, every generated table, and the features' gates. A
   follow-up applied the user's decisions on it: the iOS `ta` is filled like the app's,
   `finished-timers` holds finished upgrades and research for their Alliance Duel day, and a
@@ -80,7 +80,8 @@ A banned or otherwise blocked account makes it exit with code 4, see "Running un
   the current season week card's, the built-in iOS build is 1.0.371/922, and four opt-in Season 7
   claims were added, all off by default: `season-photo-tasks`, `season-green-rewards`,
   `season-last-war-tasks` and `season-tower-rewards`. That is static analysis only too; see
-  [docs/client-1-0-371.mdx](docs/client-1-0-371.mdx) for 1.0.371, tables 40863 and Season 7.
+  [docs/client-1-0-371.mdx](docs/client-1-0-371.mdx) for 1.0.371, tables 40863 and 40931, and
+  Season 7.
 
 ## Scope
 
