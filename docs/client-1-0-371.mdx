@@ -1,6 +1,6 @@
 ---
 title: "Client 1.0.371"
-description: "What changed for the Go client with Last War 1.0.371 (iOS 922), live Lua 845 and tables 40863: the build numbers, the DllRes hot update, new commands, Season 7 table data, what to check on the first runs, and what still waits for a decision."
+description: "What changed for the Go client with Last War 1.0.371 (iOS 922), live Lua 845 and tables 40863: the build numbers, the DllRes hot update, new commands, Season 7 table data, the user's decisions, four new opt-in Season 7 claims, which opt-ins could be enabled once Season 7 starts, and what to check on the first runs."
 ---
 
 `goclient` follows Last War **1.0.371** (Mac/iOS app build 922; the newest Android build seen is still 1.0.370, build 1911) and the live content of 2026-12-03: Lua 845 (iOS) and 850 (Android, the same code), tables **40863**, locale 23735, GameRes 2179 (iOS) / 2363 (Android) and DllRes 1516 (iOS) / 1514 (Android). The 1.0.371 app itself ships Lua 839 (tag `20261123_922_App`, 19,009 chunks), tables 40589, locale 23700, DllRes 1515 and GameRes 2175. A December 2026 audit compared the client with the decompiled Lua 845, tables 40863, the 1.0.371 C# and the live C# hot update. **All of it is static analysis: none of these changes has been sent to a game server yet.** The only live observations are the anonymous check-version and CDN requests of 2026-12-03. For the previous update see [Client 1.0.370](/client-1-0-370).
@@ -9,7 +9,7 @@ description: "What changed for the Go client with Last War 1.0.371 (iOS 922), li
 
 - check-version answered `updateType` 3 (no forced update) for iOS 1.0.370/918, iOS 1.0.371/922 and Android 1.0.370/1911 in anonymous requests on 2026-12-03. The two iOS replies were byte-identical.
 - From those replies `goclient` derives `resVersion` `2179.1516_845F_40863.23735` (iOS) or `2363.1514_850F_40863.23735` (Android), see [resVersion](/bootstrap#resversion). The 1.0.371 app's own baseline, before any hot update, is `2175.1515_839F_40589.23700`.
-- The built-in builds stay 1.0.370/918 (iOS) and 1.0.370/1911 (Android): fresh binds, `-own-device-session` and runs without a session config still claim them. A session captured from the 1.0.371 app with `cmd/pcap -session-out` records 1.0.371/922. Whether the iOS default moves to 1.0.371/922 waits for a decision (see [Not done](#not-done)).
+- The built-in iOS build is now the 1.0.371 app's, 1.0.371/922 (see [The user's decisions](#the-users-decisions)). Android stays 1.0.370/1911, the newest Android build seen. Fresh binds, `-own-device-session` and runs without a session config claim these builds. A session config that names its build keeps claiming it: one captured from 1.0.370/918 still claims 918, and a capture from the 1.0.371 app with `cmd/pcap -session-out` records 1.0.371/922.
 - Every generated table now comes from tables 40863, and `tableVersion` in `internal/game/tables.go` names it:
   - activities: 1,455 rows. New are the Season 7 sign-in calendars 1071033 and 1071034, the Season 7 Alliance Drill 94323 and the Zombie Rush rows 94320 and 94321; 1201020 is gone. 14 task events (1000288, 1000290, 1000292, 1000294, 1000312, 1000509, 1010235, 1010236, 1010239, 1010240, 1020215, 1030215, 1041013 and 1051013) moved from stage 4 to stage 200.
   - `lw_season`: 1,721 configs, with new Season 7 rows.
@@ -35,8 +35,8 @@ description: "What changed for the Go client with Last War 1.0.371 (iOS 922), li
 ## Lua 845 changes that touch `goclient`
 
 - **No sent request changed.** No request `goclient` sends changed its parameters, its message module or its reply handler between Lua 835 and 845. The changes reach it through table data and one client constant.
-- **Visitor queues.** 1.0.371 moved BattlePlanCaptive (queue type 9) from queue 1 to queue 2 (`Scene/CityVisitor/Const.lua:42`, Lua 839 and 845). `goclient`'s `visitor-fresh` still counts type 9 in queue 1, so it can skip a `visitor.fresh` the client would send, but it never sends an extra one. Following the client waits for a decision.
-- **Season 7 sign-in.** A new `SignInType.S7SeasonTower` (3) opens in the existing tactical-weapon sign-in view (`Global/EnumType.lua:14526-14544`). Its Claim All sends the same `sign.receive.day.reward {activityId, day}` that `sign-in` already sends (`UITacticalWeaponSignIn.lua:219-247`, `LWActSignInManager.lua:37-52`), so the regenerated activity table is all `sign-in` needs.
+- **Visitor queues.** 1.0.371 moved BattlePlanCaptive (queue type 9) from queue 1 to queue 2 (`Scene/CityVisitor/Const.lua:42`, Lua 839 and 845). `goclient`'s `visitor-fresh` now follows it (see [The user's decisions](#the-users-decisions)).
+- **Season 7 sign-in.** A new `SignInType.S7SeasonTower` (3) opens in the existing tactical-weapon sign-in view (`Global/EnumType.lua:14527-14544`). Its Claim All sends the same `sign.receive.day.reward {activityId, day}` that `sign-in` already sends (`UITacticalWeaponSignIn.lua:219-247`, `LWActSignInManager.lua:37-52`), so the regenerated activity table is all `sign-in` needs.
 - **Stage-200 task events and red packets.** See [Build and tables](#build-and-tables).
 - **Ban reason 703.** Since Lua 839 (the 1.0.371 app; live 845) the ban dialog labels code `703` "Using prohibited tools" (`operate_notice_10007`, `UI/UIAccount/UIAccountBan/View/UIAccountBanView.lua:114-120`; the text is from the app's English locale 23700). This is the client's label only; it says nothing about what triggered a ban. See [Reading a ban](/auth#reading-a-ban).
 
@@ -59,11 +59,72 @@ Lua 845 adds ten commands and changes the parameters of one (static-analysis-onl
 - **New configs.** `lw_season` gains Season 7 configs (type 4, type1 1, MummyV2) for more server groups, with achievements group 9000 and trends group 70, plus two Season 1 rows. With them `season-dailies` logs the Season 7 config instead of a Warn, and `season-achievements` finds its row.
 - **Dig relics.** The Season 7 dig maps 17001-17062 now place their relics on blocks 700001-700020, which have the sizes of blocks 10001-10020. Maps 17001-17042 are group 7000 (single, type 1), 17043-17052 group 7001 (alliance, type 2) and 17053-17062 group 7002 (single, type 3). Without the new blocks `season-dig` can't place a relic in an alliance vault and claims none. The Season 7 hammer is item 666903 (activity 1201010's `para_1`); earlier seasons keep 650054.
 - **Trend targets.** Trends 600, 601, 602, 606 and 613 now need 1,000,000 (they needed 2,000,000 or 3,000,000), and 607, 612, 618 and 623 need 500,000 (they needed 100,000). The client compares the table's target with the current count (`LWSeasonTrendsManager.lua:491-513`), and so does `season-trends`.
-- **Sign-in and Alliance Drill.** Two Season 7 sign-in calendars, 1071033 and 1071034, cover different server ranges. Each runs 7 days from HQ 20, opening on season day 8 or day 4 depending on the range. The Season 7 Alliance Drill row 94323 opens on season day 3 for its range. The drill uses the sandworm boss table (`AllyDrillDataManager.lua:397-402`), and the client flags a drill dig vault only for the RoadHog boss (`:836-838`), so `alliance-boss-dig` likely lists the drill and finds no vault. These day numbers are the table's plan (`timeType` 200, `para1` the season day); the server's `init` push carries the real window.
+- **Sign-in and Alliance Drill.** Two Season 7 sign-in calendars, 1071033 and 1071034, cover different server ranges. Each runs 7 days from HQ 20, opening on season day 8 or day 4 depending on the range. The Season 7 Alliance Drill also has two rows for complementary server ranges: 40863 narrows 94318, which opens on season day 1, to one range and adds 94323, which opens on season day 3, for the rest. The drill uses the sandworm boss table (`AllyDrillDataManager.lua:397-402`), and the client flags a drill dig vault only for the RoadHog boss (`:836-838`), so `alliance-boss-dig` likely lists the drill and finds no vault. These day numbers are the table's plan (`timeType` 200, `para1` the season day); the server's `init` push carries the real window.
 - **How the client picks its season row.** The client reads `seasonConfigId` and `nextSeasonConfigId`, the season's start, settle and end times, and the next season's preview and start times from the season info (static-analysis-only; no captured `init` has shown the two config ids yet). `SeasonInfoTemplate.lua:5-71` turns them into a mode: 1 during the season, with the current config (also 1 before the start, but with no config row loaded); 2 after its end (the halt); 3 from the next season's preview time, with the next config; 0 otherwise.
 - **Encoded server lists.** The `lw_season` server lists (`server`, `camp_group`, `camp_sever`) ship in `*_local` columns as `lw:` followed by hex, XOR'd with a fixed key (`DataCenter/SeasonManager/ConfigFieldCodec.lua:1-27`). `SeasonTemplateData.lua:3-7` decodes them when it parses a row, so a plain read of the table doesn't show which servers a row covers. Lua 835 already worked this way.
 - **Events by season condition.** Season 7 events also open through the activity table's `season_condition` (such as `7-7` or `7-7;1`), not only through the season row's `activity`, `pre_activity` and `truce_activity` lists. Every such row in 40863 is in the regenerated table. Some feed existing features, such as `sign-in` (158) and `battle-pass` (142); others, such as Zombie Rush (303), have no feature.
-- **Season 7 opt-ins.** These are all off by default and static-analysis-only: `season-week-card`, `season-achievements`, `military-rank-up`, `season-trends`, `season-mummies`, `sand-worm-tasks`, `counter-attack-rounds`, `stage-quests` and `captive-visitors`. `season-achievements`, `season-trends` and `stage-quests` need the 40863 tables. Check each one's first reply on a config copy before you enable it.
+- **Season 7 opt-ins.** These are all off by default and static-analysis-only: `season-week-card`, `season-achievements`, `military-rank-up`, `season-trends`, `season-mummies`, `sand-worm-tasks`, `counter-attack-rounds`, `stage-quests` and `captive-visitors`, plus the four claims this update added (see [New opt-in features](#new-opt-in-features)). `season-achievements`, `season-trends` and `stage-quests` need the 40863 tables. Check each one's first reply on a config copy before you enable it. [Before and after Season 7 starts](#before-and-after-season-7-starts) lists from about which season day each one has something to claim.
+
+## The user's decisions
+
+The user ruled on the audit's open questions on 2026-12-03, and a follow-up built them. All of it is static analysis, like the rest of this page. The user's rule for this round: nothing new is turned on before Season 7 starts. No feature's default changed, and no opt-in was added to the production config.
+
+- **Battle Plan captives no longer fill visitor queue 1.** As in 1.0.371, `visitor-fresh` counts only queue types 0, 1, 5, 6, 12, 18 and 20 against `maxNum`, and leaves the Battle Plan captives (queue type 9, now queue 2) out (`Scene/CityVisitor/Const.lua:42`, Lua 845). With captives waiting it can now send a `visitor.fresh` it used to skip; the client sends one there too. This undoes the 1.0.370 change that counted them in queue 1, because the client undid it. The opt-in `captive-visitors` still accepts captives, but accepting one no longer frees a queue 1 slot.
+- **The core collect takes the Season 6 and 7 farms only as the current week card's.** The client's production lines are `ProductLineBuilds` plus the current season week card's `season_weekcard` row (`GetAllBuildIds`, `ProductLineManager.lua:57-80`, Lua 845). The core collect now follows that rule for the two families only a week card adds: Season 6 (842000-845000 and the card farm 846000) and Season 7 (853000-856000 and the card farm 857000). The Season 1-5 families, card farms included, are in `ProductLineBuilds`, so they are collected in any season, as before.
+  - **The current card** is the card of the valid week-card activity (type 228, `SeasonPeriodicCard`; valid as the client's `IsValid` has it: its show window and HQ level), after its `condition_giftbag` card swap. Without one, it's the `week_card` of the season config that init `playerServerSeasonInfo` makes active: `seasonConfigId` during the season and its halt, `nextSeasonConfigId` from the next season's preview time (`SeasonPeriodicCardManager.lua:115-123`, `SeasonInfoTemplate.lua:5-71`, Lua 845). Under Season 7's card (10014) the Season 6 family is skipped, the card farm 846000 included; under Season 6's (10007, or 10013 after the swap) the Season 7 family is.
+  - **The fallback.** When the card can't be read, the run logs one Warn and collects every Season 6 and 7 farm, as before, because skipping them all would also skip the current season's farms. That happens when init has no `playerServerSeasonInfo` or it makes no config active, when `lw_season` lacks the active config or the config has no `week_card`, when `season_weekcard` lacks the card, when two valid week-card activities name different cards (the client walks its list in no fixed order), and when a `condition_giftbag` swap applies but init has no `tomorrow` to date it. No captured `init` has shown `seasonConfigId`, `nextSeasonConfigId` or the preview times yet.
+  - The run reads the card once, from the `init` push, and only when its building list holds a Season 6 or 7 farm. It doesn't apply a later `push.season.info.update`; the client also builds its production-line set once per launch.
+  - The settle gate is unchanged: once the running season's settle time has passed, no week-card farm is collected, whichever season's card it belongs to (`ProductLineManager.lua:585-592`).
+- **The built-in iOS build is 1.0.371/922.** Fresh binds, `-own-device-session` and runs without a session config claim the build the 1.0.371 app sends. Android stays 1.0.370/1911. A session config that names its build is unaffected, so one captured from 1.0.370/918 keeps claiming 918, since its token was issued under that build. A config without the two fields keeps claiming 1.0.344/786 (iOS) or 1.0.364/1892 (Android). A `-cs-ios` reconnect from bare flags with no session config now claims 922, so a token issued under 918 no longer matches the build it claims that way: use a session config that names the build.
+- **The ban label in the README.** The README's risk line quotes the client's label for reason `703` and nothing more. See [Reading a ban](/auth#reading-a-ban).
+- **Four Season 7 claims.** Each is a new opt-in feature, off by default; see [New opt-in features](#new-opt-in-features).
+
+## New opt-in features
+
+Four features, each off by default with a summary ending "(static-only, not validated live)". They only claim: none of them marches, fights, uses a battle plan, spends anything or sends a chat message. Each logs its first reply at Info and registers no benign error code. An error code stops the feature's remaining claims for that run. To try one, turn it on in the session config's `features` map, for example `{"features": {"season-photo-tasks": true}}`; `-list-features` prints every feature. The Lua citations below are Lua 845.
+
+- **`season-photo-tasks`** claims the season photo activity's completed tasks (type 253; Season 7's row is 1201029).
+  - Sends `view.season.photo.taskList {activityId: Int}`, then `season.photo.task.get.reward {activityId: Int, taskId: Int}` for each task in state 1 (CanReceive), one by one (`SeasonPhotoManager.lua:27-33`, `SeasonPhotoTaskCell.lua:132-137`). It never sends the claim-all form, `taskId` -1.
+  - Gates: the activity is open (its window, and `startTime <= now < endTime`) and the account is in season. The client also opens it in a truce; `goclient` has no truce reader and sends nothing then.
+  - In tables 40863 the Season 7 row reads `season_alliance_photo` 30002, whose tasks are 30001 and 30002.
+- **`season-green-rewards`** claims the Season Green progress rewards the green city count has reached (type 246; Season 7's row is 1201013).
+  - Sends `season.green.city.activity.progress.info` with no params. The reply carries `greenCityNumber`, `rewardRecord` (the claimed indexes) and `rewardInfo[{index, num, reward}]`; the claimed state isn't on the wire, and the client works it out from `rewardRecord` (`SeasonGreenManager.lua:377-421`). For each reward not in `rewardRecord` whose `num` the count has reached, it sends `season.green.city.activity.progress.get.reward {index: Int}` (`GreenRewardItem.lua:83-87`).
+  - Gates: the activity is open, the account is in season and the season config is a Mummy season (type 4: Season 3 and Season 7's MummyV2), as in the client (`SeasonGreenManager.lua:67-69`).
+  - A `rewardRecord` that isn't a list of numbers claims nothing, with a Warn. It never sends the greening march.
+- **`season-last-war-tasks`** claims the Season Last War ("eve of the decisive battle") task rewards (type 250; Season 7's row is 1201026, HQ 12).
+  - Sends `lw.season.activity.eve.decisive.battle.info {needReward: Bool true}`, then `lw.season.activity.eve.decisive.battle.task {activityId: Int, taskId: UtfString}` for each task in state 1 (`Season3LastWarItem.lua:57-70`). The `taskId` is the reply task's own `id`. In tables 40863 the Season 7 row's task type has exactly one task, 100808001, so this matches the task the Season 7 panel names.
+  - Gates: the activity is open, the account is in season and the season config's subdivision type is one whose hub shows a Last War panel: Mummy (4), MummyV2 (40001) or Darkness (5) (`SeasonActivityManager.lua:172-175, 182-185, 388-390`).
+  - The tasks fill from the player's own fights. This feature never fights; it only claims.
+- **`season-tower-rewards`** claims the season tower's reached group score rewards and stage floor rewards.
+  - Sends `season.tower.info` with no params, as the client does on every `init` (`InitMessage.lua:587-589`). No claimed state is on the wire: the reply's `scoreRewardList` and each stage's `stageRewardList` list what is claimed, and the client works out the rest from `season_tower_group.score_reward` and `season_tower_stage.stage_reward`. `goclient` carries both as hand-copied tables (groups 6011-6024 and 7011-7014), checked against the dump by a test. For each tab with a reached, unclaimed reward it sends one `season.tower.reward {stageId: Int}`, -1 for the group tab, as the client's claim-all button does (`LWUISeasonTowerRewardView.lua:123-130`).
+  - Gates: none before the info request, as in the client. It claims only when the reply is a running tower (`startTime`, `endTime`, `group` and `score` present, before `endTime`) with a non-empty `stageList`. A group or stage the tables lack claims nothing, and a claimed list that isn't a `;`-joined list of numbers skips its tab with a Warn.
+  - It never sends `season.tower.battle` or the safe box, `season.tower.box.award`, whose precondition is untraced.
+
+## Before and after Season 7 starts
+
+This section is information only. The user's rule is that nothing is enabled before Season 7 starts on your server: every feature below is off by default, and this update enabled none.
+
+**Before the start.** Leave these opt-ins off. Eight of them check for a running season: `season-week-card`, `season-achievements`, `military-rank-up`, `season-trends`, `season-mummies`, `season-green-rewards`, `season-last-war-tasks` and `season-photo-tasks`. Whether the preview's `init` passes that check has never been observed. The other five have no season check. `sand-worm-tasks` and `counter-attack-rounds` act on any open activity of their type, `stage-quests` also claims Strongest Commander, task-event and King quests in any season, and `captive-visitors` acts on any captive visitor. `season-tower-rewards`, like the client, sends `season.tower.info` on every run, in season or not. One production feature already acts differently in the preview, with no opt-in: the core collect's week-card rule takes a valid week-card activity's card if there is one, else the next season's config's (Season 7's 10014, which skips the Season 6 farms). When `init` lacks those fields, it keeps collecting as before, with a Warn.
+
+**Once Season 7 is in season,** these could be enabled one at a time, reading each one's first logged reply before you add the next. The days come from the activity table 40863, where a `timeType` 200 row opens on season day `para1`. They are the table's plan: the server's `init` push carries the real window.
+
+| Feature | What it keys on | Something to claim from about |
+|---|---|---|
+| `season-week-card` | The week-card activity 1201008 (type 228, card 10014, HQ 4) | Season day 1 |
+| `season-achievements` | The config's achievements group 9000, HQ 3 | Season day 1 |
+| `military-rank-up` | The military activity 1200224 (type 389) and the merit score | While 1200224 is open; it isn't a season-day row (`timeType` 205) |
+| `sand-worm-tasks` | Sand Worm Hunt 1201009 (type 240) | Season day 1 |
+| `season-trends` | Trends group 70. Each trend unlocks on its own day, up to day 50, and pays once its server or alliance count reaches the target | Season day 1 |
+| `season-green-rewards` | Season Green 1201013 (type 246), in a Mummy-type season | Season day 3 |
+| `counter-attack-rounds` | Counter Attack 1201011 (type 226), in an alliance | Season day 8 |
+| `stage-quests` | The Lockhart quest 2400008 (activity 1201025, type 106). It also claims Strongest Commander, task-event and King quests outside the season | Season day 22 |
+| `season-last-war-tasks` | Season Last War 1201026 (type 250, HQ 12) | Season day 43 |
+| `season-photo-tasks` | The photo activity 1201029 (type 253) | Season day 50 |
+| `season-mummies` | The Season 7 mummy yard 858000 and waiting fallen troops. It changes the army's composition | Once the yard is built; no table day |
+| `captive-visitors` | Battle Plan captive visitors (type 40) | When captives arrive; no table day |
+| `season-tower-rewards` | `season.tower.info`; the Season 7 tower groups are 7011-7014 | The server's tower schedule; no table day |
+
+`season-achievements`, `season-trends` and `stage-quests` need the 40863 tables (see [Season 7 on tables 40863](#season-7-on-tables-40863)). `season-green-rewards` and `season-last-war-tasks` read the season config from `lw_season` too, and skip with a Warn when the tables lack the config's row.
 
 ## Alliance trains
 
@@ -80,10 +141,12 @@ These apply to the first runs once Season 7 starts on your server:
 - A run at the season opening may exit 1 on `E015`. The session is kept, and the next run retries.
 - `season-dailies` logs the Season 7 config, type 4 / type1 1, instead of the missing-config Warn.
 - `sign-in` lists the Season 7 calendar from about season day 4 or 8 (HQ 20).
-- `alliance-boss-dig` lists the Season 7 drill from about day 3, probably without a vault.
+- `alliance-boss-dig` lists a Season 7 drill from about season day 1 or day 3, depending on the server range (rows 94318 and 94323), probably without a vault.
 - `season-dig` logs relic claims in alliance vaults from about day 8.
 - `season-output`'s stronghold info and output, and the `alliance-tasks` season list (`isSeason: true`), send their first in-season requests. An error code in either exits the run 1, except the already-claimed `120289` (and `season_s2_tips_004` on a stronghold output).
 - The core collect lists the Season 7 farms 853000-857000 once they exist.
+- The core collect logs `season week card for the collect` with the card (10014 in Season 7) and where it came from, then `skipping season farm: not a farm of the current season week card` for each Season 6 farm the account still has. A Warn `current season week card unknown; collecting every Season 6 and 7 farm as before` means `init` lacked what the rule needs, and the run collected as before. `skipping week-card farm: the season has settled` is the unchanged settle gate.
+- With Battle Plan captives waiting, `visitor-fresh` may send a `visitor.fresh` that it used to skip, because captives no longer count against visitor queue 1.
 
 ## Citations
 
@@ -92,7 +155,7 @@ Go comments cite 1.0.370 line numbers (Lua 835 and the 1.0.370 `Assembly-CSharp.
 - `SeasonUtil.lua`: +30 lines.
 - `ActWinterStormManager.lua`: 733-796 is now 974-1037.
 - `SandWormHuntDataManager.lua`: +8 after about line 63.
-- `MasteryManager.lua`: +9 after line 203.
+- `MasteryManager.lua`: +9 from line 203. The new lines come before Lua 835's line 203, which is line 212 in Lua 845.
 - `SeasonInfoTemplate.lua`: +1 from line 544.
 - The Season 7 stronghold list's batch send (`UILWSeasonCityOccupyListS7View.lua`): 452 is now 454.
 
@@ -100,6 +163,6 @@ In the 1.0.371 `Assembly-CSharp.decompiled.cs`, every line after 7921 is 5 highe
 
 ## Not done
 
-- **Waiting for a decision:** whether `visitor-fresh` stops counting captives in visitor queue 1, whether the core collect stops collecting the Season 6 week-card families after the client switched to the Season 7 card, and whether the built-in iOS build moves to 1.0.371/922.
-- **Not built:** Season 7 photo tasks (`season.photo.task.get.reward`), Season Green progress rewards (`season.green.city.activity.progress.get.reward`), Season Last War tasks (`lw.season.activity.eve.decisive.battle.task`), season tower rewards, shooting tasks (no table row yet) and the Bounty Hunter event shop's free items (untraced).
-- **Out of scope:** Winter Storm and Season 7 battle plans, the sandworm first kill, alliance train purchases, chat photos and the analytics uploads.
+- **Not enabled:** no opt-in was added to the production config, by the user's rule. See [Before and after Season 7 starts](#before-and-after-season-7-starts).
+- **Not built:** the season tower's safe box (`season.tower.box.award`; its precondition is untraced), shooting tasks (no table row yet) and the Bounty Hunter event shop's free items (untraced).
+- **Out of scope:** Winter Storm and Season 7 battle plans, the sandworm first kill, the greening march, season tower battles, alliance train purchases, chat photos and the analytics uploads.
