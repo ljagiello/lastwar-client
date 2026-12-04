@@ -173,6 +173,11 @@ func TestDuelTablesAreTables40863(t *testing.T) {
 	if len(duelHeroTable) != 401 || duelHeroTable[50006] != (duelHeroRow{quality: 5, maxRank: 26, maxHonorLevel: 600}) {
 		t.Errorf("lw_hero: %d rows, #50006 %+v; want 401 and {5, 26, 600}", len(duelHeroTable), duelHeroTable[50006])
 	}
+	for _, id := range []int32{4500061, 4500131, 4500191} {
+		if r, ok := duelHeroTable[id]; !ok || r != (duelHeroRow{quality: 5, maxRank: 26}) {
+			t.Errorf("lw_hero #%d: %+v (present %v); want the 40863 row {5, 26, 0}", id, r, ok)
+		}
+	}
 	if r := duelRecruitTable["401100"]; len(duelRecruitTable) != 30 || r.typ != 9 || duelRecruitTable["301112"].timeType != "10" {
 		t.Errorf("officer_recruit: %d rows, 401100 %+v; want 30, type 9, and 301112 with time_type 10", len(duelRecruitTable), r)
 	}

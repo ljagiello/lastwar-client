@@ -12,7 +12,8 @@ import (
 
 // Activity-stage quests (OPT-IN, MASTER.md §3.2 #13 STAGEQ; cov-ui-activity F3 and its verdict).
 // Static-only: from the 833 Lua, its stage and activity maps re-derived from the 1.0.370 tables
-// 40413 (MASTER 1.0.370 B18), not sent live yet.
+// 40413 (MASTER 1.0.370 B18) and updated for tables 40863 (14 task events moved to stage 200),
+// not sent live yet.
 //
 // The quests feature leaves every activity_stage.stage_quest id to its activity
 // (questStageRanges, feature_quests.go). The free stage events claim theirs with the same

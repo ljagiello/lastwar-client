@@ -23,8 +23,8 @@ description: "What changed for the Go client with Last War 1.0.371 (iOS 922), li
 ## C# and the hot update
 
 - The 1.0.371 app's C# is 1.0.370's plus one hunk. 119 of its 120 assemblies are byte-identical to 1.0.370's, and `Assembly-CSharp` differs only where AIHelp's user id now prefers the account's server `uid` over the device's (`Assembly-CSharp.decompiled.cs:7921-7926`, 1.0.371).
-- The live `DllRes` hot update replaces `Assembly-CSharp` again: iOS 1516 over the app's 1515, and Android 1514 over the 1.0.370 APK's 1511. Android 1514 carries exactly the same hunks as iOS 1516. They change four things:
-  - The parallel-init gray bucket grows from 60 % to 80 % of devices. It gates only local start-up steps.
+- The live `DllRes` hot update replaces `Assembly-CSharp` again: iOS 1516 over the app's 1515, and Android 1514 over the 1.0.370 APK's 1511. Relative to the 1.0.370 C#, Android 1514 carries the same hunks as iOS 1516: over the APK's 1511 it adds the AIHelp hunk above plus the four changes that 1516 makes over 1515:
+  - The parallel-init gray bucket grows from 60% to 80% of devices. It gates only local start-up steps.
   - `client_config` switch 30, named `IMG_DOWNLOAD` before, is now `ENABLE_DALOG_UPLOAD`.
   - A new uploader copies every ThinkingData event to `https://dalog.lastwar.com/sync` while switch 30 is on. It was on in the 2026-12-03 replies.
   - Chat and moment photos upload through `api/upload/img/chat/v2` and are addressed by photo id.
@@ -38,7 +38,7 @@ description: "What changed for the Go client with Last War 1.0.371 (iOS 922), li
 - **Visitor queues.** 1.0.371 moved BattlePlanCaptive (queue type 9) from queue 1 to queue 2 (`Scene/CityVisitor/Const.lua:42`, Lua 839 and 845). `goclient`'s `visitor-fresh` still counts type 9 in queue 1, so it can skip a `visitor.fresh` the client would send, but it never sends an extra one. Following the client waits for a decision.
 - **Season 7 sign-in.** A new `SignInType.S7SeasonTower` (3) opens in the existing tactical-weapon sign-in view (`Global/EnumType.lua:14526-14544`). Its Claim All sends the same `sign.receive.day.reward {activityId, day}` that `sign-in` already sends (`UITacticalWeaponSignIn.lua:219-247`, `LWActSignInManager.lua:37-52`), so the regenerated activity table is all `sign-in` needs.
 - **Stage-200 task events and red packets.** See [Build and tables](#build-and-tables).
-- **Ban reason 703.** Since Lua 839 (the 1.0.371 app; live 845) the ban dialog labels code `703` "Using prohibited tools" (`operate_notice_10007`, `UI/UIAccount/UIAccountBan/View/UIAccountBanView.lua:113-119`; the text is from the app's English locale 23700). This is the client's label only; it says nothing about what triggered a ban. See [Reading a ban](/auth#reading-a-ban).
+- **Ban reason 703.** Since Lua 839 (the 1.0.371 app; live 845) the ban dialog labels code `703` "Using prohibited tools" (`operate_notice_10007`, `UI/UIAccount/UIAccountBan/View/UIAccountBanView.lua:114-120`; the text is from the app's English locale 23700). This is the client's label only; it says nothing about what triggered a ban. See [Reading a ban](/auth#reading-a-ban).
 
 ## New commands
 
@@ -60,9 +60,9 @@ Lua 845 adds ten commands and changes the parameters of one (static-analysis-onl
 - **Dig relics.** The Season 7 dig maps 17001-17062 now place their relics on blocks 700001-700020, which have the sizes of blocks 10001-10020. Maps 17001-17042 are group 7000 (single, type 1), 17043-17052 group 7001 (alliance, type 2) and 17053-17062 group 7002 (single, type 3). Without the new blocks `season-dig` can't place a relic in an alliance vault and claims none. The Season 7 hammer is item 666903 (activity 1201010's `para_1`); earlier seasons keep 650054.
 - **Trend targets.** Trends 600, 601, 602, 606 and 613 now need 1,000,000 (they needed 2,000,000 or 3,000,000), and 607, 612, 618 and 623 need 500,000 (they needed 100,000). The client compares the table's target with the current count (`LWSeasonTrendsManager.lua:491-513`), and so does `season-trends`.
 - **Sign-in and Alliance Drill.** Two Season 7 sign-in calendars, 1071033 and 1071034, cover different server ranges. Each runs 7 days from HQ 20, opening on season day 8 or day 4 depending on the range. The Season 7 Alliance Drill row 94323 opens on season day 3 for its range. The drill uses the sandworm boss table (`AllyDrillDataManager.lua:397-402`), and the client flags a drill dig vault only for the RoadHog boss (`:836-838`), so `alliance-boss-dig` likely lists the drill and finds no vault. These day numbers are the table's plan (`timeType` 200, `para1` the season day); the server's `init` push carries the real window.
-- **How the client picks its season row.** The `init` push's season info carries `seasonConfigId` and `nextSeasonConfigId`, the season's start, settle and end times, and the next season's preview and start times. `SeasonInfoTemplate.lua:5-71` turns them into a mode: 1 before and during the season, with the current config; 2 after its end (the halt); 3 from the next season's preview time, with the next config.
+- **How the client picks its season row.** The client reads `seasonConfigId` and `nextSeasonConfigId`, the season's start, settle and end times, and the next season's preview and start times from the season info (static-analysis-only; no captured `init` has shown the two config ids yet). `SeasonInfoTemplate.lua:5-71` turns them into a mode: 1 during the season, with the current config (also 1 before the start, but with no config row loaded); 2 after its end (the halt); 3 from the next season's preview time, with the next config; 0 otherwise.
 - **Encoded server lists.** The `lw_season` server lists (`server`, `camp_group`, `camp_sever`) ship in `*_local` columns as `lw:` followed by hex, XOR'd with a fixed key (`DataCenter/SeasonManager/ConfigFieldCodec.lua:1-27`). `SeasonTemplateData.lua:3-7` decodes them when it parses a row, so a plain read of the table doesn't show which servers a row covers. Lua 835 already worked this way.
-- **Events by season condition.** Season 7 events also open through the activity table's `season_condition` (such as `7-7` or `7-7;1`), not only through the season row's `activity`, `pre_activity` and `truce_activity` lists. Every such row in 40863 is in the regenerated table, and their types map to existing features.
+- **Events by season condition.** Season 7 events also open through the activity table's `season_condition` (such as `7-7` or `7-7;1`), not only through the season row's `activity`, `pre_activity` and `truce_activity` lists. Every such row in 40863 is in the regenerated table. Some feed existing features, such as `sign-in` (158) and `battle-pass` (142); others, such as Zombie Rush (303), have no feature.
 - **Season 7 opt-ins.** These are all off by default and static-analysis-only: `season-week-card`, `season-achievements`, `military-rank-up`, `season-trends`, `season-mummies`, `sand-worm-tasks`, `counter-attack-rounds`, `stage-quests` and `captive-visitors`. `season-achievements`, `season-trends` and `stage-quests` need the 40863 tables. Check each one's first reply on a config copy before you enable it.
 
 ## Alliance trains
@@ -75,7 +75,7 @@ The Windows PC client is a separate build: 1.0.372, build 1122. A Rust launcher 
 
 ## What to check on the first runs
 
-These apply to the first runs once Season 7 starts on the account's server:
+These apply to the first runs once Season 7 starts on your server:
 
 - A run at the season opening may exit 1 on `E015`. The session is kept, and the next run retries.
 - `season-dailies` logs the Season 7 config, type 4 / type1 1, instead of the missing-config Warn.
