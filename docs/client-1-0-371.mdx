@@ -17,7 +17,7 @@ description: "What changed for the Go client with Last War 1.0.371 (iOS 922), li
   - dig: 508 maps and 120 blocks, with the Season 7 relic blocks 700001-700020.
   - duel scores: 1,486 score rows, 401 `lw_hero` rows (three new heroes) and 30 `officer_recruit` pools.
   - production, radar events, alliance science, visitor types and mail groups: only the header stamp changed.
-- The 1.0.371 app bundles tables 40589, which lacks the new sign-in calendars, the Season 7 drill row, the relic blocks and some of the new Season 7 configs, so `goclient` follows the live 40863 instead.
+- The 1.0.371 app bundles tables 40589, which lacks the new sign-in calendars, the Season 7 drill row, the relic blocks and some of the new Season 7 configs, so `goclient` follows the live tables instead (40863, then 40931).
 - The hand-copied lists follow the tables too. `stage-quests` maps the 14 task events to stage 200, and `red-packets` knows red packets 349-352 (Season 7 trade packets, up to 20 claimers) and 503-507 (up to 50). A drift test now compares the red-packet list with the table dump.
 
 ## C# and the hot update
@@ -34,10 +34,10 @@ description: "What changed for the Go client with Last War 1.0.371 (iOS 922), li
 
 ## Lua 847 and tables 40931
 
-At 21:38 PST on 2026-12-03, check-version named newer content for iOS 1.0.370/918, iOS 1.0.371/922 and Android 1.0.370/1911, all still `updateType` 3: `lwfile2` 847 (iOS) and 852 (Android), tables 40931, locale 23737, GameRes 2181 (iOS) and 2365 (Android), and DllRes 1517 (iOS, the hot update the earlier `warmup` named) and 1515 (Android). I compared the iOS Lua 847 and tables 40931 with 845 and 40863; I didn't decompile Android 852.
+Asked again between 21:38 and 21:45 PST on 2026-12-03, check-version named newer content for iOS 1.0.370/918, iOS 1.0.371/922 and Android 1.0.370/1911, all still `updateType` 3: `lwfile2` 847 (iOS) and 852 (Android), tables 40931, locale 23737, GameRes 2181 (iOS) and 2365 (Android), and DllRes 1517 (iOS, the hot update the earlier `warmup` named) and 1515 (Android). I compared the iOS Lua 847 and tables 40931 with 845 and 40863; I didn't decompile Android 852.
 
 - **Lua 847** (19,032 chunks) adds one module and changes 11. The desert battlefield gains a cooldown on helping to heal an ally's soldiers, with a new push, `push.battle.help.heal.cd` (`Net/Msgs/Activity/Dragon/PushBattleHelpHealCdMessage.lua`, `DataCenter/ActDragonManager/ActDragonManager.lua`). In a MummyV2 season the sand-worm fishing event asks `season.rank.reward.info` for rank ids 770 and 771 instead of 370 and 371 (`DataCenter/SandWorm/SandWormFishingDataManager.lua`, `Net/Msgs/Season/GetSeasonRankRewardInfoMessage.lua`). The rest is UI. `goclient` sends neither command, so no request it sends changed.
-- **Tables 40931** change 10 tables over 40863: `activity` (one row's `season_activity_banner_new`), `battle_plan`, `battle_plan_pool`, `battlefield_rules`, `battlefield_season_config` (three new help-heal columns), `goods` (23 rows' `drop_info_para` and `linked_item`), `lw_title` (4 new rows), `lw_zone_war` (16 rows' `server_ids`), `mail` (4 rows' text) and `season_city_s7` (30 rows' `city_big_icon`). None of them is a row `goclient` reads: regenerating every table from 40931 changed only the version headers, and the hand-copied lists still match the dump.
+- **Tables 40931** change 10 tables over 40863: `activity` (one row's `season_activity_banner_new`), `battle_plan`, `battle_plan_pool`, `battlefield_rules`, `battlefield_season_config` (three new help-heal columns), `goods` (23 rows' `drop_info_para` and `linked_item`), `lw_title` (4 new rows), `lw_zone_war` (16 rows' `server_ids`), `mail` (4 rows' `message` and `title_reward`, which now point at the new titles) and `season_city_s7` (30 rows' `city_big_icon`). None of the changed values is one `goclient` reads: activity 1200227 changed only its banner column, and goods 668001-668023 aren't letter items. Regenerating every table from 40931 changed only the version headers, and the hand-copied lists still match the dump.
 - The other Lua citations on this page are Lua 845, and none of the modules they cite changed in 847.
 
 ## Lua 845 changes that touch `goclient`
