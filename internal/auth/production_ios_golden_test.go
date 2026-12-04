@@ -18,7 +18,7 @@ func productionIOSLoginInput() LoginParamsInput {
 		AirKey:     "lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk",
 		GameUid:    "1234567890123",
 		AccessTok:  "golden-access-token",
-		ServerID:   "783",
+		ServerID:   "2",
 		IOSMode:    true,
 		AppVersion: "1.0.370", VersionCode: "918",
 		ResVersion: "2172.1514_836F_40460.23686",
@@ -58,7 +58,7 @@ func TestProductionIOSLoginParamsGolden(t *testing.T) {
 	got := dumpLoginParams(BuildLoginParams(productionIOSLoginInput()))
 	const want = `_id 4 [1]
 netType 4 [1]
-ta 8 [{"#os":"iOS","#disk":"50.0/100.0","#device_id":"00000000-0000-0000-0000-000000000000","#os_version":"0.0","#system_language":"en","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.370","#fps":0,"#ram":"0.0/0.0","#simulator":false,"#zone_offset":0,"#manufacturer":"Apple","#screen_height":0,"#network_type":"WIFI","#device_model":"unknown","#screen_width":0,"#install_time":"2000-01-01 00:00:00.000","lw_net":"wifi","lw_res_version":"2172.1514_836F_40460.23686","lw_buildcode":"918","lw_line":"","pd_dl":0,"lw_ab":"0","lw_platform":"AppStore","lw_game_session_id":"00000000-0000-0000-0000-000000000000","lw_first_launch":false,"lw_alliance_id":"00000000000000000000000000000000","lw_device_id":"0123456789ABCDEF0123456789ABCDEF_n3d","lw_device_level":0,"lw_main_level":0,"lw_shumei_id":"","lw_airKey":"lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk","lw_version":"1.0.370","lw_power":0,"lw_zone":"APS783"}]
+ta 8 [{"#os":"iOS","#disk":"50.0/100.0","#device_id":"00000000-0000-0000-0000-000000000000","#os_version":"0.0","#system_language":"en","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.370","#fps":0,"#ram":"0.0/0.0","#simulator":false,"#zone_offset":0,"#manufacturer":"Apple","#screen_height":0,"#network_type":"WIFI","#device_model":"unknown","#screen_width":0,"#install_time":"2000-01-01 00:00:00.000","lw_net":"wifi","lw_res_version":"2172.1514_836F_40460.23686","lw_buildcode":"918","lw_line":"","pd_dl":0,"lw_ab":"0","lw_platform":"AppStore","lw_game_session_id":"00000000-0000-0000-0000-000000000000","lw_first_launch":false,"lw_alliance_id":"00000000000000000000000000000000","lw_device_id":"0123456789ABCDEF0123456789ABCDEF_n3d","lw_device_level":0,"lw_main_level":0,"lw_shumei_id":"","lw_airKey":"lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk","lw_version":"1.0.370","lw_power":0,"lw_zone":"APS2"}]
 distinct_id 8 []
 phone_screen 8 [1920*1080]
 configVersion 18 [object(0 keys)]
@@ -97,7 +97,7 @@ appVersion 8 [1.0.370]
 resVersion 8 [2172.1514_836F_40460.23686]
 versionCode 8 [918]
 lang 8 [en]
-serverId 8 [783]
+serverId 8 [2]
 gmLogin 4 [0]
 KCPMode 8 [0]
 forbidden_froce_merge 4 [1]
@@ -133,7 +133,7 @@ func TestProductionIOSLoginParamsGoldenCapturedDevice(t *testing.T) {
 	got := dumpLoginParams(BuildLoginParams(in))
 	const want = `_id 4 [1]
 netType 4 [1]
-ta 8 [{"#os":"iOS","#disk":"50.0/100.0","#device_id":"00000000-0000-0000-0000-000000000000","#os_version":"0.0","#system_language":"en","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.370","#fps":0,"#ram":"0.0/0.0","#simulator":false,"#zone_offset":0,"#manufacturer":"Apple","#screen_height":0,"#network_type":"WIFI","#device_model":"unknown","#screen_width":0,"#install_time":"2000-01-01 00:00:00.000","lw_net":"wifi","lw_res_version":"2172.1514_836F_40460.23686","lw_buildcode":"918","lw_line":"","pd_dl":0,"lw_ab":"0","lw_platform":"AppStore","lw_game_session_id":"00000000-0000-0000-0000-000000000000","lw_first_launch":false,"lw_alliance_id":"00000000000000000000000000000000","lw_device_id":"0123456789ABCDEF0123456789ABCDEF_n3d","lw_device_level":0,"lw_main_level":0,"lw_shumei_id":"","lw_airKey":"lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk","lw_version":"1.0.370","lw_power":0,"lw_zone":"APS783"}]
+ta 8 [{"#os":"iOS","#disk":"50.0/100.0","#device_id":"00000000-0000-0000-0000-000000000000","#os_version":"0.0","#system_language":"en","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.370","#fps":0,"#ram":"0.0/0.0","#simulator":false,"#zone_offset":0,"#manufacturer":"Apple","#screen_height":0,"#network_type":"WIFI","#device_model":"unknown","#screen_width":0,"#install_time":"2000-01-01 00:00:00.000","lw_net":"wifi","lw_res_version":"2172.1514_836F_40460.23686","lw_buildcode":"918","lw_line":"","pd_dl":0,"lw_ab":"0","lw_platform":"AppStore","lw_game_session_id":"00000000-0000-0000-0000-000000000000","lw_first_launch":false,"lw_alliance_id":"00000000000000000000000000000000","lw_device_id":"0123456789ABCDEF0123456789ABCDEF_n3d","lw_device_level":0,"lw_main_level":0,"lw_shumei_id":"","lw_airKey":"lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk","lw_version":"1.0.370","lw_power":0,"lw_zone":"APS2"}]
 distinct_id 8 [made-up-distinct-id]
 phone_screen 8 [1170*2532]
 configVersion 18 [object(0 keys)]
@@ -172,7 +172,7 @@ appVersion 8 [1.0.370]
 resVersion 8 [2172.1514_836F_40460.23686]
 versionCode 8 [918]
 lang 8 [pl]
-serverId 8 [783]
+serverId 8 [2]
 gmLogin 4 [0]
 KCPMode 8 [0]
 forbidden_froce_merge 4 [1]
@@ -190,9 +190,9 @@ at 8 [golden-access-token]
 
 // goldenCapturedTa is a made-up ta blob in the shape of the real iOS app's (preset properties, then
 // super properties; none of these values comes from a real device), captured under an older build
-// (1.0.364/900) with the client's cached shumeiId of that time, on server 781 (before a move to the
-// Login's 783).
-const goldenCapturedTa = `{"#os":"iOS","#disk":"41.2/119.1","#device_id":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","#os_version":"99.1","#system_language":"pl","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.364","#fps":120,"#ram":"1.9/5.6","#simulator":false,"#zone_offset":1,"#manufacturer":"Apple","#screen_height":2532,"#network_type":"WIFI","#device_model":"iPhone99,9","#screen_width":1170,"#install_time":"2026-01-02 03:04:05.678","lw_net":"wifi","lw_res_version":"1.0.364.1","lw_buildcode":"900","lw_line":"1","pd_dl":2,"lw_ab":"7","lw_platform":"AppStore","lw_game_session_id":"99999999-8888-7777-6666-555555555555","lw_first_launch":false,"lw_alliance_id":"made-up-alliance-id","lw_device_id":"0123456789ABCDEF0123456789ABCDEF_n3d","lw_device_level":3,"lw_main_level":25,"lw_shumei_id":"made-up-cached-shumei-id","lw_airKey":"lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk","lw_version":"1.0.364","lw_power":12345678,"lw_zone":"APS781"}`
+// (1.0.364/900) with the client's cached shumeiId of that time, on server 1 (before a move to the
+// Login's 2).
+const goldenCapturedTa = `{"#os":"iOS","#disk":"41.2/119.1","#device_id":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","#os_version":"99.1","#system_language":"pl","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.364","#fps":120,"#ram":"1.9/5.6","#simulator":false,"#zone_offset":1,"#manufacturer":"Apple","#screen_height":2532,"#network_type":"WIFI","#device_model":"iPhone99,9","#screen_width":1170,"#install_time":"2026-01-02 03:04:05.678","lw_net":"wifi","lw_res_version":"1.0.364.1","lw_buildcode":"900","lw_line":"1","pd_dl":2,"lw_ab":"7","lw_platform":"AppStore","lw_game_session_id":"99999999-8888-7777-6666-555555555555","lw_first_launch":false,"lw_alliance_id":"made-up-alliance-id","lw_device_id":"0123456789ABCDEF0123456789ABCDEF_n3d","lw_device_level":3,"lw_main_level":25,"lw_shumei_id":"made-up-cached-shumei-id","lw_airKey":"lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk","lw_version":"1.0.364","lw_power":12345678,"lw_zone":"APS1"}`
 
 // TestProductionIOSLoginParamsGoldenCapturedTa is TestProductionIOSLoginParamsGolden for a session
 // config recorded by the 1.0.370 follow-up's cmd/pcap -session-out: a captured device with its ta,
@@ -207,7 +207,7 @@ const goldenCapturedTa = `{"#os":"iOS","#disk":"41.2/119.1","#device_id":"AAAAAA
 //   - lw_res_version: 1.0.364.1 -> this Login's resVersion (Resource.GetResVersion(), :59194-59197);
 //   - lw_shumei_id: the cached id -> the pushed one (PlayerPrefs LW_CacheShumeiDeviceId,
 //     :59119-59123);
-//   - lw_zone: APS781 -> APS783, this Login's zone (AccountCredentialManager.ServerInfo.zone,
+//   - lw_zone: APS1 -> APS2, this Login's zone (AccountCredentialManager.ServerInfo.zone,
 //     :59158, written by LoginTracking after every Login, :59189);
 //   - lw_device_id, lw_airKey: the Login's deviceId and airKey (:59121-59122), equal to the
 //     captured ones here, as the capture's deviceId is the session's
@@ -220,7 +220,7 @@ func TestProductionIOSLoginParamsGoldenCapturedTa(t *testing.T) {
 	got := dumpLoginParams(BuildLoginParams(in))
 	const want = `_id 4 [1]
 netType 4 [1]
-ta 8 [{"#os":"iOS","#disk":"41.2/119.1","#device_id":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","#os_version":"99.1","#system_language":"pl","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.370","#fps":120,"#ram":"1.9/5.6","#simulator":false,"#zone_offset":1,"#manufacturer":"Apple","#screen_height":2532,"#network_type":"WIFI","#device_model":"iPhone99,9","#screen_width":1170,"#install_time":"2026-01-02 03:04:05.678","lw_net":"wifi","lw_res_version":"2172.1514_836F_40460.23686","lw_buildcode":"918","lw_line":"1","pd_dl":2,"lw_ab":"7","lw_platform":"AppStore","lw_game_session_id":"99999999-8888-7777-6666-555555555555","lw_first_launch":false,"lw_alliance_id":"made-up-alliance-id","lw_device_id":"0123456789ABCDEF0123456789ABCDEF_n3d","lw_device_level":3,"lw_main_level":25,"lw_shumei_id":"made-up-pushed-shumei-id","lw_airKey":"lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk","lw_version":"1.0.370","lw_power":12345678,"lw_zone":"APS783"}]
+ta 8 [{"#os":"iOS","#disk":"41.2/119.1","#device_id":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","#os_version":"99.1","#system_language":"pl","#bundle_id":"com.lastwar.ios","#carrier":"","#app_version":"1.0.370","#fps":120,"#ram":"1.9/5.6","#simulator":false,"#zone_offset":1,"#manufacturer":"Apple","#screen_height":2532,"#network_type":"WIFI","#device_model":"iPhone99,9","#screen_width":1170,"#install_time":"2026-01-02 03:04:05.678","lw_net":"wifi","lw_res_version":"2172.1514_836F_40460.23686","lw_buildcode":"918","lw_line":"1","pd_dl":2,"lw_ab":"7","lw_platform":"AppStore","lw_game_session_id":"99999999-8888-7777-6666-555555555555","lw_first_launch":false,"lw_alliance_id":"made-up-alliance-id","lw_device_id":"0123456789ABCDEF0123456789ABCDEF_n3d","lw_device_level":3,"lw_main_level":25,"lw_shumei_id":"made-up-pushed-shumei-id","lw_airKey":"lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk","lw_version":"1.0.370","lw_power":12345678,"lw_zone":"APS2"}]
 distinct_id 8 [made-up-distinct-id]
 phone_screen 8 [1170*2532]
 configVersion 18 [object(0 keys)]
@@ -259,7 +259,7 @@ appVersion 8 [1.0.370]
 resVersion 8 [2172.1514_836F_40460.23686]
 versionCode 8 [918]
 lang 8 [pl]
-serverId 8 [783]
+serverId 8 [2]
 gmLogin 4 [0]
 KCPMode 8 [0]
 forbidden_froce_merge 4 [1]

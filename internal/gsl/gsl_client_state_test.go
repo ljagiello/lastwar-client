@@ -37,8 +37,8 @@ func TestCheckVersionQuery(t *testing.T) {
 	}{
 		{"android, zone unknown", AndroidBuild, "", map[string]string{
 			"packageName": PackageName, "platform": "Android", "appVersion": AppVersion, "buildId": VersionCode, "server": ""}},
-		{"ios, session zone", ios, "APS783", map[string]string{
-			"packageName": "com.lastwar.ios", "platform": "iOS", "appVersion": "1.0.344", "buildId": "786", "server": "APS783"}},
+		{"ios, session zone", ios, "APS1", map[string]string{
+			"packageName": "com.lastwar.ios", "platform": "iOS", "appVersion": "1.0.344", "buildId": "786", "server": "APS1"}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -77,12 +77,12 @@ func TestCheckVersionSendsTableEnvAndZone(t *testing.T) {
 	CheckVersionHosts = []string{server.URL}
 	defer func() { CheckVersionHosts = origHosts }()
 
-	cv, _, err := CheckVersion(DefaultHTTPClient(), "APS783", "")
+	cv, _, err := CheckVersion(DefaultHTTPClient(), "APS1", "")
 	if err != nil {
 		t.Fatalf("CheckVersion: %v", err)
 	}
-	if got.Get("table_env") != "table_online" || got.Get("server") != "APS783" || got.Get("deviceId") != "" || got.Get("uid") != "" {
-		t.Errorf("query = %v, want table_env=table_online server=APS783 and empty uid/deviceId", got)
+	if got.Get("table_env") != "table_online" || got.Get("server") != "APS1" || got.Get("deviceId") != "" || got.Get("uid") != "" {
+		t.Errorf("query = %v, want table_env=table_online server=APS1 and empty uid/deviceId", got)
 	}
 	if cv.TableVersion.String() != liveTableVersion || cv.Locale.String() != liveLocale || cv.LwFile2.String() != liveLwFile2 {
 		t.Errorf("table fields not decoded: table_version=%q locale=%q lwfile2=%q", cv.TableVersion, cv.Locale, cv.LwFile2)
@@ -194,15 +194,15 @@ func TestLoginServerListResponErr(t *testing.T) {
 func TestLoginServerListResponPickServer(t *testing.T) {
 	list := []LoginServerInfo{
 		{ID: "72", Zone: "APS72", GameUid: "uid-other"},
-		{ID: "783", Zone: "APS783", GameUid: "uid-mine"},
+		{ID: "1", Zone: "APS1", GameUid: "uid-mine"},
 		{ID: "900", Zone: "APS900", GameUid: ""},
 	}
 	cases := []struct {
 		name, gameUid, lastLogged, wantZone string
 	}{
-		{"gameUid match wins over lastLoggedServer", "uid-mine", "72", "APS783"},
+		{"gameUid match wins over lastLoggedServer", "uid-mine", "72", "APS1"},
 		{"lastLoggedServer when no gameUid match", "uid-unknown", "900", "APS900"},
-		{"lastLoggedServer when gameUid unknown", "", "783", "APS783"},
+		{"lastLoggedServer when gameUid unknown", "", "1", "APS1"},
 		{"first entry when nothing matches", "uid-unknown", "1234", "APS72"},
 		{"lastLoggedServer 0 means none", "", "0", "APS72"},
 		{"empty gameUid never matches an entry without one", "", "", "APS72"},

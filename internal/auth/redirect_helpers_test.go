@@ -118,16 +118,16 @@ func TestFindServerInfo(t *testing.T) {
 func TestGetIntFlexible(t *testing.T) {
 	t.Run("numeric field", func(t *testing.T) {
 		o := sfs.NewSFSObject()
-		o.PutInt("port", 25092)
-		if got := getIntFlexible(o, "port"); got != 25092 {
-			t.Fatalf("got %d, want 25092", got)
+		o.PutInt("port", 25001)
+		if got := getIntFlexible(o, "port"); got != 25001 {
+			t.Fatalf("got %d, want 25001", got)
 		}
 	})
 	t.Run("string-numeric field", func(t *testing.T) {
 		o := sfs.NewSFSObject()
-		o.PutUtfString("port", "17783")
-		if got := getIntFlexible(o, "port"); got != 17783 {
-			t.Fatalf("got %d, want 17783", got)
+		o.PutUtfString("port", "17002")
+		if got := getIntFlexible(o, "port"); got != 17002 {
+			t.Fatalf("got %d, want 17002", got)
 		}
 	})
 	t.Run("absent", func(t *testing.T) {
@@ -196,7 +196,7 @@ func TestGetIntFlexibleRejectsOutOfInt32RangeString(t *testing.T) {
 	// Sanity/boundary check: string-encoded values that DO fit in int32's range must still
 	// round-trip normally, proving this fix didn't accidentally over-tighten getIntFlexible for
 	// legitimate in-range ports (including the exact MinInt32/MaxInt32 boundary values themselves).
-	inRange := []int64{0, 1, 25092, -1, math.MaxInt32, math.MinInt32}
+	inRange := []int64{0, 1, 25001, -1, math.MaxInt32, math.MinInt32}
 	for _, v := range inRange {
 		o := sfs.NewSFSObject()
 		o.PutUtfString("port", strconv.FormatInt(v, 10))

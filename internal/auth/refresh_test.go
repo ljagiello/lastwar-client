@@ -70,10 +70,10 @@ func TestRefreshTokensRequest(t *testing.T) {
 		wantPlatform string
 	}{{true, "iOS"}, {false, gsl.Platform}} {
 		t.Run(c.wantPlatform, func(t *testing.T) {
-			server, forms := decryptingGSL(t, priv, `{"code":0,"at":{"token":"at-new","time":1791900000},"serverList":[{"id":"783","ip":"h","port":"10783","gameUid":"uid-1"}]}`)
+			server, forms := decryptingGSL(t, priv, `{"code":0,"at":{"token":"at-new","time":1791900000},"serverList":[{"id":"2","ip":"h","port":"10002","gameUid":"uid-1"}]}`)
 			if _, err := RefreshTokens(TokenRefresh{
 				HTTPClient: gsl.DefaultHTTPClient(), GateHost: server.URL, RSAPub: &priv.PublicKey,
-				DeviceID: "dev_n3d", IOSMode: c.iosMode, Zone: "APS783", GameUid: "uid-1", RefreshTok: "rt-old",
+				DeviceID: "dev_n3d", IOSMode: c.iosMode, Zone: "APS2", GameUid: "uid-1", RefreshTok: "rt-old",
 			}); err != nil {
 				t.Fatal(err)
 			}
@@ -81,7 +81,7 @@ func TestRefreshTokensRequest(t *testing.T) {
 			if len(got) != 1 {
 				t.Fatalf("requests = %d, want 1", len(got))
 			}
-			want := map[string]string{"opt": "refresh", "rt": "rt-old", "platform": c.wantPlatform, "uuid": "dev_n3d", "zone": "APS783", "gameuid": "uid-1"}
+			want := map[string]string{"opt": "refresh", "rt": "rt-old", "platform": c.wantPlatform, "uuid": "dev_n3d", "zone": "APS2", "gameuid": "uid-1"}
 			for k, v := range want {
 				if g := got[0].Get(k); g != v {
 					t.Errorf("%s = %q, want %q", k, g, v)
@@ -124,7 +124,7 @@ func TestRefreshTokensReply(t *testing.T) {
 			server, _ := decryptingGSL(t, priv, c.reply)
 			got, err := RefreshTokens(TokenRefresh{
 				HTTPClient: gsl.DefaultHTTPClient(), GateHost: server.URL, RSAPub: &priv.PublicKey,
-				DeviceID: "dev_n3d", Zone: "APS783", GameUid: "uid-1", RefreshTok: "rt-old",
+				DeviceID: "dev_n3d", Zone: "APS2", GameUid: "uid-1", RefreshTok: "rt-old",
 			})
 			if (err != nil) != c.wantErr {
 				t.Fatalf("err = %v, wantErr %v", err, c.wantErr)

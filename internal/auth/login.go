@@ -36,7 +36,7 @@ type LoginOptions struct {
 	Email     string // required unless a LoginKey is already persisted
 	CodePipe  string // FIFO path to read the email verification code from; "" reads stdin
 	Handshake bool   // experimental: send the vanilla SFS2X pre-Login Handshake (see conn.go:DoHandshake)
-	// Server, with Email, binds the account's role on this server ("783" or "APS783", see
+	// Server, with Email, binds the account's role on this server ("1" or "APS1", see
 	// pickRole) instead of the one push.account.login.new names at its top level.
 	Server string
 	// IOSMode sends the iOS identity on this login: check-version, GSL platform (so the access

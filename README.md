@@ -166,8 +166,9 @@ cold start, and since the 1.0.370 fixes this client does too:
 `pcap -session-out` still writes the captured `ip`/`port`. Before the 1.0.370 fixes the lookup
 ran only when needed and took only the address from the reply. Confirmed live on
 2026-10-10 with a captured iOS session: the lookup returned the role's server and no tokens, and
-configs with no address and with the pre-August port `17783` both logged in through it. `opt=fix`
-is rejected for such a session with GSL code 212, which is why the lookup sends no `opt`.
+configs with no address and with the pre-August port (`17000 + n` for zone `APSn`) both logged
+in through it. `opt=fix` is rejected for such a session with GSL code 212, which is why the
+lookup sends no `opt`.
 
 **Recognizing an expired token, confirmed live:** every command starts failing with
 `CROSS-SERVER LOGIN FAILED: ec=28 full={ep=[E011], ec=28}`, the connection succeeds, but login

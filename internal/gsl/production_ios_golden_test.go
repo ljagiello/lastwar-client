@@ -17,8 +17,8 @@ var productionIOSBuild = ClientBuild{PackageName: "com.lastwar.ios", Platform: "
 // the 1.0.370 audit brief). The client's own URL is NetworkURLConfig.GetCheckVersionURL
 // (Assembly-CSharp.decompiled.cs:14144-14158).
 func TestProductionIOSCheckVersionQueryGolden(t *testing.T) {
-	const want = "appVersion=1.0.370&buildId=918&deviceId=&gm=0&packageName=com.lastwar.ios&platform=iOS&returnJson=1&server=APS783&table_env=table_online&uid=&unityVersion=440"
-	if got := checkVersionQuery(productionIOSBuild, "APS783").Encode(); got != want {
+	const want = "appVersion=1.0.370&buildId=918&deviceId=&gm=0&packageName=com.lastwar.ios&platform=iOS&returnJson=1&server=APS1&table_env=table_online&uid=&unityVersion=440"
+	if got := checkVersionQuery(productionIOSBuild, "APS1").Encode(); got != want {
 		t.Errorf("production iOS check-version query changed:\n got %s\nwant %s", got, want)
 	}
 }
@@ -52,10 +52,10 @@ func TestProductionIOSServerLookupFormGolden(t *testing.T) {
 	defer server.Close()
 
 	const deviceID = "0123456789ABCDEF0123456789ABCDEF_n3d"
-	if _, err := GetServerListAs(DefaultHTTPClient(), server.URL, &priv.PublicKey, "iOS", deviceID, GSLOpt{}, "APS783", "1234567890123"); err != nil {
+	if _, err := GetServerListAs(DefaultHTTPClient(), server.URL, &priv.PublicKey, "iOS", deviceID, GSLOpt{}, "APS1", "1234567890123"); err != nil {
 		t.Fatalf("GetServerListAs: %v", err)
 	}
-	const want = "uuid=0123456789ABCDEF0123456789ABCDEF_n3d&airKey=lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk&loginFlag=1&country=US&is3D=1&lang=en&simOp=&platform=iOS&isSimulator=0&zone=APS783&gameuid=1234567890123&newServer=1&openCountry=US"
+	const want = "uuid=0123456789ABCDEF0123456789ABCDEF_n3d&airKey=lwDid_MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUZfbjNk&loginFlag=1&country=US&is3D=1&lang=en&simOp=&platform=iOS&isSimulator=0&zone=APS1&gameuid=1234567890123&newServer=1&openCountry=US"
 	if plain != want {
 		t.Errorf("production iOS GSL form changed:\n got %s\nwant %s", plain, want)
 	}

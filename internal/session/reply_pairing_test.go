@@ -326,14 +326,14 @@ func TestForwardServerIDFraming(t *testing.T) {
 		t.Errorf("default header = %#x, want 0xc0 (no forward sid)", plain[0])
 	}
 
-	client.SetForwardServerID(783)
+	client.SetForwardServerID(258)
 	for name, send := range map[string]func(){
 		"request": func() { _ = client.SendExtension("al.help.all", nil) },
 		"ping":    func() { _ = client.sendHeartbeat(time.Now()) },
 	} {
 		b := raw(send)
-		if b[0] != sfs.HdrBinary|sfs.HdrEncrypted|0x04 || b[1] != 0x03 || b[2] != 0x0F {
-			t.Errorf("%s frame starts %x, want c4 030f (forward bit, sid 783)", name, b[:3])
+		if b[0] != sfs.HdrBinary|sfs.HdrEncrypted|0x04 || b[1] != 0x01 || b[2] != 0x02 {
+			t.Errorf("%s frame starts %x, want c4 0102 (forward bit, sid 258)", name, b[:3])
 		}
 		if _, err := sfs.ReadPacket(bytes.NewReader(b)); err != nil {
 			t.Errorf("%s frame does not decode: %v", name, err)

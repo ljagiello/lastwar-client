@@ -18,7 +18,7 @@ func loginShapedBody(t *testing.T) []byte {
 	inner.PutUtfString("platform", "0")
 	inner.PutInt("_id", 1)
 	p := NewSFSObject()
-	p.PutUtfString("zn", "APS783")
+	p.PutUtfString("zn", "APS258")
 	p.PutUtfString("un", "")
 	p.PutSFSObject("p", inner)
 	outer := NewSFSObject()
@@ -33,8 +33,10 @@ func loginShapedBody(t *testing.T) []byte {
 }
 
 // loginShapedFrame is loginShapedBody's frame as Go sent it before B69/B70 (header 0xC0, 2-byte
-// length 0x006F, body XORed with its little-endian length). Captured from EncodePacket at 2ceec29.
-const loginShapedFrame = "c0006f7d0003006e6302006f0161036f0100011f1200036f027a6e670006413f5337385c000275010800006f" +
+// length 0x006F, body XORed with its little-endian length). Captured from EncodePacket at 2ceec29,
+// then the zone's digit bytes were hand-patched to the placeholder zone's (same length, so the
+// same XOR key).
+const loginShapedFrame = "c0006f7d0003006e6302006f0161036f0100011f1200036f027a6e670006413f53323557000275010800006f" +
 	"0170126f04000a0e7070560a727369006e080068312e30413337306f0b76651d73696f01436f640a0800035631380067706c611b" +
 	"666f72020800015f00035f066404006f0001"
 
@@ -85,15 +87,15 @@ func TestRequestFramingUnchangedForProductionSizes(t *testing.T) {
 // 20334-20339). The read path already skips it, so the frame round-trips.
 func TestEncodeRequestPacketForwardSid(t *testing.T) {
 	body := loginShapedBody(t)
-	frame, err := EncodeRequestPacket(body, true, 783)
+	frame, err := EncodeRequestPacket(body, true, 258)
 	if err != nil {
 		t.Fatalf("EncodeRequestPacket: %v", err)
 	}
 	if want := byte(HdrBinary | HdrEncrypted | hdrForward); frame[0] != want {
 		t.Fatalf("header = %#x, want %#x", frame[0], want)
 	}
-	if sid := binary.BigEndian.Uint16(frame[1:3]); sid != 783 {
-		t.Errorf("sid = %d, want 783", sid)
+	if sid := binary.BigEndian.Uint16(frame[1:3]); sid != 258 {
+		t.Errorf("sid = %d, want 258", sid)
 	}
 	plain, err := hex.DecodeString(loginShapedFrame)
 	if err != nil {

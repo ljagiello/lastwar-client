@@ -7,7 +7,7 @@ import (
 )
 
 // CheckVersionFor fetches check-version as the build a Login will claim: the iOS build under
-// -cs-ios, otherwise the Android build. zone is the session's zone ("APS783"), or "" when it is
+// -cs-ios, otherwise the Android build. zone is the session's zone ("APS1"), or "" when it is
 // not known yet. deviceID, the Login's, picks the gate host list (it is never sent). The reply's
 // host is the gate for the GSL calls that follow, and its resMsg is their RSA key. An error
 // wrapping gsl.ErrForcedUpdate ends the run.

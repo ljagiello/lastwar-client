@@ -34,13 +34,13 @@ const (
 )
 
 // configuredServerReply is a no-opt lookup reply naming the server these tests configure
-// (10.0.0.1:10783) and carrying no token, as a live lookup does: the pre-Login lookup (1.0.370
+// (10.0.0.1:10002) and carrying no token, as a live lookup does: the pre-Login lookup (1.0.370
 // audit B40) then changes nothing.
 func configuredServerReply() gsl.LoginServerListRespon {
 	return gsl.LoginServerListRespon{
 		Code: "0",
 		ServerList: []gsl.LoginServerInfo{
-			{ID: "783", IP: "10.0.0.1", Port: testutil.FlexPort(lookupPort), Zone: lookupZone, GameUid: lookupGameUid},
+			{ID: "2", IP: "10.0.0.1", Port: testutil.FlexPort(lookupPort), Zone: lookupZone, GameUid: lookupGameUid},
 		},
 	}
 }
@@ -133,7 +133,7 @@ func TestRunCrossServerTestRefreshesAfterE011(t *testing.T) {
 	client := testutil.UseInMemoryGSL(t, configuredServerReply(), refreshReply())
 	gslCalls := countGetServerList(client)
 	var seen loginAts
-	dial, dialed := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer(refreshedAt, &seen)})
+	dial, dialed := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer(refreshedAt, &seen)})
 	features := map[string]bool{"radar": true}
 	cfgPath := writeSessionConfig(t, SessionConfig{
 		IP: "10.0.0.1", Port: lookupPort, Zone: lookupZone, GameUid: lookupGameUid,
@@ -183,7 +183,7 @@ func TestRunCrossServerTestRefreshesBeforeLogin(t *testing.T) {
 			client := testutil.UseInMemoryGSL(t, refreshReply())
 			gslCalls := countGetServerList(client)
 			var seen loginAts
-			dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer(refreshedAt, &seen)})
+			dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer(refreshedAt, &seen)})
 			cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: lookupPort, Zone: lookupZone, GameUid: lookupGameUid, AccessToken: c.at, RefreshToken: "rt-old"})
 
 			synctest.Test(t, func(t *testing.T) {
@@ -214,7 +214,7 @@ func TestRunCrossServerTestFreshTokenNeedsNoRefresh(t *testing.T) {
 	client := testutil.UseInMemoryGSL(t, configuredServerReply())
 	gslCalls := countGetServerList(client)
 	var seen loginAts
-	dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer("at-old", &seen)})
+	dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer("at-old", &seen)})
 	cfgPath := filepath.Join(t.TempDir(), "session.json")
 
 	synctest.Test(t, func(t *testing.T) {
@@ -296,7 +296,7 @@ func TestRunCrossServerTestRefreshSavedBeforeLogin(t *testing.T) {
 		t.Setenv("HOME", t.TempDir())
 		client := testutil.UseInMemoryGSL(t, configuredServerReply(), refreshReply())
 		var seen loginAts
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer("never", &seen)})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer("never", &seen)})
 		runCrossServerTest(crossServerTestOpts{
 			ip: "10.0.0.1", port: lookupPort, zone: lookupZone, gameUid: lookupGameUid,
 			at: "at-old", refreshTok: "rt-old", configSavePath: os.Getenv("LASTWAR_TEST_CFG"), httpClient: client, dialGame: dial,
@@ -340,7 +340,7 @@ func TestRunCrossServerTestRefreshRejectedExits2(t *testing.T) {
 		t.Setenv("HOME", t.TempDir())
 		client := testutil.UseInMemoryGSL(t, gsl.LoginServerListRespon{Code: "211"})
 		var seen loginAts
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer("never", &seen)})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer("never", &seen)})
 		runCrossServerTest(crossServerTestOpts{
 			ip: "10.0.0.1", port: lookupPort, zone: lookupZone, gameUid: lookupGameUid,
 			at: "at-old", refreshTok: "rt-old", configSavePath: os.Getenv("LASTWAR_TEST_CFG"), httpClient: client, dialGame: dial,
@@ -368,7 +368,7 @@ func TestRunCrossServerTestNoRefreshTokenKeepsRecaptureHint(t *testing.T) {
 		t.Setenv("HOME", t.TempDir())
 		client := testutil.UseInMemoryGSL(t, configuredServerReply())
 		var seen loginAts
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer("never", &seen)})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer("never", &seen)})
 		runCrossServerTest(crossServerTestOpts{
 			ip: "10.0.0.1", port: lookupPort, zone: lookupZone, gameUid: lookupGameUid, at: "at-old",
 			httpClient: client, dialGame: dial,
@@ -410,7 +410,7 @@ func TestRunCrossServerTestBannedExits4(t *testing.T) {
 			}
 			return gslServe.RoundTrip(r)
 		})
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": banningServer})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": banningServer})
 		runCrossServerTest(crossServerTestOpts{
 			ip: "10.0.0.1", port: lookupPort, zone: lookupZone, gameUid: lookupGameUid,
 			at: "at-old", refreshTok: "rt-old", httpClient: client, dialGame: dial,
@@ -463,7 +463,7 @@ func TestMainUsesSessionConfigRefreshToken(t *testing.T) {
 		if os.Getenv("LASTWAR_TEST_NO_RT") != "" {
 			reply = noRtReply()
 		}
-		reply.ServerList = []gsl.LoginServerInfo{{ID: "783", IP: gsl.FlexString(host), Port: testutil.FlexPort(port), Zone: lookupZone, GameUid: lookupGameUid}}
+		reply.ServerList = []gsl.LoginServerInfo{{ID: "2", IP: gsl.FlexString(host), Port: testutil.FlexPort(port), Zone: lookupZone, GameUid: lookupGameUid}}
 		replies := []gsl.LoginServerListRespon{reply}
 		if os.Getenv("LASTWAR_TEST_LOOKUP_NO_TOKENS") != "" {
 			// The pre-Login lookup's reply carries no token, as a live one doesn't.
@@ -596,7 +596,7 @@ func TestRunCrossServerTestRefreshFailureAfterE011Exits1(t *testing.T) {
 		t.Setenv("HOME", t.TempDir())
 		client := testutil.UseInMemoryGSL(t, gsl.LoginServerListRespon{Code: "500"})
 		var seen loginAts
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer("never", &seen)})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer("never", &seen)})
 		runCrossServerTest(crossServerTestOpts{
 			ip: "10.0.0.1", port: lookupPort, zone: lookupZone, gameUid: lookupGameUid,
 			at: "at-old", refreshTok: "rt-old", configSavePath: os.Getenv("LASTWAR_TEST_CFG"), httpClient: client, dialGame: dial,
@@ -632,7 +632,7 @@ func TestRunCrossServerTestCsRtSavesRefreshState(t *testing.T) {
 			t.Setenv("HOME", t.TempDir())
 			client := testutil.UseInMemoryGSL(t, c.reply)
 			var seen loginAts
-			dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10783": tokenCheckingServer(refreshedAt, &seen)})
+			dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10002": tokenCheckingServer(refreshedAt, &seen)})
 			cfgPath := writeSessionConfig(t, SessionConfig{Zone: lookupZone, GameUid: lookupGameUid, AccessToken: "at-old"})
 
 			synctest.Test(t, func(t *testing.T) {
@@ -664,7 +664,7 @@ func TestRunCrossServerTestWarnsWhenRefreshedTokenStillStale(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
 	defer slog.SetDefault(orig)
 	var seen loginAts
-	dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer(refreshedAt, &seen)})
+	dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer(refreshedAt, &seen)})
 
 	synctest.Test(t, func(t *testing.T) {
 		old := time.Now().Add(-31 * 24 * time.Hour).Unix()
@@ -711,7 +711,7 @@ func TestRunCrossServerTestRefreshWithoutRtKeepsTheRefreshToken(t *testing.T) {
 			t.Setenv("HOME", t.TempDir())
 			client := testutil.UseInMemoryGSL(t, c.replies...)
 			var seen loginAts
-			dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer(refreshedAt, &seen)})
+			dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer(refreshedAt, &seen)})
 			cfgPath := writeSessionConfig(t, SessionConfig{IP: "10.0.0.1", Port: lookupPort, Zone: lookupZone, GameUid: lookupGameUid, AccessToken: c.at, RefreshToken: "rt-old", RefreshTokenTime: 42})
 
 			synctest.Test(t, func(t *testing.T) {
@@ -748,7 +748,7 @@ func TestRunCrossServerTestRefreshesOncePerRun(t *testing.T) {
 		t.Setenv("HOME", t.TempDir())
 		client := testutil.UseInMemoryGSL(t, refreshReply())
 		var seen loginAts
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer("never", &seen)})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer("never", &seen)})
 		runCrossServerTest(crossServerTestOpts{
 			ip: "10.0.0.1", port: lookupPort, zone: lookupZone, gameUid: lookupGameUid,
 			at: "at-old", refreshTok: "rt-old", accessTokTime: time.Now().Add(-31 * 24 * time.Hour).Unix(),
@@ -778,7 +778,7 @@ func TestRunCrossServerTestRefreshBeforeLoginFails(t *testing.T) {
 		code := os.Getenv("LASTWAR_TEST_GSL_CODE")
 		client := testutil.UseInMemoryGSL(t, gsl.LoginServerListRespon{Code: gsl.FlexString(code)})
 		var seen loginAts
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer("at-old", &seen)})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer("at-old", &seen)})
 		at, atTime := os.Getenv("LASTWAR_TEST_AT"), time.Now().Add(-31*24*time.Hour).Unix()
 		runCrossServerTest(crossServerTestOpts{
 			ip: "10.0.0.1", port: lookupPort, zone: lookupZone, gameUid: lookupGameUid,
@@ -814,7 +814,7 @@ func TestRunCrossServerTestCsRtSavesBeforeAFailedLogin(t *testing.T) {
 		t.Setenv("HOME", t.TempDir())
 		client := testutil.UseInMemoryGSL(t, refreshReply())
 		var seen loginAts
-		dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10783": tokenCheckingServer("never", &seen)})
+		dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10002": tokenCheckingServer("never", &seen)})
 		runCrossServerTest(crossServerTestOpts{
 			zone: lookupZone, gameUid: lookupGameUid, at: "at-old", rt: "rt-flag",
 			configSavePath: os.Getenv("LASTWAR_TEST_CFG"), httpClient: client, dialGame: dial,
@@ -840,7 +840,7 @@ func TestRunCrossServerTestRefreshRequest(t *testing.T) {
 			t.Setenv("HOME", t.TempDir())
 			client, forms := testutil.UseDecryptingGSL(t, refreshReply())
 			var seen loginAts
-			dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10783": tokenCheckingServer(refreshedAt, &seen)})
+			dial, _ := recordingDial(map[string]func(*session.GameConn){"10.0.0.1:10002": tokenCheckingServer(refreshedAt, &seen)})
 
 			synctest.Test(t, func(t *testing.T) {
 				runCrossServerTest(crossServerTestOpts{
@@ -876,7 +876,7 @@ func TestRunCrossServerTestCsRtSendsPlatform(t *testing.T) {
 			client, forms := testutil.UseDecryptingGSL(t, refreshReply())
 			var seen loginAts
 			// The refresh reply's server list replaces -cs-ip, so the Login dials its first gateway.
-			dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10783": tokenCheckingServer(refreshedAt, &seen)})
+			dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10002": tokenCheckingServer(refreshedAt, &seen)})
 
 			synctest.Test(t, func(t *testing.T) {
 				runCrossServerTest(crossServerTestOpts{
@@ -909,7 +909,7 @@ func TestRunCrossServerTestCsRtSendsPlatform(t *testing.T) {
 func TestRunCrossServerTestCsRtRefreshesOnce(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	var seen loginAts
-	dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10783": tokenCheckingServer(refreshedAt, &seen)})
+	dial, _ := recordingDial(map[string]func(*session.GameConn){"gw-a.example:10002": tokenCheckingServer(refreshedAt, &seen)})
 	var calls func() int
 
 	synctest.Test(t, func(t *testing.T) {

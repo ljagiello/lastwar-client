@@ -297,7 +297,7 @@ var AndroidBuild = ClientBuild{PackageName: PackageName, Platform: Platform, App
 // shipping build (A-CS:14094, 43157).
 const tableEnv = "table_online"
 
-// CheckVersion fetches check-version as AndroidBuild. zone is the session's zone ("APS783"), sent
+// CheckVersion fetches check-version as AndroidBuild. zone is the session's zone ("APS1"), sent
 // as `server` the way the real client sends its cached SERVER_ZONE, or "" when not known yet.
 // deviceID picks the gate host list (checkVersionHostsFor); it is never sent.
 func CheckVersion(httpClient *http.Client, zone, deviceID string) (*CheckVersionResponse, string, error) {

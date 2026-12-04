@@ -24,17 +24,17 @@ func gslReply(t *testing.T, body string) *gsl.LoginServerListRespon {
 // the entry carrying this account's gameUid wins over serverList[0], and at/rt plus their times
 // are carried through.
 func TestOwnDeviceSessionFromPicksTheRole(t *testing.T) {
-	lsr := gslReply(t, `{"code":0,"lastLoggedServer":"783",
+	lsr := gslReply(t, `{"code":0,"lastLoggedServer":"2",
 		"at":{"token":"at-1","time":1791176197},"rt":{"token":"rt-1","time":1791176198},
 		"serverList":[
 			{"id":"72","ip":"a.example|b.example","port":"10072","zone":"APS72","gameUid":"999"},
-			{"id":"783","ip":"c.example|d.example","port":"10783","zone":"APS783","gameUid":"1000000000000783"}]}`)
-	s, err := ownDeviceSessionFrom(lsr, "dev_n3d", "1000000000000783")
+			{"id":"2","ip":"c.example|d.example","port":"10002","zone":"APS2","gameUid":"1000000000000002"}]}`)
+	s, err := ownDeviceSessionFrom(lsr, "dev_n3d", "1000000000000002")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.Zone != "APS783" || s.Port != 10783 || s.IP != "c.example|d.example" {
-		t.Errorf("server = %s %s:%d, want APS783 c.example|d.example:10783", s.Zone, s.IP, s.Port)
+	if s.Zone != "APS2" || s.Port != 10002 || s.IP != "c.example|d.example" {
+		t.Errorf("server = %s %s:%d, want APS2 c.example|d.example:10002", s.Zone, s.IP, s.Port)
 	}
 	if s.AccessTok != "at-1" || s.AccessTokTime != 1791176197 || s.RefreshTok != "rt-1" || s.RefreshTokTime != 1791176198 {
 		t.Errorf("tokens not carried through: %#v", *s) // GoString is redacted by design
@@ -63,8 +63,8 @@ func TestOwnDeviceSessionFromRejects(t *testing.T) {
 // belongs to another role, and its gameUid must not replace the requested one in the config. An
 // entry without a gameUid can't be told apart, so it is used, keeping the requested gameUid.
 func TestOwnDeviceSessionFromRefusesAnotherRole(t *testing.T) {
-	other := gslReply(t, `{"code":0,"lastLoggedServer":"783","at":{"token":"at-1","time":1},
-		"serverList":[{"id":"783","ip":"c.example","port":"10783","zone":"APS783","gameUid":"uid-783"}]}`)
+	other := gslReply(t, `{"code":0,"lastLoggedServer":"2","at":{"token":"at-1","time":1},
+		"serverList":[{"id":"2","ip":"c.example","port":"10002","zone":"APS2","gameUid":"uid-2"}]}`)
 	if _, err := ownDeviceSessionFrom(other, "dev", "uid-72"); err == nil || !strings.Contains(err.Error(), "uid-72") {
 		t.Errorf("err = %v, want a refusal naming the requested gameUid", err)
 	}

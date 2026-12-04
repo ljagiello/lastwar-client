@@ -22,12 +22,12 @@ import (
 func TestGameServerFromPicksTheRole(t *testing.T) {
 	lsr := gslReply(t, `{"code":0,"lastLoggedServer":"72","serverList":[
 		{"id":"72","ip":"a.example|b.example","port":"10072","zone":"APS72","gameUid":"999"},
-		{"id":"783","ip":"c.example|d.example","port":"10783","zone":"APS783","gameUid":"1000000000000783"}]}`)
-	s, err := gameServerFrom(lsr, "1000000000000783", "APS8092", "at-1")
+		{"id":"2","ip":"c.example|d.example","port":"10002","zone":"APS2","gameUid":"1000000000000002"}]}`)
+	s, err := gameServerFrom(lsr, "1000000000000002", "APS8001", "at-1")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := (GameServer{IP: "c.example|d.example", Port: 10783, Zone: "APS783", RoleNamed: true}); s != want {
+	if want := (GameServer{IP: "c.example|d.example", Port: 10002, Zone: "APS2", RoleNamed: true}); s != want {
 		t.Errorf("server = %+v, want %+v", s, want)
 	}
 }
@@ -152,24 +152,24 @@ func TestLookupGameServerRequest(t *testing.T) {
 				}
 				// The plaintext is "k=v&..." with unescaped values; ParseQuery is fine for these.
 				form, _ = url.ParseQuery(string(plain))
-				_, _ = fmt.Fprint(w, `{"code":0,"serverList":[{"id":"783","ip":"c.example","port":"10783","zone":"APS783","gameUid":"uid-1"}]}`)
+				_, _ = fmt.Fprint(w, `{"code":0,"serverList":[{"id":"2","ip":"c.example","port":"10002","zone":"APS2","gameUid":"uid-1"}]}`)
 			}))
 			defer server.Close()
 
 			s, err := LookupGameServer(ServerLookup{
 				HTTPClient: gsl.DefaultHTTPClient(), GateHost: server.URL, RSAPub: &priv.PublicKey,
-				DeviceID: "dev_n3d", IOSMode: c.iosMode, Zone: "APS783", GameUid: "uid-1", AccessTok: "at-1",
+				DeviceID: "dev_n3d", IOSMode: c.iosMode, Zone: "APS2", GameUid: "uid-1", AccessTok: "at-1",
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if s.IP != "c.example" || s.Port != 10783 {
-				t.Errorf("server = %+v, want c.example:10783", s)
+			if s.IP != "c.example" || s.Port != 10002 {
+				t.Errorf("server = %+v, want c.example:10002", s)
 			}
 			if form == nil {
 				t.Fatal("fake server never decoded a request")
 			}
-			want := map[string]string{"platform": c.wantPlatform, "uuid": "dev_n3d", "zone": "APS783", "gameuid": "uid-1"}
+			want := map[string]string{"platform": c.wantPlatform, "uuid": "dev_n3d", "zone": "APS2", "gameuid": "uid-1"}
 			for k, v := range want {
 				if got := form.Get(k); got != v {
 					t.Errorf("%s = %q, want %q", k, got, v)

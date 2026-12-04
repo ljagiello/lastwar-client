@@ -48,7 +48,7 @@ func TestOneCodeAndCoreVKnownSeed(t *testing.T) {
 
 func TestBuildLoginParamsIntegrityFields(t *testing.T) {
 	for _, iosMode := range []bool{false, true} {
-		p := BuildLoginParams(LoginParamsInput{IOSMode: iosMode, GameUid: "guest123", ServerID: "783"})
+		p := BuildLoginParams(LoginParamsInput{IOSMode: iosMode, GameUid: "guest123", ServerID: "2"})
 		ts := p.GetString("cmdBaseTime")
 		if got, want := p.GetString("psh"), pshField(iosMode, ts); got != want {
 			t.Errorf("IOSMode=%v psh = %q, want %q", iosMode, got, want)
