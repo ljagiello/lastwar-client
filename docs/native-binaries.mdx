@@ -62,7 +62,8 @@ The `.mdl` XOR scheme itself is unchanged, see [Extraction methodology](/methodo
         cert is <code>psh</code> (see [Identity, login & session](/auth)), and the Go client reproduces the
         Android formula correctly; 1.0.364 is signed with the same certificate, so that value is unchanged.
         In iOS mode it sends the iOS app's own formula, recovered from the iOS binary's
-        <code>rg_getPsh:</code>; see [Identity, login & session](/auth). Until 2026-10-18 iOS mode sent the
+        <code>rg_getPsh:</code>, which is still present in the 1.0.371 <code>UnityFramework</code> (its logic wasn't
+        re-checked); see [Identity, login & session](/auth). Until 2026-10-18 iOS mode sent the
         Android value, which the server accepted for weeks.
       </td>
     </tr>
@@ -103,3 +104,7 @@ The two Android ABIs don't ship the same native code (1.0.364; static-analysis-o
 - `libxlua` is built from different source trees per ABI: the WebSocket code exists only in v7a, and the marshalling, ZLib, and async exports exist only in arm64.
 - `libsqlite3` is 3.28.0 on arm64 and 3.19.3 on v7a, and `libxlua` embeds its own SQLite 3.38.0.
 - The engine is Unity **2019.4.41f1** (from `libunity.so`), while a Java crash string says 2019.4.40f1 and the C# hard-codes `unityVersion=440` in check-version requests. `goclient` sends the same `440`; keep it rather than "fixing" it to 441.
+
+## Windows PC client
+
+The Windows PC client is a separate build: 1.0.372, build 1122. What these docs record about it is on [Client 1.0.371](/client-1-0-371#windows-pc-client); everything else on this page is about the mobile builds.

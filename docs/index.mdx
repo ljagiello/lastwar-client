@@ -5,15 +5,15 @@ description: "A reverse-engineered technical dossier of the Last War: Survival G
 
 This is an unofficial reverse-engineering dossier, assembled for interoperability research. It's a from-the-APK reconstruction of the client architecture, the gate-server crypto, the SmartFoxServer wire protocol, and the full command surface (3,115 commands in the Lua catalog plus 54 that only C# handles, as of 1.0.364), assembled to spec a compatible Go client.
 
-| Metric | Value (1.0.364) |
-|---|---|
-| Network commands | 3,115 in the Lua catalog (`MsgDefines`), plus 54 C#-only |
-| Lua modules | 18,733 |
-| C# assemblies | 118 `.mdl` files (117 listed in the `dllres` hot-update manifest) |
-| Data tables | 1,291 (1,298 in the live table set 39516) |
-| Analysis units covered | 22,401 of 22,401, see [Findings & further work](/findings) |
-| Custom formats cracked | 3 |
-| Research agents | 13 in the first pass, 11 in the 1.0.364 coverage pass |
+| Metric | Value (1.0.364) | Live 2026-12-03 (Lua 845, tables 40863) |
+|---|---|---|
+| Network commands | 3,115 in the Lua catalog (`MsgDefines`), plus 54 C#-only | 3,150 in the Lua catalog (`MsgDefines` keys; 3,148 distinct wire names, 3,132 `MsgMap` entries); C#-only not recounted |
+| Lua modules | 18,733 | 19,031 |
+| C# assemblies | 118 `.mdl` files (117 listed in the `dllres` hot-update manifest) | 120 `.mdl` in the iOS 1.0.371 app (119 in `dllres`); 118 in the Android 1.0.370 APK (117) |
+| Data tables | 1,291 (1,298 in the live table set 39516) | 1,316 entries, 979 tables |
+| Analysis units covered | 22,401 of 22,401, see [Findings & further work](/findings) | Not recounted |
+| Custom formats cracked | 3 | 3 |
+| Research agents | 13 in the first pass, 11 in the 1.0.364 coverage pass | Not counted |
 
 <CardGroup cols={2}>
   <Card title="Extraction methodology" icon="key" href="/methodology">
@@ -36,8 +36,8 @@ Last War is a Unity game with almost none of its logic compiled into the app you
 
 The client is built on Unity, but the game's C# isn't IL2CPP-compiled at all. `libil2cpp.so` is FunPlus's **FM_Mono** bridge: it exports the il2cpp ABI and runs the managed code on upstream Mono 6.13.0. Instead of compiled game code:
 
-- **Gameplay logic and UI**, city building, army/hero systems, world map, alliance, chat, mail, shop, and nearly every network command (3,115 in the Lua catalog), is written in **Lua** (18,733 compiled modules in 1.0.364, hot-updated as one bundle).
-- **Engine glue and platform integration**, the network stack, the crypto, asset/resource management, the world-map viewport protocol, and third-party SDK wiring, lives in **hot-updatable C#**: 118 XOR'd `.mdl` assemblies that FM_Mono loads at startup. The `dllres` hot-update manifest lists replacements for 117 of them (`mscorlib` has no entry), and `noUpdateAssemblies.json` pins `SmartFox2X` to the APK copy, so the SFS2X data-model library changes only with an app release, unless a hot update replaces the pin list itself (static-analysis-only).
+- **Gameplay logic and UI**, city building, army/hero systems, world map, alliance, chat, mail, shop, and nearly every network command (3,115 in the Lua catalog), is written in **Lua** (18,733 compiled modules in 1.0.364 and 19,031 in the live 845 bundle, hot-updated as one bundle).
+- **Engine glue and platform integration**, the network stack, the crypto, asset/resource management, the world-map viewport protocol, and third-party SDK wiring, lives in **hot-updatable C#**: 118 (Android) or 120 (iOS 1.0.371) XOR'd `.mdl` assemblies that FM_Mono loads at startup. The `dllres` hot-update manifest lists replacements for all of them but `mscorlib`, which has no entry (117 on Android, 119 on iOS), and `noUpdateAssemblies.json` pins `SmartFox2X` to the APK copy, so the SFS2X data-model library changes only with an app release, unless a hot update replaces the pin list itself (static-analysis-only).
 - **The static core**, `libil2cpp.so` (the FM_Mono bridge), the Mono runtime, the Unity engine, and the native xLua library, is what's actually fixed at app-store-release granularity. It contains no game logic at all (see [Native binaries & security](/native-binaries)).
 
 Two transports carry traffic to FunPlus's servers:

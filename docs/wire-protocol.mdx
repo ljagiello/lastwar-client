@@ -101,7 +101,7 @@ The real client puts `_id` on every extension request: `Login` carries `1`, and 
 
 ### Send and receive framing differ
 
-The 1.0.370 client, like 1.0.364, writes and reads packets with two different classes (static-analysis-only):
+In 1.0.371, as in 1.0.370 and 1.0.364, the client writes and reads packets with two different classes (static-analysis-only):
 
 - **Send** always uses the legacy `NetPacket`: header `0x80 | 0x40`, plus `0x20` with zlib when the uncompressed body is over 1024 bytes, plus `0x08` when it's over 65535, plus `0x04` and the server id when forwarding. The body is XORed against the little-endian bytes of its final length. The maximum is 1,000,000 bytes.
 - **Receive** uses `NetPacketNew`: when `0x20` and `0x10` are both set, the 4-byte uncompressed length follows, and the body is Zstd-decompressed. When only `0x20` is set, it's zlib.
@@ -210,7 +210,7 @@ Errors on extension responses are per handler; the 1.0.370 Lua, like 1.0.364, ha
 
 ## Server-controlled transport switches
 
-The check-version response's `client_config` field is a `|`-separated list of `"0"`/`"1"` flags, indexed by switch id (`ClientSwitch.Parse`, see [Startup, version-check & hot-update](/bootstrap)). In 1.0.370, as in 1.0.364, these switches change what goes on the wire (static-analysis-only):
+The check-version response's `client_config` field is a `|`-separated list of `"0"`/`"1"` flags, indexed by switch id (`ClientSwitch.Parse`, see [Startup, version-check & hot-update](/bootstrap)). In 1.0.371, as in 1.0.370 and 1.0.364, these switches change what goes on the wire (static-analysis-only):
 
 | Index | Name | Effect when on |
 |---|---|---|
@@ -222,7 +222,7 @@ The check-version response's `client_config` field is a `|`-separated list of `"
 | 29 | `ENABLE_CROSS_FORWARD` | Together with the Lua switch `EnableServerRangeRouting`, sets the forward bit and server id on every send |
 | 44 | `ENABLE_CONNECT_GAME_WEBSOCKET_FALLBACK` | Every second connect retry uses the WebSocket path |
 
-The forward bit in the 2026-10-04 capture suggests switch 29 is on for the iOS app today; the server still accepts `goclient`'s frames without it. `goclient` doesn't parse `client_config`.
+The forward bit in the 2026-10-04 capture suggests switch 29 is on for the iOS app today; the server still accepts `goclient`'s frames without it. `goclient` reads switches 4 and 5 (with either on, it leaves `isUseLz4` out of the `Login` and keeps its own framing) and 25 (an empty `shumeiBoxId` when off). It also logs 21, 26, 29, 36, 44 and 46, but doesn't act on them.
 
 <Check>
 **Settled: the shipped client never sends a `Handshake`**

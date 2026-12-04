@@ -143,7 +143,7 @@ type CheckVersionResponse struct {
 
 // ResVersion derives the Login `resVersion` a fully hot-updated client at this check-version's
 // state reports: "{GameRes}.{DllRes}_{lwfile2 version}F_{table_version}.{locale}"
-// (GetResVersion, A-CS:49098-49105; "F" marks the LWLF Lua bundle format). Each part is the first
+// (GetResVersion, A-CS:49446-49454, 1.0.370; "F" marks the LWLF Lua bundle format). Each part is the first
 // field of its source: the live iOS 1.0.344 values (GameRes 2159, DllRes 1505, lwfile2 821, table
 // 39516, locale 23570) give "2159.1505_821F_39516.23570", the resVersion the real iOS app sent in
 // the 2026-10-04 capture. It returns "" when any part is missing or not a plain number of at most
