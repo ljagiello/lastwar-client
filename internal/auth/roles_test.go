@@ -106,15 +106,15 @@ func TestPickRole(t *testing.T) {
 
 	// An entry without an id is matched by its zone.
 	z := sfs.NewSFSObject()
-	z.PutUtfString("zone", "APS8092")
-	z.PutUtfString("gameUid", "uid-8092")
-	if r, err := pickRole(accountRoles(pushWithRoles(z)), "8092"); err != nil || r.GameUid != "uid-8092" {
+	z.PutUtfString("zone", "APS8001")
+	z.PutUtfString("gameUid", "uid-8001")
+	if r, err := pickRole(accountRoles(pushWithRoles(z)), "8001"); err != nil || r.GameUid != "uid-8001" {
 		t.Errorf("zone-only entry: %q, %v", r.GameUid, err)
 	}
 }
 
 func TestValidServerRejectsNonNumbers(t *testing.T) {
-	for _, ok := range []string{"2", "APS2", "aps8092", " 72 "} {
+	for _, ok := range []string{"2", "258", "APS2", "aps8001", " 72 "} {
 		if err := validServer(ok); err != nil {
 			t.Errorf("validServer(%q) = %v, want nil", ok, err)
 		}
@@ -127,7 +127,8 @@ func TestValidServerRejectsNonNumbers(t *testing.T) {
 }
 
 // TestPickRoleMatchesEitherField: an entry is matched by its id alone (Int, Short or String) or by
-// its zone alone, and the no-match error lists a zone-only entry by its zone's number.
+// its zone alone, and the no-match error lists a zone-only entry by its zone's number. The Int id
+// needs more than a byte, so reading it through a narrower type would show.
 func TestPickRoleMatchesEitherField(t *testing.T) {
 	idOnly := sfs.NewSFSObject()
 	idOnly.PutUtfString("id", "72")
@@ -135,16 +136,19 @@ func TestPickRoleMatchesEitherField(t *testing.T) {
 	short := sfs.NewSFSObject()
 	short.PutShort("id", 15)
 	short.PutUtfString("gameUid", "uid-15")
+	intID := sfs.NewSFSObject()
+	intID.PutInt("id", 300)
+	intID.PutUtfString("gameUid", "uid-300")
 	zoneOnly := sfs.NewSFSObject()
-	zoneOnly.PutUtfString("zone", "APS8092")
-	zoneOnly.PutUtfString("gameUid", "uid-8092")
-	roles := accountRoles(pushWithRoles(idOnly, short, zoneOnly))
-	for server, want := range map[string]string{"72": "uid-72", "15": "uid-15", "APS8092": "uid-8092"} {
+	zoneOnly.PutUtfString("zone", "APS8001")
+	zoneOnly.PutUtfString("gameUid", "uid-8001")
+	roles := accountRoles(pushWithRoles(idOnly, short, intID, zoneOnly))
+	for server, want := range map[string]string{"72": "uid-72", "15": "uid-15", "300": "uid-300", "APS8001": "uid-8001"} {
 		if r, err := pickRole(roles, server); err != nil || r.GameUid != want {
 			t.Errorf("pickRole(%q) = %q, %v; want %s", server, r.GameUid, err, want)
 		}
 	}
-	if _, err := pickRole(roles, "1"); err == nil || !strings.Contains(err.Error(), "[72 15 8092]") {
+	if _, err := pickRole(roles, "1"); err == nil || !strings.Contains(err.Error(), "[72 15 300 8001]") {
 		t.Errorf("err = %v, want the servers listed, the zone-only one by number", err)
 	}
 }

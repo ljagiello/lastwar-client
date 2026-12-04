@@ -23,7 +23,7 @@ func TestGameServerFromPicksTheRole(t *testing.T) {
 	lsr := gslReply(t, `{"code":0,"lastLoggedServer":"72","serverList":[
 		{"id":"72","ip":"a.example|b.example","port":"10072","zone":"APS72","gameUid":"999"},
 		{"id":"2","ip":"c.example|d.example","port":"10002","zone":"APS2","gameUid":"1000000000000002"}]}`)
-	s, err := gameServerFrom(lsr, "1000000000000002", "APS8092", "at-1")
+	s, err := gameServerFrom(lsr, "1000000000000002", "APS8001", "at-1")
 	if err != nil {
 		t.Fatal(err)
 	}

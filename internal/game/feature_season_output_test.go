@@ -34,12 +34,12 @@ func TestSeasonOutputS6(t *testing.T) {
 		r := sfs.NewSFSObject()
 		switch cmd {
 		case seasonCityInfoCmd:
-			r.PutSFSArray("rewardInfo", seasonRewardInfo([3]int32{1, 1, 0}, [3]int32{2, 1, 3}))
+			r.PutSFSArray("rewardInfo", seasonRewardInfo([3]int32{1, 258, 0}, [3]int32{2, 258, 3}))
 		case seasonStrongholdInfoCmd:
-			r.PutSFSArray("rewardInfo", seasonRewardInfo([3]int32{11, 1, 0}, [3]int32{12, 790, 2}))
+			r.PutSFSArray("rewardInfo", seasonRewardInfo([3]int32{11, 258, 0}, [3]int32{12, 790, 2}))
 		case seasonCampInfoCmd:
 			prod := sfs.NewSFSArray()
-			for _, c := range [][3]int32{{5, 1, 10}, {6, 1, 4}} { // cityId, serverId, num
+			for _, c := range [][3]int32{{5, 258, 10}, {6, 258, 4}} { // cityId, serverId, num
 				o := sfs.NewSFSObject()
 				o.PutInt("cityId", c[0])
 				o.PutInt("serverId", c[1])
@@ -84,8 +84,8 @@ func TestSeasonOutputS6(t *testing.T) {
 	if arr == nil || len(arr.Items()) != 1 || camp.Has("isShake") == false {
 		t.Fatalf("camp claim = %v, want one city and isShake", camp)
 	}
-	if c := arr.Items()[0].Val.(*sfs.SFSObject); c.GetInt("cityId") != 5 || c.GetInt("serverId") != 1 {
-		t.Errorf("camp city = %v, want city 5 on server 1 (city 6 is fully received)", c)
+	if c := arr.Items()[0].Val.(*sfs.SFSObject); c.GetInt("cityId") != 5 || c.GetInt("serverId") != 258 {
+		t.Errorf("camp city = %v, want city 5 on server 258 (city 6 is fully received)", c)
 	}
 }
 
@@ -130,7 +130,7 @@ func TestSeasonOutputBenignRefreshAndFailure(t *testing.T) {
 		switch cmd {
 		case seasonStrongholdInfoCmd:
 			r := sfs.NewSFSObject()
-			r.PutSFSArray("rewardInfo", seasonRewardInfo([3]int32{1, 1, 1}, [3]int32{2, 1, 1}, [3]int32{3, 1, 1}))
+			r.PutSFSArray("rewardInfo", seasonRewardInfo([3]int32{1, 258, 1}, [3]int32{2, 258, 1}, [3]int32{3, 258, 1}))
 			return r
 		case seasonStrongholdCmd:
 			switch p.GetInt("strongholdId") {

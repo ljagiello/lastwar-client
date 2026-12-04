@@ -84,7 +84,7 @@ func fixturePoint() []byte {
 	return append(b,
 		0xa0, 0x06, 0x63, // 100 uuid = 99
 		0xaa, 0x06, 0x02, 0x01, 0x02, // 101 extraInfo = {1, 2}
-		0xb0, 0x06, 0x01, // 102 serverId = 1
+		0xb0, 0x06, 0x82, 0x02, // 102 serverId = 258
 	)
 }
 
@@ -103,7 +103,7 @@ func TestDecodeWorldPointFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.ID != 347513 || p.PointType != 1 || p.UUID != 99 || p.ServerID != 1 || p.Build == nil || p.Treasure != nil {
+	if p.ID != 347513 || p.PointType != 1 || p.UUID != 99 || p.ServerID != 258 || p.Build == nil || p.Treasure != nil {
 		t.Fatalf("point = %+v", p)
 	}
 	b := p.Build
@@ -150,12 +150,12 @@ func TestDecodeStatusAndSrcServer(t *testing.T) {
 	build = append(build, 0x82, 0x02, 0x02, 0x08, 0x07) // a second status {id 7}
 	b := []byte{0x08, 0xf9, 0x9a, 0x15, 0x10, 0x01, 0x1a, byte(len(build))}
 	b = append(b, build...)
-	b = append(b, 0xb0, 0x06, 0x01, 0xb8, 0x06, 0x01) // 102 serverId = 1, 103 srcServerId = 1
+	b = append(b, 0xb0, 0x06, 0x82, 0x02, 0xb8, 0x06, 0x82, 0x02) // 102 serverId = 258, 103 srcServerId = 258
 	p, err := decodeWorldPoint(b)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.ServerID != 1 || p.SrcServerID != 1 || p.Build == nil || len(p.Build.Gifts) != 1 {
+	if p.ServerID != 258 || p.SrcServerID != 258 || p.Build == nil || len(p.Build.Gifts) != 1 {
 		t.Fatalf("point = %+v", p)
 	}
 	if !slices.Equal(p.Build.Statuses, []worldStatus{want, {ID: 7}}) {
@@ -197,7 +197,7 @@ var fixtureTreasure = []byte{
 }
 
 // fixtureTreasurePoint is WorldPointInfo{id 347540, pointType 21, treasurePointInfo, uuid
-// 7000000000999, serverId 1}.
+// 7000000000999, serverId 258}.
 func fixtureTreasurePoint() []byte {
 	b := []byte{
 		0x08, 0x94, 0x9b, 0x15, // 1 id = 347540
@@ -207,7 +207,7 @@ func fixtureTreasurePoint() []byte {
 	b = append(b, fixtureTreasure...)
 	return append(b,
 		0xa0, 0x06, 0xe7, 0xe7, 0x8d, 0x84, 0xdd, 0xcb, 0x01, // 100 uuid = 7000000000999
-		0xb0, 0x06, 0x01, // 102 serverId = 1
+		0xb0, 0x06, 0x82, 0x02, // 102 serverId = 258
 	)
 }
 
@@ -216,7 +216,7 @@ func TestDecodeTreasurePointFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.ID != 347540 || p.PointType != 21 || p.UUID != 7000000000999 || p.ServerID != 1 || p.Build != nil || p.Treasure == nil {
+	if p.ID != 347540 || p.PointType != 21 || p.UUID != 7000000000999 || p.ServerID != 258 || p.Build != nil || p.Treasure == nil {
 		t.Fatalf("point = %+v", p)
 	}
 	tr := p.Treasure

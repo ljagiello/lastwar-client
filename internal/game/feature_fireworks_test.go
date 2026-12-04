@@ -22,7 +22,7 @@ const (
 	fwStranger = "uid-stranger-ffff"
 	fwLauncher = "uid-launcher-9999"
 	fwAlliance = "al-fake-0001"
-	fwServer   = 1
+	fwServer   = 258
 )
 
 var fwAllUIDs = []string{fwSelf, fwAllyA, fwAllyB, fwAway, fwStranger, fwLauncher}

@@ -15,7 +15,7 @@ import (
 // atCard is a post 600 card with the card's field names (ShareDecode.lua:723-757; ChatPushMsg.lua:
 // 62-68).
 func atCard(seq int64, ago time.Duration, custom string) chat.Post {
-	return chat.Post{Type: 600, RoomID: "alliance_1_" + fwAlliance, Group: chat.GroupAlliance, SeqID: seq, Sender: fwAllyA,
+	return chat.Post{Type: 600, RoomID: "alliance_258_" + fwAlliance, Group: chat.GroupAlliance, SeqID: seq, Sender: fwAllyA,
 		ServerTimeMs: evTestNow.Add(-ago).UnixMilli(), CustomJSON: custom}
 }
 
@@ -84,29 +84,29 @@ func fuTreasureTile(f atFix) fuTile { return fuTile{int64(f.pointID), pbTreasure
 func TestAllianceTreasuresChatClaimsTheCardsTreasure(t *testing.T) {
 	withEvNow(t, evTestNow)
 	posts := []chat.Post{
-		atCard(1, 30*time.Minute, `{"uuid":7101,"targetServer":1,"pointId":612350,"eventId":25001}`),
+		atCard(1, 30*time.Minute, `{"uuid":7101,"targetServer":258,"pointId":612350,"eventId":25001}`),
 		atCard(2, 29*time.Minute, `{"uuid":7102}`), // no targetServer: the source server
-		atCard(3, 28*time.Minute, `{"uuid":7103,"targetServer":1}`),
-		atCard(4, 27*time.Minute, `{"uuid":7104,"targetServer":1}`),
-		atCard(5, 26*time.Minute, `{"uuid":7105,"targetServer":1}`),
+		atCard(3, 28*time.Minute, `{"uuid":7103,"targetServer":258}`),
+		atCard(4, 27*time.Minute, `{"uuid":7104,"targetServer":258}`),
+		atCard(5, 26*time.Minute, `{"uuid":7105,"targetServer":258}`),
 		atCard(6, 25*time.Minute, `{"uuid":7106,"targetServer":2}`),
-		atCard(7, 24*time.Minute, `{"uuid":7107,"targetServer":1}`),
-		atCard(8, 23*time.Minute, `{"uuid":7101,"targetServer":1}`), // the same treasure again
+		atCard(7, 24*time.Minute, `{"uuid":7107,"targetServer":258}`),
+		atCard(8, 23*time.Minute, `{"uuid":7101,"targetServer":258}`), // the same treasure again
 		atCard(9, 22*time.Minute, `not json`),
-		atCard(10, 21*time.Minute, `{"uuid":7108,"targetServer":1}`),
+		atCard(10, 21*time.Minute, `{"uuid":7108,"targetServer":258}`),
 	}
 	withRPChat(t, &chat.Result{Granted: true, Posts: posts}, nil)
 	logs := captureFwLogs(t)
 	own := atWith(atFarDug(7107, 612360), func(f *atFix) { f.owner = fwSelf })
 	conn, fake := startFuTreasures(t, []fuTile{fuTreasureTile(atFarDug(7101, 612350)), fuTreasureTile(own)},
 		map[int64]*sfs.SFSObject{
-			7101: atInfo(612350, 1, 17, atClaimerA, atClaimerB),
-			7102: atInfo(612355, 1, 5, atClaimerA, fwSelf), // claimed by the player
-			7103: atInfo(612356, 1, 0),                     // no claims left
-			7104: atInfo(0, 1, 5),                          // gone: the chat opens the claim window
-			7106: atInfo(612357, 2, 5),                     // on another server
-			7107: atInfo(612360, 1, 5),
-			7108: atInfo(2500001, 1, 5), // a big-map point
+			7101: atInfo(612350, 258, 17, atClaimerA, atClaimerB),
+			7102: atInfo(612355, 258, 5, atClaimerA, fwSelf), // claimed by the player
+			7103: atInfo(612356, 258, 0),                     // no claims left
+			7104: atInfo(0, 258, 5),                          // gone: the chat opens the claim window
+			7106: atInfo(612357, 2, 5),                       // on another server
+			7107: atInfo(612360, 258, 5),
+			7108: atInfo(2500001, 258, 5), // a big-map point
 			// 7105: the fake answers errorCode radar_tips_99
 		}, nil)
 	if err := runAllianceTreasuresChat(conn, fuChatInit()); err != nil {
@@ -131,7 +131,7 @@ func TestAllianceTreasuresChatClaimsTheCardsTreasure(t *testing.T) {
 	if want := []int64{7108, 7107, 7106, 7105, 7104, 7103, 7102, 7101}; !slices.Equal(order, want) {
 		t.Fatalf("asked about %v, want %v (newest card first, each treasure once)", order, want)
 	}
-	for i, want := range []int32{1, 1, 2, 1, 1, 1, 1, 1} {
+	for i, want := range []int32{258, 258, 2, 258, 258, 258, 258, 258} {
 		if got := infos[i].Params.GetInt("targetServer"); got != want {
 			t.Errorf("info %d targetServer %d, want %d (the card's, else the source server)", order[i], got, want)
 		}
@@ -144,12 +144,12 @@ func TestAllianceTreasuresChatClaimsTheCardsTreasure(t *testing.T) {
 	if idx := v.Val.([]int32); !slices.Equal(idx, []int32{6134, 6135}) { // tiles (349, 612) and (359, 612)
 		t.Errorf("block index %v, want [6134 6135]", idx)
 	}
-	if blocks[0].Params.GetInt("clearUuidSet") != 1 || blocks[0].Params.GetInt("serverId") != 1 {
+	if blocks[0].Params.GetInt("clearUuidSet") != 1 || blocks[0].Params.GetInt("serverId") != 258 {
 		t.Errorf("block request %s", blocks[0].Params.StringRedacted())
 	}
 	claims := fake.only("detect.event.claim.treasure")
-	if len(claims) != 1 || claims[0].Params.GetLong("uuid") != 7101 || claims[0].Params.GetInt("targetServer") != 1 {
-		t.Fatalf("claims %v, want 7101 on server 1 only", claims)
+	if len(claims) != 1 || claims[0].Params.GetLong("uuid") != 7101 || claims[0].Params.GetInt("targetServer") != 258 {
+		t.Fatalf("claims %v, want 7101 on server 258 only", claims)
 	}
 	if n := len(fake.only("al.rank")); n != 0 {
 		t.Errorf("al.rank sent %d times; the treasure rules need no roster", n)
@@ -176,13 +176,13 @@ func TestAllianceTreasuresChatClaimsTheCardsTreasure(t *testing.T) {
 // from the login source server (crossFightSrcServerId set and not the self server).
 func TestAllianceTreasuresChatOnlyAtTheLoginSourceServer(t *testing.T) {
 	withEvNow(t, evTestNow)
-	for name, src := range map[string]int32{"away": 7, "at home": 1, "never crossed": -1} {
+	for name, src := range map[string]int32{"away": 7, "at home": 258, "never crossed": -1} {
 		t.Run(name, func(t *testing.T) {
 			c := withRPChat(t, &chat.Result{Granted: true, Posts: []chat.Post{
-				atCard(1, time.Minute, `{"uuid":7101,"targetServer":1}`),
+				atCard(1, time.Minute, `{"uuid":7101,"targetServer":258}`),
 			}}, nil)
 			conn, fake := startFuTreasures(t, []fuTile{fuTreasureTile(atFarDug(7101, 612350))},
-				map[int64]*sfs.SFSObject{7101: atInfo(612350, 1, 17)}, nil)
+				map[int64]*sfs.SFSObject{7101: atInfo(612350, 258, 17)}, nil)
 			in := fuChatInit()
 			in.Object("user").PutInt("crossFightSrcServerId", src)
 			if err := runAllianceTreasuresChat(conn, in); err != nil {
@@ -202,14 +202,14 @@ func TestAllianceTreasuresChatFollowsAllianceTreasuresInOneRun(t *testing.T) {
 	withEvNow(t, evTestNow)
 	near := atDug(7001, 3*time.Hour) // 347540, inside the shared scan
 	tiles := []fuTile{fuTreasureTile(near), fuTreasureTile(atFarDug(7101, 612350))}
-	infos := map[int64]*sfs.SFSObject{7001: atInfo(347540, 1, 10), 7101: atInfo(612350, 1, 17)}
+	infos := map[int64]*sfs.SFSObject{7001: atInfo(347540, 258, 10), 7101: atInfo(612350, 258, 17)}
 	alone, aloneFake := startFuTreasures(t, tiles, infos, nil)
 	if err := runAllianceTreasures(alone, fwTestInit()); err != nil {
 		t.Fatal(err)
 	}
 	withRPChat(t, &chat.Result{Granted: true, Posts: []chat.Post{
-		atCard(1, 2*time.Minute, `{"uuid":7001,"targetServer":1}`),
-		atCard(2, time.Minute, `{"uuid":7101,"targetServer":1}`),
+		atCard(1, 2*time.Minute, `{"uuid":7001,"targetServer":258}`),
+		atCard(2, time.Minute, `{"uuid":7101,"targetServer":258}`),
 	}}, nil)
 	conn, fake := startFuTreasures(t, tiles, infos, nil)
 	in := fuChatInit()
@@ -241,12 +241,12 @@ func TestAllianceTreasuresChatFollowsAllianceTreasuresInOneRun(t *testing.T) {
 func TestAllianceTreasuresChatLeavesTheSharedScanAlone(t *testing.T) {
 	withEvNow(t, evTestNow)
 	tiles := []fuTile{fuTreasureTile(atDug(7001, 3*time.Hour)), fuTreasureTile(atFarDug(7101, 612350))}
-	infos := map[int64]*sfs.SFSObject{7101: atInfo(612350, 1, 17)}
+	infos := map[int64]*sfs.SFSObject{7101: atInfo(612350, 258, 17)}
 	alone, aloneFake := startFuTreasures(t, tiles, infos, nil)
 	if err := runAllianceTreasures(alone, fwTestInit()); err != nil {
 		t.Fatal(err)
 	}
-	withRPChat(t, &chat.Result{Granted: true, Posts: []chat.Post{atCard(1, time.Minute, `{"uuid":7101,"targetServer":1}`)}}, nil)
+	withRPChat(t, &chat.Result{Granted: true, Posts: []chat.Post{atCard(1, time.Minute, `{"uuid":7101,"targetServer":258}`)}}, nil)
 	conn, fake := startFuTreasures(t, tiles, infos, nil)
 	in := fuChatInit()
 	if err := runAllianceTreasuresChat(conn, in); err != nil {
@@ -269,9 +269,9 @@ func TestAllianceTreasuresChatLeavesTheSharedScanAlone(t *testing.T) {
 // run, so the twin sends nothing.
 func TestAllianceTreasuresChatHonoursTheStop(t *testing.T) {
 	withEvNow(t, evTestNow)
-	withRPChat(t, &chat.Result{Granted: true, Posts: []chat.Post{atCard(1, time.Minute, `{"uuid":7101,"targetServer":1}`)}}, nil)
+	withRPChat(t, &chat.Result{Granted: true, Posts: []chat.Post{atCard(1, time.Minute, `{"uuid":7101,"targetServer":258}`)}}, nil)
 	conn, fake := startFuTreasures(t, []fuTile{fuTreasureTile(atDug(7001, 3*time.Hour)), fuTreasureTile(atFarDug(7101, 612350))},
-		map[int64]*sfs.SFSObject{7101: atInfo(612350, 1, 17)}, func(*sfs.SFSObject) *sfs.SFSObject { return evErr("801999") })
+		map[int64]*sfs.SFSObject{7101: atInfo(612350, 258, 17)}, func(*sfs.SFSObject) *sfs.SFSObject { return evErr("801999") })
 	in := fuChatInit()
 	if err := runAllianceTreasures(conn, in); err == nil {
 		t.Fatal("alliance-treasures should report the refusal")
@@ -291,7 +291,7 @@ func TestAllianceTreasuresChatCapsLookups(t *testing.T) {
 	withEvNow(t, evTestNow)
 	var posts []chat.Post
 	for i := range 25 {
-		posts = append(posts, atCard(int64(i), time.Duration(i+1)*time.Minute, fmt.Sprintf(`{"uuid":%d,"targetServer":1}`, 8000+i)))
+		posts = append(posts, atCard(int64(i), time.Duration(i+1)*time.Minute, fmt.Sprintf(`{"uuid":%d,"targetServer":258}`, 8000+i)))
 	}
 	withRPChat(t, &chat.Result{Granted: true, Posts: posts}, nil)
 	conn, fake := startFuTreasures(t, nil, nil, nil)
@@ -309,14 +309,14 @@ func TestAllianceTreasuresChatCapsLookups(t *testing.T) {
 func TestAllianceTreasuresChatMatchesThePointUUID(t *testing.T) {
 	withEvNow(t, evTestNow)
 	withRPChat(t, &chat.Result{Granted: true, Posts: []chat.Post{
-		atCard(1, 2*time.Minute, `{"uuid":7202,"targetServer":1}`),
-		atCard(2, time.Minute, `{"uuid":7203,"targetServer":1}`),
+		atCard(1, 2*time.Minute, `{"uuid":7202,"targetServer":258}`),
+		atCard(2, time.Minute, `{"uuid":7203,"targetServer":258}`),
 	}}, nil)
 	logs := captureFwLogs(t)
 	byPoint := atWith(atFarDug(7202, 612350), func(f *atFix) { f.uuid = 7201 })
 	byInner := atWith(atFarDug(7204, 612360), func(f *atFix) { f.uuid = 7203 })
 	conn, fake := startFuTreasures(t, []fuTile{fuTreasureTile(byPoint), fuTreasureTile(byInner)},
-		map[int64]*sfs.SFSObject{7202: atInfo(612350, 1, 17), 7203: atInfo(612360, 1, 17)}, nil)
+		map[int64]*sfs.SFSObject{7202: atInfo(612350, 258, 17), 7203: atInfo(612360, 258, 17)}, nil)
 	if err := runAllianceTreasuresChat(conn, fuChatInit()); err != nil {
 		t.Fatal(err)
 	}
@@ -334,8 +334,8 @@ func TestAllianceTreasuresChatMatchesThePointUUID(t *testing.T) {
 func TestAllianceTreasuresChatStopsOnADeadConnection(t *testing.T) {
 	withEvNow(t, evTestNow)
 	withRPChat(t, &chat.Result{Granted: true, Posts: []chat.Post{
-		atCard(1, time.Minute, `{"uuid":7101,"targetServer":1}`), // asked about first, located
-		atCard(2, 2*time.Minute, `{"uuid":7102,"targetServer":1}`),
+		atCard(1, time.Minute, `{"uuid":7101,"targetServer":258}`), // asked about first, located
+		atCard(2, 2*time.Minute, `{"uuid":7102,"targetServer":258}`),
 	}}, nil)
 	logs := captureFwLogs(t)
 	withFwPace(t)
@@ -343,7 +343,7 @@ func TestAllianceTreasuresChatStopsOnADeadConnection(t *testing.T) {
 		if p.GetLong("uuid") == 7102 {
 			return nil // the server closes the connection
 		}
-		return atInfo(612350, 1, 17)
+		return atInfo(612350, 258, 17)
 	})
 	err := runAllianceTreasuresChat(conn, fuChatInit())
 	if !session.ContainsNonTimeoutNetError(err) {

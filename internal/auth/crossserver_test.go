@@ -492,7 +492,7 @@ func TestDoCrossServerLoginTooManyRedirects(t *testing.T) {
 // finding that TestDoCrossServerLoginTooManyRedirects above only proves the guard trips on
 // maxRedirects+1 redirects -- it never exercises the boundary itself, so a regression tightening
 // crossserver.go's `hop > maxRedirects` to an off-by-one `hop >= maxRedirects` would reject a
-// legitimate maxRedirects-hop chain (the exact live merge into APS8092 this file's own doc
+// legitimate maxRedirects-hop chain (the exact live zone merge this file's own doc
 // comment cites) with zero test signal. Confirmed via mutation testing: that exact `>=` tightening
 // passed TestDoCrossServerLoginTooManyRedirects unchanged. Chains exactly maxRedirects consecutive
 // redirects, the last of which completes a normal, non-redirect login success -- proving the

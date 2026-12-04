@@ -33,7 +33,9 @@ func loginShapedBody(t *testing.T) []byte {
 }
 
 // loginShapedFrame is loginShapedBody's frame as Go sent it before B69/B70 (header 0xC0, 2-byte
-// length 0x006F, body XORed with its little-endian length). Captured from EncodePacket at 2ceec29.
+// length 0x006F, body XORed with its little-endian length). Captured from EncodePacket at 2ceec29,
+// then the zone's digit bytes were hand-patched to the placeholder zone's (same length, so the
+// same XOR key).
 const loginShapedFrame = "c0006f7d0003006e6302006f0161036f0100011f1200036f027a6e670006413f53323557000275010800006f" +
 	"0170126f04000a0e7070560a727369006e080068312e30413337306f0b76651d73696f01436f640a0800035631380067706c611b" +
 	"666f72020800015f00035f066404006f0001"

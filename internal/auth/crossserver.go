@@ -131,7 +131,7 @@ func (p CrossServerLoginParams) LogValue() slog.Value { return slog.StringValue(
 // command timed out -- push.init.build never arrived, nor did responses
 // to any hand-sent command -- because the account's zone had actually been
 // migrated server-side (a live game server merge) to a new zone/host/port
-// (observed live: a merge into APS8092, entirely different IP/port), and the
+// (observed live: a merge into another zone, entirely different IP/port), and the
 // old connection was talking to a shard that no longer serves this
 // account at all. The server's own Login response says so directly, in
 // `serverInfo{ip,port,zone}` -- this just wasn't being read. Now it

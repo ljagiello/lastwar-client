@@ -943,7 +943,7 @@ func TestSameGameServer(t *testing.T) {
 		{"same", "a|b", 10002, "APS2", true},
 		{"same hosts, other order", "b|a", 10002, "APS2", true},
 		{"other port", "a|b", 17002, "APS2", false},
-		{"other zone", "a|b", 10002, "APS8092", false},
+		{"other zone", "a|b", 10002, "APS8001", false},
 		{"captured IPs vs hostnames", "1.2.3.4|5.6.7.8", 10002, "APS2", false},
 	}
 	for _, c := range cases {
