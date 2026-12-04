@@ -78,7 +78,8 @@ A banned or otherwise blocked account makes it exit with code 4, see "Running un
   40863, and a follow-up applied the user's decisions on it: `visitor-fresh` no longer counts
   Battle Plan captives in visitor queue 1, the core collect takes the Season 6 and 7 farms only as
   the current season week card's, the built-in iOS build is 1.0.371/922, and four opt-in Season 7
-  claims were added, all off by default. That is static analysis only too; see
+  claims were added, all off by default: `season-photo-tasks`, `season-green-rewards`,
+  `season-last-war-tasks` and `season-tower-rewards`. That is static analysis only too; see
   [docs/client-1-0-371.mdx](docs/client-1-0-371.mdx) for 1.0.371, tables 40863 and Season 7.
 
 ## Scope

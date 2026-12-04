@@ -30,9 +30,14 @@ import (
 // score <= score and its index is not claimed (GetGroupScoreRewards, LWSeasonTowerManager.lua:
 // 463-485); a stage reward (season_tower_stage.stage_reward, "floor;rewardId" items,
 // LWSeasonTowerStageTemplate.lua:36-77) when its floor <= the stage's floor and the floor is not
-// claimed (GetStageScoreRewards, :487-515). The reward window, reachable while the entrance shows
-// (a non-empty stageList, :733-746), shows its claim-all button only when the open tab has a
-// claimable reward and sends season.tower.reward {stageId: Int}, -1 for the group tab
+// claimed (GetStageScoreRewards, :487-515). The reward window opens only from the tower scene's
+// main view (UISeasonTowerMainView.lua:665-671). The entrance shows while stageList is non-empty or
+// the group is a summary group (IsShowEntrance, LWSeasonTowerManager.lua:733-746), but it enters
+// the scene (EnterScene, :244-257) only outside a summary group (OnCityEntranceButtonClick and
+// OnAlertTowerBubbleClick open the finish-reward view there, :259-273, 953-955) and once a stage is
+// open (IsPreview opens the preview while no stage has now > openTime, :244-248, 748-760;
+// LWSeasonTowerStage.lua:57-60). The window shows its claim-all button only when the open tab has
+// a claimable reward and sends season.tower.reward {stageId: Int}, -1 for the group tab
 // (LWUISeasonTowerRewardView.lua:123-130, 191-206; LWSeasonTowerManager.lua:517-519;
 // SeasonTowerRewardMessage.lua:4-7): one request claims a whole tab, so this feature sends at most
 // one per stage and one for the group. A row's own button sends the same request
@@ -68,6 +73,11 @@ var seasonTowerGroupScoreRewards = map[int32]int{
 	6021: 160, 6022: 160, 6023: 160, 6024: 0,
 	7011: 160, 7012: 160, 7013: 160, 7014: 0,
 }
+
+// seasonTowerSummaryGroups is table season_tower_group's is_summary_group 1 rows (tables 40863): in
+// them the entrance opens only the finish-reward view, never the reward window
+// (LWSeasonTowerGroupTemplate.lua:163-165; LWSeasonTowerManager.lua:259-273, 953-955).
+var seasonTowerSummaryGroups = map[int32]bool{6014: true, 6024: true, 7014: true}
 
 // seasonTowerStageFloorRewards is table season_tower_stage (tables 40863): id -> the number of
 // stage_reward items, the i-th (from 1) at floor i * seasonTowerFloorStep.
@@ -111,12 +121,21 @@ func runSeasonTowerRewards(conn *session.GameConn, in *Init) error {
 		slog.Info(seasonTowerFeature + ": the reply is no running tower (startTime, endTime, group or score missing); nothing to claim")
 		return nil
 	}
-	if evNow().UnixMilli() >= end {
+	now := evNow().UnixMilli()
+	if now >= end {
 		slog.Info(seasonTowerFeature+": the tower has ended; the client hides it", "endTime", end)
 		return nil
 	}
 	if len(stages) == 0 {
 		slog.Info(seasonTowerFeature+": the reply lists no stages, so no reward window; nothing to claim", "group", group)
+		return nil
+	}
+	if seasonTowerSummaryGroups[int32(group)] {
+		slog.Info(seasonTowerFeature+": a summary group: the client opens only the finish-reward view, not the reward window; nothing to claim", "group", group)
+		return nil
+	}
+	if !seasonTowerAnyStageOpen(stages, now) {
+		slog.Info(seasonTowerFeature+": no stage is open yet: the client opens only the preview, not the reward window; nothing to claim", "group", group)
 		return nil
 	}
 	due := seasonTowerDue(info, int32(group), score, stages)
@@ -130,6 +149,18 @@ func runSeasonTowerRewards(conn *session.GameConn, in *Init) error {
 		}
 	}
 	return b.err()
+}
+
+// seasonTowerAnyStageOpen is the negation of the client's IsPreview over a non-empty stageList:
+// some stage has now > openTime, an absent openTime reading as 0 (LWSeasonTowerManager.lua:748-760;
+// LWSeasonTowerStage.lua:24-26, 57-60).
+func seasonTowerAnyStageOpen(stages []*sfs.SFSObject, now int64) bool {
+	for _, st := range stages {
+		if open, _ := evNum(st, "openTime"); now > open {
+			return true
+		}
+	}
+	return false
 }
 
 // seasonTowerDue lists the tabs with a claimable reward: the group (-1) first, then the stages by

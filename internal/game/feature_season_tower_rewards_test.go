@@ -129,12 +129,20 @@ func TestSeasonTowerSkips(t *testing.T) {
 	ended.PutLong("endTime", evTestNow.UnixMilli())
 	noScore := obj("startTime", int64(1), "endTime", evTestNow.Add(time.Hour).UnixMilli(), "group", int32(7011),
 		"stageList", []*sfs.SFSObject{seasonTowerStage(70111, 30, "")})
+	// A summary group opens only the finish-reward view; with no stage open the entrance opens only
+	// the preview (Lua 845 LWSeasonTowerManager.lua:244-273, 748-760): no reward window either way.
+	summary := seasonTowerReply(120, "", seasonTowerStage(70111, 30, ""))
+	summary.PutInt("group", 7014)
+	preview := seasonTowerReply(120, "", seasonTowerUnopened(70111, 30, evTestNow.Add(time.Hour)),
+		seasonTowerUnopened(70112, 30, evTestNow))
 	for name, info := range map[string]*sfs.SFSObject{
-		"no tower":          sfs.NewSFSObject(),
-		"score missing":     noScore,
-		"tower ended":       ended,
-		"no stages":         seasonTowerReply(120, ""),
-		"nothing claimable": seasonTowerReply(40, "", seasonTowerStage(70111, 9, ""), seasonTowerStage(70112, 20, "20;10")),
+		"no tower":                  sfs.NewSFSObject(),
+		"score missing":             noScore,
+		"tower ended":               ended,
+		"no stages":                 seasonTowerReply(120, ""),
+		"nothing claimable":         seasonTowerReply(40, "", seasonTowerStage(70111, 9, ""), seasonTowerStage(70112, 20, "20;10")),
+		"summary group with stages": summary,
+		"no stage open (preview)":   preview,
 	} {
 		t.Run(name, func(t *testing.T) {
 			conn, fake := startEvFake(t, reply(info))
@@ -145,6 +153,50 @@ func TestSeasonTowerSkips(t *testing.T) {
 				t.Errorf("sent %q, want only the tower info", got)
 			}
 		})
+	}
+}
+
+// seasonTowerUnopened is a stage whose openTime is at, so it is open only once now > at.
+func seasonTowerUnopened(id int32, floor int64, at time.Time) *sfs.SFSObject {
+	st := seasonTowerStage(id, floor, "")
+	st.PutLong("openTime", at.UnixMilli())
+	return st
+}
+
+// TestSeasonTowerAnyStageOpen: the client's IsPreview is false once some stage has now > openTime,
+// an absent openTime reading as 0 (Lua 845 LWSeasonTowerManager.lua:748-760;
+// LWSeasonTowerStage.lua:24-26, 57-60).
+func TestSeasonTowerAnyStageOpen(t *testing.T) {
+	now := evTestNow.UnixMilli()
+	for _, c := range []struct {
+		name   string
+		stages []*sfs.SFSObject
+		want   bool
+	}{
+		{"opened an hour ago", []*sfs.SFSObject{seasonTowerStage(70111, 0, "")}, true},
+		{"opens now: not yet", []*sfs.SFSObject{seasonTowerUnopened(70111, 0, evTestNow)}, false},
+		{"opens later", []*sfs.SFSObject{seasonTowerUnopened(70111, 0, evTestNow.Add(time.Minute))}, false},
+		{"one of two open", []*sfs.SFSObject{seasonTowerUnopened(70111, 0, evTestNow.Add(time.Minute)),
+			seasonTowerUnopened(70112, 0, evTestNow.Add(-time.Minute))}, true},
+		{"no openTime", []*sfs.SFSObject{obj("stageId", int32(70111))}, true},
+	} {
+		if got := seasonTowerAnyStageOpen(c.stages, now); got != c.want {
+			t.Errorf("%s: open %v, want %v", c.name, got, c.want)
+		}
+	}
+	// One stage open is enough for the window: the open stage's reached floor is claimed.
+	withEvNow(t, evTestNow)
+	conn, fake := startEvFake(t, func(cmd string, p *sfs.SFSObject) *sfs.SFSObject {
+		if cmd == seasonTowerInfoCmd {
+			return seasonTowerReply(0, "", seasonTowerStage(70111, 10, ""), seasonTowerUnopened(70112, 0, evTestNow.Add(time.Hour)))
+		}
+		return obj("stageId", p.GetInt("stageId"), "rewardList", "")
+	})
+	if err := runSeasonTowerRewards(conn, evInit(30)); err != nil {
+		t.Fatal(err)
+	}
+	if got := fake.only(seasonTowerRewardCmd); len(got) != 1 || got[0].Params.GetInt("stageId") != 70111 {
+		t.Errorf("claims %v, want one for stage 70111", fake.cmds())
 	}
 }
 
@@ -192,9 +244,10 @@ func TestSeasonTowerNeverSendsTheBox(t *testing.T) {
 	}
 }
 
-// TestSeasonTowerTablesMatchTheDump pins seasonTowerGroupScoreRewards, seasonTowerStageFloorRewards
-// and the two steps against the dump in LASTWAR_TABLES: every season_tower_group row's score_reward
-// and every season_tower_stage row's stage_reward (Lua 845 LWSeasonTowerGroupTemplate.lua:91-102;
+// TestSeasonTowerTablesMatchTheDump pins seasonTowerGroupScoreRewards, seasonTowerSummaryGroups,
+// seasonTowerStageFloorRewards and the two steps against the dump in LASTWAR_TABLES: every
+// season_tower_group row's score_reward and is_summary_group, and every season_tower_stage row's
+// stage_reward (Lua 845 LWSeasonTowerGroupTemplate.lua:91-102, 140, 163-165;
 // LWSeasonTowerStageTemplate.lua:36-77). Skipped without LASTWAR_TABLES.
 func TestSeasonTowerTablesMatchTheDump(t *testing.T) {
 	groups := eventTableDump(t, "season_tower_group")
@@ -219,8 +272,21 @@ func TestSeasonTowerTablesMatchTheDump(t *testing.T) {
 			t.Errorf("%s %s has %d %s items; the Go table has %d (present %v)", table, id, len(items), col, got, ok)
 		}
 	}
+	summaries := 0
 	for id, r := range groups {
 		check("season_tower_group", id, "score_reward", seasonTowerScoreStep, 3, seasonTowerGroupScoreRewards, r)
+		n, _ := strconv.Atoi(id)
+		summary := eventDumpScalar(r["is_summary_group"]) == "1"
+		if summary {
+			summaries++
+		}
+		if seasonTowerSummaryGroups[int32(n)] != summary {
+			t.Errorf("season_tower_group %s is_summary_group %q; seasonTowerSummaryGroups has it: %v", id,
+				eventDumpScalar(r["is_summary_group"]), seasonTowerSummaryGroups[int32(n)])
+		}
+	}
+	if summaries != len(seasonTowerSummaryGroups) {
+		t.Errorf("the dump has %d summary groups; seasonTowerSummaryGroups has %d", summaries, len(seasonTowerSummaryGroups))
 	}
 	for id, r := range stages {
 		check("season_tower_stage", id, "stage_reward", seasonTowerFloorStep, 2, seasonTowerStageFloorRewards, r)

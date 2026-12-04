@@ -39,8 +39,9 @@ import (
 // feature_season_week_card.go); receive.season.week.buff.reward
 // and season.force.get.all.reward (no sender in 1.0.364); get.chicken.daily.reward (an S5 tap-the-
 // chicken claim the client paces by an animation, up to 50 a day: needs a live check of server
-// pacing); season.tower.reward / season.tower.box.award (their gates need season_tower tables;
-// listed for a follow-up).
+// pacing); season.tower.reward (the opt-in season-tower-rewards feature,
+// feature_season_tower_rewards.go); season.tower.box.award (held until its precondition is traced,
+// 1.0.371 decision D8).
 const (
 	seasonMaxForceInfoCmd   = "lw.season.user.max.force.reward.info"
 	seasonMaxForceClaimCmd  = "lw.season.user.max.force.reward.get.all"
