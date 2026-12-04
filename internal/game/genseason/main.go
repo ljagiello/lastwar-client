@@ -125,7 +125,7 @@ func main() {
 		len(t.configs), len(t.achievements), len(t.military), len(t.trends), *out)
 }
 
-// Known rows of tables 40413 the dumps must reproduce, so a shifted column or another table can't
+// Known rows of tables 40863 the dumps must reproduce, so a shifted column or another table can't
 // silently regate the season features.
 var (
 	knownConfigs = []configRow{
@@ -141,7 +141,7 @@ var (
 		{group: 70, level: 16, needRank: 1},
 	}
 	knownMilitaryActs = []pair{{1200101, 60}, {1200224, 70}}
-	knownTrends       = []trendRow{{id: 1, group: 10, unlockTime: 1, target: 5}, {id: 623, group: 70, unlockTime: 43, target: 100000}}
+	knownTrends       = []trendRow{{id: 1, group: 10, unlockTime: 1, target: 5}, {id: 623, group: 70, unlockTime: 43, target: 500000}}
 	knownBloodPlans   = []pair{{1001, 4}}
 	knownGoldenTrees  = []cycleRow{{10001, "2|6"}}
 )

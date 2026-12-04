@@ -216,8 +216,14 @@ func TestDigTablesGenerated(t *testing.T) {
 			t.Errorf("Season 7 map %d = %+v, want %+v", id, got, want)
 		}
 	}
-	if len(digLevels) != 508 || len(digBlockSizes) != 100 {
-		t.Errorf("tables: %d maps and %d blocks, want 508 and 100 (40413)", len(digLevels), len(digBlockSizes))
+	// Tables 40863 move the Season 7 relics to blocks 700001-700020, with the sizes of 10001-10020.
+	for id, want := range map[int32]digBlockSize{700001: {w: 2, h: 2}, 700019: {w: 3, h: 4}} {
+		if got := digBlockSizes[id]; got != want {
+			t.Errorf("Season 7 block %d = %+v, want %+v", id, got, want)
+		}
+	}
+	if len(digLevels) != 508 || len(digBlockSizes) != 120 {
+		t.Errorf("tables: %d maps and %d blocks, want 508 and 120 (40863)", len(digLevels), len(digBlockSizes))
 	}
 }
 

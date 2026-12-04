@@ -24,8 +24,9 @@ import (
 //
 // The features, one per game, each with a -plan twin:
 //
-//   - season-dig: the Archaeologist vaults, activity type 241 (1000070 in S3, 1201010 in S7, map
-//     group 7000: maps 17001-17062, tables 40413). The client sends
+//   - season-dig: the Archaeologist vaults, activity type 241 (1000070 in S3, 1201010 in S7, maps
+//     17001-17062: group 7000 (single, type 1), 7001 (alliance 17043-17052, type 2), 7002 (single,
+//     type 3); relic blocks 700001-700020 from tables 40863). The client sends
 //     season.dig.activity.info {} once the activity is open (ActivityListDataManager.lua:517-521,
 //     DiggingDataManager.lua:24-34), which returns mapList[{uuid, mapConfigId, startTime, endTime,
 //     rewardState}]. The client also requires the season map type to be Mummy
@@ -70,11 +71,12 @@ import (
 //
 // Season single-player vaults: only the claim, season.dig.game.get.personal.reward {uuid}. It is
 // sent when the info shows rewardState 1 and uid is the player's own (DiggingLevelSingleView.lua:
-// 254-271). Their stones cost an owned Archaeologist Hammer each (activity para_1, item 650054;
-// DiggingDataManager.lua:24-32, 188-202). Which stone to break is the player's call, with a confirm
-// per stone and no client auto-dig. Hammers also help allies' vaults, and the relics of a fresh
-// vault are not revealed. So spending hammers is left to the player. Helping an ally's vault
-// starts from a chat share (DiggingGameShare.lua:20) and is not done either.
+// 254-271). Their stones cost an owned Archaeologist Hammer each (activity para_1: item 650054 in
+// earlier seasons; in S7 item 666903, 1201010 para_1 from tables 40863; DiggingDataManager.lua:
+// 24-32, 188-202). Which stone to break is the player's call, with a confirm per stone and no
+// client auto-dig. Hammers also help allies' vaults, and the relics of a fresh vault are not
+// revealed. So spending hammers is left to the player. Helping an ally's vault starts from a chat
+// share (DiggingGameShare.lua:20) and is not done either.
 //
 // The season info and open requests carry type and uid. info sends the list type with the
 // player's uid, as DiggingInfoItem.lua:127 does through SeasonDigGameInfoMessage.lua:4-9. open
@@ -111,7 +113,7 @@ type digVaultMap struct {
 // digVaultMapOf returns the layout of mapConfigId from its lw_season_digging_game row (digLevels,
 // dig_tables_gen.go), as the client reads any mapConfigId the server sends from the table
 // (DiggingDataTemplateManager.lua:12-28) and takes the vault kind from the row's type
-// (DiggingInfoData.lua:30-34). Types 2 (season, groups 1001 and 7000's 17043-17052), 10
+// (DiggingInfoData.lua:30-34). Types 2 (season, group 1001 and group 7001 (17043-17052)), 10
 // (off-season) and 11 (plague boss) are alliance vaults; 1 and 3 are single-player vaults
 // (DiggingInfoData turns every type >= 3 of the season game into SeasonDigGameType.Single). The
 // table's other types are the treasure-digs boards (5-8), which no vault list carries: ok is false

@@ -51,7 +51,7 @@ func fixtures(t *testing.T) map[string][]byte {
 			[]any{715, "70", "15", "704420", nil, nil, "1", nil},
 			[]any{716, "70", "16", nil, nil, nil, nil, "1"}),
 		"trends": dump(t, "lw_season_trends", []string{"id", "season_group", "unlock_time", "para2"}, nil,
-			[]any{1, 10, 1, 5}, []any{623, 70, 43, 100000}, []any{624, 70, 50, 10}),
+			[]any{1, 10, 1, 5}, []any{623, 70, 43, 500000}, []any{624, 70, 50, 10}),
 		"activity": dump(t, "activity", []string{"id", "type", "para_2"}, map[string]bool{"para_2": true},
 			[]any{1200101, 389, "60"}, []any{1200224, 389, "70"}, []any{1200021, 256, nil}),
 		"bloodplan": dump(t, "season_blood_night_plan", []string{"id", "flag"}, nil, []any{1001, 4}, []any{1002, 4}),
@@ -83,7 +83,7 @@ func TestParseAndRender(t *testing.T) {
 		"{level: 15, unlockScore: 704420, standardLevel: 1},",
 		"{level: 16, needRank: 1},",
 		"1200224: 70,",
-		"623: {group: 70, unlockTime: 43, target: 100000},",
+		"623: {group: 70, unlockTime: 43, target: 500000},",
 		"1001: 4,",
 		`10001: "2|6",`,
 	} {
@@ -106,7 +106,7 @@ func TestParseRejectsWrongTables(t *testing.T) {
 		"a level twice":                {"military", `"70","16"`, `"70","15"`},
 		"military para_2 changed":      {"activity", `[1200224,389,"70"]`, `[1200224,389,"60"]`},
 		"a SeasonMilitary without one": {"activity", `[1200101,389,"60"]`, `[1200101,389,null]`},
-		"a known trend target changed": {"trends", `[623,70,43,100000]`, `[623,70,43,10000]`},
+		"a known trend target changed": {"trends", `[623,70,43,500000]`, `[623,70,43,10000]`},
 		"a known golden tree changed":  {"goldtree", `"2|6"`, `"1|6"`},
 		"a non-number id":              {"bloodplan", `[1002,[1002,4]]`, `[1002,[1002,"x"]]`},
 	} {

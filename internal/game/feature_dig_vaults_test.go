@@ -262,12 +262,22 @@ func TestSeasonDigClaimsPersonalAndOpensAllianceVault(t *testing.T) {
 }
 
 // TestSeasonDigSeason7Maps: in Season 7 the activity is 1201010 (type 241, para 7000) and the
-// vaults are lw_season_digging_game group 7000 (tables 40413): 17001-17042 single (type 1),
-// 17043-17052 alliance (type 2, 10x12, relics 10011-10020) and 17053-17062 single (type 3). The
-// client reads any of them from the table (DiggingDataTemplateManager.lua:24; DiggingInfoData.lua:
-// 30-34); before 40413 Go rejected every one.
+// vaults are lw_season_digging_game 17001-17062 (tables 40863): 17001-17042 group 7000 single
+// (type 1), 17043-17052 group 7001 alliance (type 2, 10x12, relics 700011-700020) and 17053-17062
+// group 7002 single (type 3). The client reads any of them from the table
+// (DiggingDataTemplateManager.lua:24; DiggingInfoData.lua:30-34); before 40413 Go rejected every
+// one, and before 40863 Go lacked the relic blocks 700001-700020, so it never claimed a Season 7
+// alliance relic.
 func TestSeasonDigSeason7Maps(t *testing.T) {
 	withEvNow(t, evTestNow)
+	// The claim path on its own: the player's stone 39 (row 4, column 9) lies on relic 700019,
+	// revealed at stone 9, only because lw_season_block makes it 3x4 (tables 40863). Without the
+	// block's size claimPos is 0 and the relic reward is never claimed.
+	layout, ok := digVaultMapOf(17043)
+	relic := &digVault{layout: layout, opened: map[int64]string{39: "1001"}, blocks: []digVaultBlock{{700019, 9}}}
+	if got := relic.claimPos("1001"); !ok || got != 39 {
+		t.Errorf("claimPos on Season 7 relic 700019 = %d (map 17043 ok %v), want the own stone 39", got, ok)
+	}
 	single := newVault(31, 17001)
 	single.rewardState = 1
 	single.typ, single.uid = digVaultSingle, "1001"
@@ -276,7 +286,7 @@ func TestSeasonDigSeason7Maps(t *testing.T) {
 	single3.uid = "1001"
 	alliance := newVault(33, 17043)
 	alliance.typ, alliance.uid = digVaultAlliance, "3003"
-	alliance.blocks = [][2]int64{{10019, 9}} // a 3x4 relic on the 10-wide grid
+	alliance.blocks = [][2]int64{{700019, 9}} // a 3x4 Season 7 relic on the 10-wide grid
 	f := &vaultFake{vaults: map[int64]*vaultState{31: single, 32: single3, 33: alliance}}
 	conn, fake := startEvFake(t, f.reply)
 	if err := runSeasonDigs(conn, evWithSeason(digsInit(0, evActivity(1201010)), 7), false); err != nil {

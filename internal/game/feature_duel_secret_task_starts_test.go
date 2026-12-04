@@ -429,9 +429,9 @@ func TestSecretTaskStartsConditionsAndTables(t *testing.T) {
 			t.Errorf("conditions(%q) ok; want it refused", bad)
 		}
 	}
-	// lw_dispatch_tasks and lw_hero at tables 40413: 328 tasks, 398 heroes.
-	if len(secretTaskStartsCfgs) != 328 || len(duelHeroTable) != 398 {
-		t.Errorf("tables: %d tasks, %d heroes; want 328 and 398", len(secretTaskStartsCfgs), len(duelHeroTable))
+	// lw_dispatch_tasks and lw_hero at tables 40863: 328 tasks, 401 heroes.
+	if len(secretTaskStartsCfgs) != 328 || len(duelHeroTable) != 401 {
+		t.Errorf("tables: %d tasks, %d heroes; want 328 and 401", len(secretTaskStartsCfgs), len(duelHeroTable))
 	}
 	for id, color := range map[int64]int64{stTaskUR: 5, stTaskURHard: 5, stTaskSSR: 4, stTaskSR: 3} {
 		if secretTaskStartsCfgs[id].color != color {

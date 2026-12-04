@@ -37,7 +37,7 @@ import (
 // (redPackets.status -> get.red.pack) is left out.
 //
 // A packet is opened when, as for the card and the window:
-//   - the card decodes and names a packetId of table red_packet (40413), whose num caps the
+//   - the card decodes and names a packetId of table red_packet (40863), whose num caps the
 //     claimers; packets with a send_receive_condition (rows 301, 311, 321: fewer than 5 of item
 //     650071, RedPacketTemplate:Condition) are skipped, because the item count is not evaluated;
 //   - CanNotPickRedPacket is false: campId > 0 needs the server's camp index, which Go does not
@@ -94,7 +94,7 @@ type rpTemplate struct {
 	hasCondition bool
 }
 
-// redPacketTemplates is table red_packet (40413): id -> num and send_receive_condition present.
+// redPacketTemplates is table red_packet (40863): id -> num and send_receive_condition present.
 var redPacketTemplates = map[int64]rpTemplate{
 	1: {num: 20}, 2: {num: 5}, 3: {num: 20}, 4: {num: 20}, 5: {num: 20},
 	100: {num: 20}, 101: {num: 20},
@@ -103,8 +103,10 @@ var redPacketTemplates = map[int64]rpTemplate{
 	213: {num: 20}, 214: {num: 20}, 215: {num: 20},
 	301: {num: 5, hasCondition: true}, 311: {num: 10, hasCondition: true}, 321: {num: 10, hasCondition: true},
 	341: {num: 20}, 342: {num: 20}, 343: {num: 20}, 344: {num: 20}, 345: {num: 20}, 346: {num: 20},
-	347: {num: 20}, 348: {num: 20},
-	401: {num: 40}, 501: {num: 20}, 502: {num: 20}, 601: {num: 20},
+	347: {num: 20}, 348: {num: 20}, 349: {num: 20}, 350: {num: 20}, 351: {num: 20}, 352: {num: 20},
+	401: {num: 40}, 501: {num: 20}, 502: {num: 20},
+	503: {num: 50}, 504: {num: 50}, 505: {num: 50}, 506: {num: 50}, 507: {num: 50},
+	601: {num: 20},
 }
 
 // rpClaimPace is the gap between opens, about a person tapping one card after another.
