@@ -96,8 +96,8 @@ func TestHandCopiedActivityListsMatchTheTable(t *testing.T) {
 
 // TestHandCopiedListsMatchTheDump checks the lists copied from other tables against the dump in
 // LASTWAR_TABLES (the model is coverage/work/cov-tables/check2.py and check3.py). Skipped without
-// it. Lists copied from Lua constants (railwayTruckStations, allianceDuelUnlocks, seasonMummyYards)
-// have no table to check against.
+// it. Lists copied from Lua constants (railwayTruckStations, allianceDuelUnlocks, seasonMummyYards,
+// productLineBuilds) have no table to check against.
 func TestHandCopiedListsMatchTheDump(t *testing.T) {
 	num := func(v any) int64 {
 		n, err := strconv.ParseFloat(eventDumpScalar(v), 64)
@@ -279,6 +279,29 @@ func TestHandCopiedListsMatchTheDump(t *testing.T) {
 		}
 	})
 
+	// The core collect gates the Season 6 and 7 families on the current card's row
+	// (currentWeekCardFarms): every season_weekcard row's farm_building and farm_building_weekcard.
+	t.Run("seasonWeekCardFarms", func(t *testing.T) {
+		rows := eventTableDump(t, "season_weekcard")
+		for id, r := range rows {
+			want := seasonWeekCardFarm{card: int32(max(num(r["farm_building_weekcard"]), 0))}
+			for f := range strings.SplitSeq(eventDumpScalar(r["farm_building"]), "|") {
+				if f != "" {
+					want.farms = append(want.farms, int32(num(f)))
+				}
+			}
+			if got, ok := seasonWeekCardFarms[int32(key(id))]; !ok || got.card != want.card || !slices.Equal(got.farms, want.farms) {
+				t.Errorf("seasonWeekCardFarms[%s] = %+v, %v; season_weekcard farm_building %v, farm_building_weekcard %d",
+					id, got, ok, want.farms, want.card)
+			}
+		}
+		for id := range seasonWeekCardFarms {
+			if _, ok := rows[strconv.Itoa(int(id))]; !ok {
+				t.Errorf("seasonWeekCardFarms lists %d, which table season_weekcard lacks", id)
+			}
+		}
+	})
+
 	// The stage quest lists (final-r3 tests-tables-docs 8): questStageRanges must cover exactly
 	// activity_stage's stage_quest ids, and stageQuestRanges must list, for every stage the five
 	// stage-quest activity types read (stageQuestActivityStage's values, themselves checked against
@@ -456,6 +479,25 @@ func TestHandCopiedListsMatchTheDump(t *testing.T) {
 		for id, r := range eventTableDump(t, "activity_thanksgiving") {
 			if n := num(r["day_receive_num"]); n != thanksgivingDayReceiveNum {
 				t.Errorf("activity_thanksgiving %s day_receive_num %d, thanksgivingDayReceiveNum %d", id, n, thanksgivingDayReceiveNum)
+			}
+		}
+	})
+
+	// red-packets opens only packets whose packetId is a red_packet row, capped by its num, and
+	// skips rows with a send_receive_condition (tables 40863 add 349-352 and 503-507).
+	t.Run("redPacketTemplates", func(t *testing.T) {
+		want := map[int64]rpTemplate{}
+		for id, r := range eventTableDump(t, "red_packet") {
+			want[key(id)] = rpTemplate{num: int(num(r["num"])), hasCondition: eventDumpScalar(r["send_receive_condition"]) != ""}
+		}
+		for id, w := range want {
+			if got, ok := redPacketTemplates[id]; !ok || got != w {
+				t.Errorf("redPacketTemplates[%d] = %+v, %v; red_packet num %d, send_receive_condition set %v", id, got, ok, w.num, w.hasCondition)
+			}
+		}
+		for id := range redPacketTemplates {
+			if _, ok := want[id]; !ok {
+				t.Errorf("redPacketTemplates lists %d, which table red_packet lacks", id)
 			}
 		}
 	})

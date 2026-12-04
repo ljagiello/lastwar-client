@@ -5,6 +5,8 @@ description: "How the client's dispatch commands (3,115 in the 1.0.364 Lua catal
 
 Every command is dispatched off one flat string; there's no numeric opcode layer above SFS2X's own framing. In 1.0.364 the Lua catalog (`MsgDefines`) defines **3,115** commands, of which `MsgMap` gives a handler to 3,097; **54** more exist only in C#; and the chat subsystem's own table defines **133** wire names. The 1.0.351 figures were 3,065 / 3,047 for the Lua catalog and 131 for the chat table, 3,178 in all. This page summarizes how they're organized; the full row-level catalog is described below rather than reproduced as a giant static table.
 
+The live Lua 845 catalog (2026-12-03) has 3,150 `MsgDefines` keys (3,148 distinct wire names) and 3,132 `MsgMap` entries; 1.0.370's Lua 835 had 3,140 keys (3,138 wire names). The C#-only and chat-table counts weren't recounted. The ten commands Lua 845 added, and the one whose parameters changed, are on [Client 1.0.371](/client-1-0-371#new-commands).
+
 ## The 1.0.364 catalog at a glance
 
 All counts are static-analysis-only, from a script that parsed every `Net/Msgs` `Message` class and every `SFSNetwork.SendMessage` call site:

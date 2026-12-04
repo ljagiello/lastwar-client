@@ -57,6 +57,8 @@ Trucks and trains are marches, but their cargo and raid state come from the rail
 - **On the world map:** a truck march's `WorldMarch` carries the same `train` object, which the C# hands to the same store (`CSharpCallLuaInterface.AddOrUpdateTrain`).
 - **Your own count:** your raids today are `trainData.dailyRobCount` (in init and in `train.data`), capped by `train_para` row 11 (4) and shared by trucks and trains.
 
+Lua 845 adds a purchase limit: from 2026-12-07 02:00 UTC the client allows one alliance train purchase a day instead of two. DataConfig `alliance_train_newswitch` holds the switch time (k2) and the new limit (k3), and the client re-reads the limit when that time passes (`DataCenter/LWRailway/Station/LWAllyStationDataManager.lua:43-56, 516-574`; static-analysis-only). `goclient` never buys trains.
+
 The opt-in `railway-plunder` feature drops every truck and train on the account's own server before anything else: `user.serverId`, and `user.crossFightSrcServerId` during a cross-server fight. The client doesn't enforce this. `CheckTrainInMatchServer` only checks the server-sent `trainServers`, and your own server can be in that list.
 
 ## Core commands

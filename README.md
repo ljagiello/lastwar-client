@@ -16,10 +16,11 @@ for the current confirmed-vs-unconfirmed picture. Preview the docs locally with 
 the game's terms of service, and the server can refuse an account outright. In October 2026 a
 research account was permanently banned
 ([discussion #53](https://github.com/ljagiello/lastwar-client/discussions/53)). Its client can send
-marches, chat messages and `login.ext` answers, none of which this one does, and the ban's reason
-code (703) is one the game doesn't explain, so what triggered it isn't known. Don't run this client
-on an account you can't afford to lose. A banned or otherwise blocked account makes it exit with
-code 4, see "Running unattended (cron)".
+marches, chat messages and `login.ext` answers, none of which this one does. The ban's reason
+code was 703. Since Lua 839 (the 1.0.371 app) the game's ban dialog labels that code "Using
+prohibited tools". That is the client's label only: it says nothing about what triggered the ban,
+and what triggered it isn't known. Don't run this client on an account you can't afford to lose.
+A banned or otherwise blocked account makes it exit with code 4, see "Running unattended (cron)".
 
 ## Status
 
@@ -65,14 +66,22 @@ code 4, see "Running unattended (cron)".
   #56](https://github.com/ljagiello/lastwar-client/discussions/56): one established account, one
   run); it hasn't been reproduced here.
 
-- **Follows the 1.0.370 client (iOS build 918, Android 1911) and its data tables 40413.** The
-  November 2026 audit of that build was fixed in place: login, GSL and transport details, the
-  ShuMei fingerprint, every generated table, and the features' gates. A follow-up applied the
-  user's decisions on it: the iOS `ta` is filled like the app's, `finished-timers` holds finished
-  upgrades and research for their Alliance Duel day, and a read-only alliance chat reader feeds
-  four chat features. Its fixes and the 66 opt-in features it added are static analysis only and
-  haven't been sent live yet; see [docs/client-1-0-370.mdx](docs/client-1-0-370.mdx) for what
-  changed and what to check on the first runs.
+- **Follows the 1.0.371 client (iOS build 922; Android stays 1.0.370, build 1911) and the live
+  data tables 40931.** The November 2026 audit of 1.0.370 was fixed in place: login, GSL and
+  transport details, the ShuMei fingerprint, every generated table, and the features' gates. A
+  follow-up applied the user's decisions on it: the iOS `ta` is filled like the app's,
+  `finished-timers` holds finished upgrades and research for their Alliance Duel day, and a
+  read-only alliance chat reader feeds four chat features. Its fixes and the 66 opt-in features it
+  added are static analysis only and haven't been sent live yet; see
+  [docs/client-1-0-370.mdx](docs/client-1-0-370.mdx) for what changed and what to check on the
+  first runs. The December 2026 audit of 1.0.371 and live Lua 845 regenerated every table from
+  40863, and a follow-up applied the user's decisions on it: `visitor-fresh` no longer counts
+  Battle Plan captives in visitor queue 1, the core collect takes the Season 6 and 7 farms only as
+  the current season week card's, the built-in iOS build is 1.0.371/922, and four opt-in Season 7
+  claims were added, all off by default: `season-photo-tasks`, `season-green-rewards`,
+  `season-last-war-tasks` and `season-tower-rewards`. That is static analysis only too; see
+  [docs/client-1-0-371.mdx](docs/client-1-0-371.mdx) for 1.0.371, tables 40863 and 40931, and
+  Season 7.
 
 ## Scope
 
@@ -112,8 +121,8 @@ whatever the config file says, for one-off tests.
   "shumeiBoxId": "your-real-shumei-fingerprint-token",
   "accessToken": "your-real-access-token-from-a-captured-login",
   "iosMode": true,
-  "appVersion": "1.0.370",
-  "versionCode": "918"
+  "appVersion": "1.0.371",
+  "versionCode": "922"
 }
 ```
 
@@ -213,7 +222,8 @@ Recording the build matters: a token is bound to it, so once the real app update
 fresh token only works if the Login claims that same build. A config without these two fields
 keeps claiming the build such configs always had, 1.0.344/786 on iOS or 1.0.364/1892 on Android,
 and the run warns to add them. Fresh binds, `-own-device-session` and runs without a config claim
-the current release, 1.0.370 (918 on iOS, 1911 on Android).
+the current release, 1.0.371 (922) on iOS and 1.0.370 (1911) on Android. A config that names its
+build keeps claiming it, so one captured from 1.0.370/918 still claims 918.
 
 **This file contains live credentials for a real account, keep it out of version control** (it's
 already outside the repo, in your home directory, and `chmod 600`'d above; don't move it into

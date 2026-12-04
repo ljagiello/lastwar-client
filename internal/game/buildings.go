@@ -109,7 +109,7 @@ const (
 	BuildingDronePartsShop    int32 = 10233000 // LW_BUILD_TACTICAL_COMPONENT -- confirmed live, collects item 7038 "Drone Parts"
 	BuildingTacticalCenter    int32 = 10143000 // LW_BUILD_TACTICAL_CENTER -- no locale display name found; confirmed live as a valid production-line building type
 	BuildingArmamentInst      int32 = 10227000 // LW_BUILD_... "Armament Institute" -- confirmed live as a valid production-line building type
-	BuildingSporeFactory1     int32 = 842000   // LW_BUILD_SEASON6_QUARTZ_FACTORY1 -- Season 6 only; confirmed live, collects obsidian (resId=10)
+	BuildingSporeFactory1     int32 = 842000   // LW_BUILD_SEASON6_QUARTZ_FACTORY1 -- Season 6 building; confirmed live while Season 6 was the account's week-card season, collects obsidian (resId=10)
 	BuildingSporeFactory2     int32 = 843000   // LW_BUILD_SEASON6_QUARTZ_FACTORY2
 	BuildingSporeFactory3     int32 = 844000   // LW_BUILD_SEASON6_QUARTZ_FACTORY3
 	BuildingSporeFactory4     int32 = 845000   // LW_BUILD_SEASON6_QUARTZ_FACTORY4
@@ -123,17 +123,18 @@ const (
 	BuildingCrystalFactory    int32 = 10310000 // LW_BUILD_CRYSTAL_STONE -- new in 1.0.364, in ProductLineBuilds; unconfirmed live
 )
 
-// The other seasons' farm families, all production lines in the 1.0.364 client (Global/EnumType.lua
-// ProductLineBuilds, plus each season_weekcard row's farm_building/farm_building_weekcard) and all
-// unconfirmed live: the account tested so far is in Season 6, which owns only the Spore Factory
-// family above. Each week-card building is the farm the season week card unlocks (see
-// seasonWeekCardBuildings).
+// The other seasons' farm families, all unconfirmed live: the account was tested while Season 6
+// was its week-card season, and Season 6 owns only the Spore Factory family above. Seasons 1-5
+// are in the client's ProductLineBuilds (productLineBuilds), so it collects them in any season.
+// Each week-card building is the farm the season week card unlocks (see seasonWeekCardBuildings).
 //
 // 1.0.370 adds the Season 7 family, 853000-857000 (EnumType.lua:3770-3774,
-// LW_BUILDING_SEASON7_BLESSING_FOUNTAIN_1..5). It is in no ProductLineBuilds entry; the client
-// collects it because GetAllBuildIds (DataCenter/ProductLine/ProductLineManager.lua:57-80) adds the
-// current season_weekcard row's buildings, and row 10014 (tables 40413) has farm_building
-// "853000|854000|855000|856000" and farm_building_weekcard "857000".
+// LW_BUILDING_SEASON7_BLESSING_FOUNTAIN_1..5). Like the Season 6 family it is in no
+// ProductLineBuilds entry; the client collects it because GetAllBuildIds
+// (DataCenter/ProductLine/ProductLineManager.lua:57-80) adds the current season_weekcard row's
+// buildings, and row 10014 (tables 40413 and 40863) has farm_building
+// "853000|854000|855000|856000" and farm_building_weekcard "857000". The core collect follows the
+// same rule for both families (weekCardOnlyFarm, currentWeekCardFarms).
 const (
 	BuildingSeason1Farm1       int32 = 761000 // LW_BUILDING_SEASON_FARMLAND_CTIY_1
 	BuildingSeason1Farm2       int32 = 762000 // LW_BUILDING_SEASON_FARMLAND_CTIY_2
@@ -168,9 +169,12 @@ const (
 )
 
 // seasonWeekCardBuildings is the client's SeasonWeekCardCityBuildingMap (Util/BuildingUtils.lua:379-387
-// in 1.0.370, which added the Season 7 farm 857000), which matches every season_weekcard row's
-// farm_building_weekcard. The client refuses to collect these once the season has settled
-// (ProductLineManager.lua:585-592); see weekCardSettleTime.
+// in 1.0.370, which added the Season 7 farm 857000; the same in Lua 845), which matches every
+// season_weekcard row's farm_building_weekcard. The client refuses to collect these once the
+// season has settled (ProductLineManager.lua:585-592); see weekCardSettleTime. The map is static
+// (IsSeasonWeekCardCityBuilding, BuildingUtils.lua:401-409, Lua 845), so the settle gate applies to
+// every card farm, the current card's or not. The Season 6 and 7 card farms are collected only as
+// the current card's (weekCardOnlyFarm), so of those two only the current card's meets the gate.
 var seasonWeekCardBuildings = map[int32]bool{
 	BuildingSeason1FarmCard:    true,
 	BuildingSeason2FarmCard:    true,
@@ -179,6 +183,71 @@ var seasonWeekCardBuildings = map[int32]bool{
 	BuildingSeason5CityCard:    true,
 	BuildingSporeFactoryCard:   true,
 	BuildingSeason7FountainWC:  true,
+}
+
+// productLineBuilds is the client's ProductLineBuilds (Global/EnumType.lua:11953-11990, Lua 845;
+// the same list at :11946 in Lua 835): the production lines it collects in any season. It holds
+// the Season 1-5 families, week-card farms included, but neither Season 6 (842000-846000) nor
+// Season 7 (853000-857000). GetAllBuildIds (ProductLineManager.lua:57-80, Lua 845) adds those only
+// as the current season_weekcard row's farms (weekCardOnlyFarm, currentWeekCardFarms).
+var productLineBuilds = map[int32]bool{
+	BuildingFarmland: true, BuildingIronMine: true, BuildingGoldMine: true, BuildingSmelter: true,
+	BuildingTrainingBase: true, BuildingMaterialWorkshop: true, BuildingComponentFactory: true,
+	BuildingSeason1Farm1: true, BuildingSeason1Farm2: true, BuildingSeason1Farm3: true, BuildingSeason1FarmCard: true, BuildingSeason1Farm5: true,
+	BuildingSeason2Farm1: true, BuildingSeason2Farm2: true, BuildingSeason2Farm3: true, BuildingSeason2Farm4: true, BuildingSeason2FarmCard: true,
+	BuildingSeason5City1: true, BuildingSeason5City2: true, BuildingSeason5City3: true, BuildingSeason5City4: true, BuildingSeason5CityCard: true,
+	BuildingBlessingFountain1: true, BuildingBlessingFountain2: true, BuildingBlessingFountain3: true, BuildingBlessingFountain4: true, BuildingBlessingFountainWC: true,
+	BuildingSeason4Quartz1: true, BuildingSeason4Quartz2: true, BuildingSeason4Quartz3: true, BuildingSeason4Quartz4: true, BuildingSeason4QuartzCard: true,
+	BuildingOilWell: true, BuildingDronePartsShop: true, BuildingTacticalInstitute: true, BuildingCrystalFactory: true,
+}
+
+// seasonWeekCardFarm is one season_weekcard row's buildings: farm_building, split on "|", and
+// farm_building_weekcard (the card farm), the ones GetAllBuildIds adds for the current card
+// (ProductLineManager.lua:65-77, Lua 845).
+type seasonWeekCardFarm struct {
+	farms []int32
+	card  int32
+}
+
+// has reports whether bid is one of the row's buildings.
+func (f seasonWeekCardFarm) has(bid int32) bool {
+	return bid != 0 && (f.card == bid || slices.Contains(f.farms, bid))
+}
+
+// seasonWeekCardFarms is table season_weekcard by card id (tables 40863, unchanged from 40413;
+// checked against the dump by TestHandCopiedListsMatchTheDump). 10008-10013 are the
+// condition_giftbag cards that replace 10002-10007 (ActivityInfoData.lua:200-222, 351-357, Lua
+// 845) and name the same buildings; 10001 names none.
+var seasonWeekCardFarms = map[int32]seasonWeekCardFarm{
+	10001: {},
+	10002: {farms: []int32{BuildingSeason1Farm1, BuildingSeason1Farm2, BuildingSeason1Farm3, BuildingSeason1Farm5}, card: BuildingSeason1FarmCard},
+	10003: {farms: []int32{BuildingSeason2Farm1, BuildingSeason2Farm2, BuildingSeason2Farm3, BuildingSeason2Farm4}, card: BuildingSeason2FarmCard},
+	10004: {farms: []int32{BuildingBlessingFountain1, BuildingBlessingFountain2, BuildingBlessingFountain3, BuildingBlessingFountain4}, card: BuildingBlessingFountainWC},
+	10005: {farms: []int32{BuildingSeason4Quartz1, BuildingSeason4Quartz2, BuildingSeason4Quartz3, BuildingSeason4Quartz4}, card: BuildingSeason4QuartzCard},
+	10006: {farms: []int32{BuildingSeason5City1, BuildingSeason5City2, BuildingSeason5City3, BuildingSeason5City4}, card: BuildingSeason5CityCard},
+	10007: {farms: []int32{BuildingSporeFactory1, BuildingSporeFactory2, BuildingSporeFactory3, BuildingSporeFactory4}, card: BuildingSporeFactoryCard},
+	10008: {farms: []int32{BuildingSeason1Farm1, BuildingSeason1Farm2, BuildingSeason1Farm3, BuildingSeason1Farm5}, card: BuildingSeason1FarmCard},
+	10009: {farms: []int32{BuildingSeason2Farm1, BuildingSeason2Farm2, BuildingSeason2Farm3, BuildingSeason2Farm4}, card: BuildingSeason2FarmCard},
+	10010: {farms: []int32{BuildingBlessingFountain1, BuildingBlessingFountain2, BuildingBlessingFountain3, BuildingBlessingFountain4}, card: BuildingBlessingFountainWC},
+	10011: {farms: []int32{BuildingSeason4Quartz1, BuildingSeason4Quartz2, BuildingSeason4Quartz3, BuildingSeason4Quartz4}, card: BuildingSeason4QuartzCard},
+	10012: {farms: []int32{BuildingSeason5City1, BuildingSeason5City2, BuildingSeason5City3, BuildingSeason5City4}, card: BuildingSeason5CityCard},
+	10013: {farms: []int32{BuildingSporeFactory1, BuildingSporeFactory2, BuildingSporeFactory3, BuildingSporeFactory4}, card: BuildingSporeFactoryCard},
+	10014: {farms: []int32{BuildingSeason7Fountain1, BuildingSeason7Fountain2, BuildingSeason7Fountain3, BuildingSeason7Fountain4}, card: BuildingSeason7FountainWC},
+}
+
+// weekCardOnlyFarm reports whether the client collects bid only as a farm of the current
+// season_weekcard row: a row names it and ProductLineBuilds does not. That is the Season 6 family
+// 842000-846000 and the Season 7 family 853000-857000 (Lua 845, tables 40863).
+func weekCardOnlyFarm(bid int32) bool {
+	if productLineBuilds[bid] {
+		return false
+	}
+	for _, f := range seasonWeekCardFarms {
+		if f.has(bid) {
+			return true
+		}
+	}
+	return false
 }
 
 var buildingNames = map[int32]string{
@@ -942,8 +1011,9 @@ func CollectAll(conn *session.GameConn, buildings []Building, visitors []Visitor
 // gating existed). With in.Raw set, the real client's gates apply: al.help.all only when another
 // member has an open request (helpAllianceMembers), the gift claims only when gifts are waiting
 // and Premium only at gift level 15 (claimAllianceGifts), the VIP claims only on their init flags
-// (claimVIPDailies), and buildings only once a production tick has completed and, for week-card
-// farms, before the season settles (readyBuildings).
+// (claimVIPDailies), and buildings only once a production tick has completed, for week-card
+// farms before the season settles, and for the Season 6 and 7 families only as the current
+// season week card's farms (readyBuildings).
 func collectCore(conn *session.GameConn, in *Init) error {
 	if in == nil {
 		in = &Init{}
@@ -1063,15 +1133,33 @@ type productionLevel struct {
 // readyBuildings drops the collectible buildings the real client would not send a collect for
 // right now, so a run stops drawing 602026 "in production, please be patient" replies:
 //
+//   - a Season 6 or 7 farm (weekCardOnlyFarm) that is not a farm of the current season week card,
+//     the active season config's week_card (currentWeekCardFarms); when that card can't be read,
+//     none is dropped (one Warn);
 //   - a season week-card farm once the season has settled (weekCardSettleTime);
 //   - a building with nothing stored yet (productionReady).
 //
 // Each skip is logged with the values that decided it.
 func readyBuildings(buildings []Building, in *Init, now time.Time) []Building {
 	settle := weekCardSettleTime(in)
+	var (
+		cardRead  bool
+		cardFarms seasonWeekCardFarm
+		cardKnown bool
+	)
 	var out []Building
 	for _, b := range buildings {
 		name := BuildingNameOf(b.BId())
+		if weekCardOnlyFarm(b.BId()) {
+			if !cardRead { // read once, and only for a run that has such a farm
+				cardRead = true
+				cardFarms, cardKnown = currentWeekCardFarms(in, now)
+			}
+			if cardKnown && !cardFarms.has(b.BId()) {
+				slog.Info("skipping season farm: not a farm of the current season week card", "name", name, "uuid", b.Uuid())
+				continue
+			}
+		}
 		if seasonWeekCardBuildings[b.BId()] && settle > 0 && now.UnixMilli() >= settle {
 			slog.Info("skipping week-card farm: the season has settled", "name", name, "uuid", b.Uuid(), "seasonSettleTime", settle)
 			continue
@@ -1149,6 +1237,122 @@ func weekCardSettleTime(in *Init) int64 {
 		return 0
 	}
 	return int64(n)
+}
+
+// currentWeekCardFarms is the current season week card's row of season_weekcard: the farms the
+// client adds to its production lines and so the only Season 6 or 7 farms it collects; collect
+// bubbles exist only for that set too (BuildBubbleManager.lua:736-739, Lua 845).
+//
+// The client builds that set once (GetAllBuildIds, ProductLineManager.lua:55-80, Lua 845): it
+// caches theProductLineBuildsDict in a file-local nothing resets, and builds it while handling the
+// init push. InitMessage runs SeasonDataManager:InitData (Net/Msgs/InitMessage.lua:22), then
+// ProductLineManager:HandleInit (:52), whose ProductLineUpdate broadcast reaches
+// BuildBubbleManager:CheckShowByBubbleType and GetAllBuildIds (BuildBubbleManager.lua:5215-5220,
+// 5257-5261), and only later ActivityListDataManager:InitActivityListData (:70). So when
+// GetAllBuildIds reads the card (SeasonUtil.GetSeasonWeekCardConfig, SeasonUtil.lua:2018-2024),
+// SeasonPeriodicCardManager:GetCurWeekCardId (SeasonPeriodicCardManager.lua:115-123) finds no
+// week-card activity (228) in the still-empty list and takes the season config's week_card: an
+// open week-card activity never changes the collect set (seasonCurrentWeekCard). Each goclient
+// run is a fresh login, so this reads the card once per run from the init push; Go does not apply
+// a later push.season.info.update (PushSeasonInfoUpdateMessage.lua:9-35), and the client's cached
+// set ignores it too.
+//
+// The card and the config it came from are logged at Info. When the card can't be read (init has
+// no playerServerSeasonInfo or it makes no season config active, a config lw_season lacks or
+// without a week_card, or a card seasonWeekCardFarms lacks), ok is false after one Warn: the
+// caller then keeps every family, the behaviour before this gate, since dropping them all would
+// also drop the current season's farms. The init fields this reads (seasonConfigId,
+// nextSeasonConfigId and the season times) are static-only, not validated live.
+func currentWeekCardFarms(in *Init, now time.Time) (farms seasonWeekCardFarm, ok bool) {
+	card, source, why := seasonCurrentWeekCard(in, now)
+	if why == "" {
+		if farms, ok = seasonWeekCardFarms[card]; ok {
+			slog.Info("season week card for the collect", "weekCard", card, "from", source,
+				"farms", farms.farms, "cardFarm", farms.card)
+			return farms, true
+		}
+		why = fmt.Sprintf("season_weekcard row %d (from %s) is not in seasonWeekCardFarms", card, source)
+	}
+	slog.Warn("current season week card unknown; collecting every Season 6 and 7 farm as before",
+		"reason", why, "tableVersion", tableVersion)
+	return seasonWeekCardFarm{}, false
+}
+
+// seasonCurrentWeekCard is the card GetAllBuildIds builds the collect set from (see
+// currentWeekCardFarms): GetCurWeekCardId's fallback, the week_card of the season config
+// SeasonDataManager:GetSeasonConfig returns (SeasonDataManager.lua:1030-1035, Lua 845), the config
+// of init playerServerSeasonInfo the season mode makes active (seasonActiveConfigID): seasonConfigId
+// in season and in the halt, nextSeasonConfigId from the next season's preview. A config without
+// a week_card gives the client card 0, and it then adds no farm.
+//
+// source names the config the card came from; why is set, with card 0, when it can't be read.
+func seasonCurrentWeekCard(in *Init, now time.Time) (card int32, source, why string) {
+	p := in.Object("playerServerSeasonInfo")
+	if p == nil {
+		return 0, "", "init has no playerServerSeasonInfo"
+	}
+	cfgID, mode := seasonActiveConfigID(p, now.UnixMilli())
+	if cfgID <= 0 {
+		return 0, "", fmt.Sprintf("playerServerSeasonInfo makes no season config active (mode %d)", mode)
+	}
+	row, ok := seasonConfigTable[int32(cfgID)]
+	if !ok {
+		return 0, "", fmt.Sprintf("table lw_season lacks the active season config %d (mode %d)", cfgID, mode)
+	}
+	if row.weekCard <= 0 {
+		return 0, "", fmt.Sprintf("lw_season %d (mode %d) has no week_card", cfgID, mode)
+	}
+	return row.weekCard, fmt.Sprintf("lw_season %d (mode %d)", cfgID, mode), ""
+}
+
+// seasonActiveConfigID is SeasonInfoTemplate:__init's activeSeasonConfigId and mode for init
+// playerServerSeasonInfo p at nowMs (SeasonInfoTemplate.lua:5-71, Lua 845; the config GetConfig
+// returns, :509-511):
+//   - with seasonStartTime and seasonEndTime: before the start mode 1 with no config; until the
+//     end mode 1 with seasonConfigId; from the end mode 2, the halt, with seasonConfigId, or mode 3,
+//     the next season's preview, with nextSeasonConfigId once now is past nextSeasonPreviewTime
+//     (both it and nextSeasonStartTime present) (:26-47);
+//   - else with nextSeasonPreviewTime and nextSeasonStartTime: mode 0 up to the preview, then
+//     mode 3 with nextSeasonConfigId (:48-57);
+//   - else mode 1 with seasonConfigId when open is set (`not not info.open`, :15), mode 0
+//     otherwise (:58-65).
+//
+// The Lua tests the times for presence, so 0 counts; a time that is no number counts as absent.
+// The comparisons follow the Lua exactly, including its gaps at now == nextSeasonPreviewTime. id
+// is 0 when mode is 0 or the key read holds no id (:69-71).
+func seasonActiveConfigID(p *sfs.SFSObject, nowMs int64) (id int64, mode int) {
+	start, hasStart := evNum(p, "seasonStartTime")
+	end, hasEnd := evNum(p, "seasonEndTime")
+	preview, hasPreview := evNum(p, "nextSeasonPreviewTime")
+	nextStart, hasNextStart := evNum(p, "nextSeasonStartTime")
+	cur, _ := evNum(p, "seasonConfigId")
+	next, _ := evNum(p, "nextSeasonConfigId")
+	switch {
+	case hasStart && hasEnd:
+		switch {
+		case nowMs < start:
+			return 0, 1
+		case nowMs < end:
+			return cur, 1
+		case !hasPreview || !hasNextStart || nowMs < preview:
+			return cur, 2
+		case nowMs > preview && nowMs < nextStart, nowMs >= nextStart:
+			return next, 3
+		}
+		return cur, 2
+	case hasPreview && hasNextStart:
+		switch {
+		case nowMs < preview:
+			return 0, 0
+		case nowMs > preview && nowMs < nextStart, nowMs >= nextStart:
+			return next, 3
+		}
+		return 0, 0
+	}
+	if v, ok := p.Get("open"); ok && v.Val != nil && v.Val != false {
+		return cur, 1
+	}
+	return 0, 0
 }
 
 // objectField returns the object nested under key in o, or nil; nil-safe like Init.Object.

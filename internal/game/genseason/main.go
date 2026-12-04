@@ -3,7 +3,8 @@
 //
 //   - lw_season: per season config id (init playerServerSeasonInfo.seasonConfigId) the season
 //     number, the map type and type1 (SeasonMapType, SeasonInfoTemplate.lua:228-259), the
-//     achievements v2 group (SeasonUtil.lua:1166-1174), the trends group and the golden tree row.
+//     achievements v2 group (SeasonUtil.lua:1166-1174), the trends group, the golden tree row and
+//     the week_card (the season_weekcard row, SeasonPeriodicCardManager.lua:115-123, Lua 845).
 //   - season_achievements: id, group, flag and not_show (SeasonRewardDataManager.lua:49-93).
 //   - lw_season_military_level: the rank-up thresholds per group (SeasonMilitaryManager.lua:80-110,
 //     216-239, 316-341), and table activity's para_2 of each SeasonMilitary (389) row, the group
@@ -56,7 +57,7 @@ type sheet struct {
 	vals map[int64][]json.RawMessage
 }
 
-type configRow struct{ id, season, typ, type1, achievements, trends, goldenTree int64 }
+type configRow struct{ id, season, typ, type1, achievements, trends, goldenTree, weekCard int64 }
 
 type achievementRow struct{ id, group, flag, notShow int64 }
 
@@ -125,14 +126,14 @@ func main() {
 		len(t.configs), len(t.achievements), len(t.military), len(t.trends), *out)
 }
 
-// Known rows of tables 40413 the dumps must reproduce, so a shifted column or another table can't
+// Known rows of tables 40863 the dumps must reproduce, so a shifted column or another table can't
 // silently regate the season features.
 var (
 	knownConfigs = []configRow{
-		{id: 3, season: 1, typ: 1, trends: 10},                                         // Desert: achievements v1
-		{id: 1075, season: 6, typ: 6, type1: 1, achievements: 8000, trends: 60},        // S6 NineNationRainforest
-		{id: 1477, season: 7, typ: 4, type1: 1, achievements: 9000, trends: 70},        // S7 MummyV2
-		{id: 85, season: 4, typ: 5, achievements: 5000, trends: 40, goldenTree: 10001}, // S4 Darkness
+		{id: 3, season: 1, typ: 1, trends: 10, weekCard: 10001},                                         // Desert: achievements v1
+		{id: 1075, season: 6, typ: 6, type1: 1, achievements: 8000, trends: 60, weekCard: 10007},        // S6 NineNationRainforest
+		{id: 1477, season: 7, typ: 4, type1: 1, achievements: 9000, trends: 70, weekCard: 10014},        // S7 MummyV2
+		{id: 85, season: 4, typ: 5, achievements: 5000, trends: 40, goldenTree: 10001, weekCard: 10005}, // S4 Darkness
 	}
 	knownAchievements = []achievementRow{{id: 7003, group: 7000, flag: 1, notShow: 1}, {id: 9001, group: 9000}}
 	knownMilitary     = []militaryRow{
@@ -141,7 +142,7 @@ var (
 		{group: 70, level: 16, needRank: 1},
 	}
 	knownMilitaryActs = []pair{{1200101, 60}, {1200224, 70}}
-	knownTrends       = []trendRow{{id: 1, group: 10, unlockTime: 1, target: 5}, {id: 623, group: 70, unlockTime: 43, target: 100000}}
+	knownTrends       = []trendRow{{id: 1, group: 10, unlockTime: 1, target: 5}, {id: 623, group: 70, unlockTime: 43, target: 500000}}
 	knownBloodPlans   = []pair{{1001, 4}}
 	knownGoldenTrees  = []cycleRow{{10001, "2|6"}}
 )
@@ -194,7 +195,7 @@ func parseConfigs(s *sheet) ([]configRow, error) {
 		r := configRow{id: id}
 		for col, dst := range map[string]*int64{
 			"season": &r.season, "type": &r.typ, "type1": &r.type1, "season_achievements": &r.achievements,
-			"trends": &r.trends, "season_golden_tree": &r.goldenTree,
+			"trends": &r.trends, "season_golden_tree": &r.goldenTree, "week_card": &r.weekCard,
 		} {
 			v, err := c.num(col)
 			if err != nil {
@@ -524,10 +525,12 @@ func render(t tables, version string) ([]byte, error) {
 // playerServerSeasonInfo.seasonConfigId names (SeasonInfoTemplate.lua:18, 69-72): season is the
 // season number, typ and type1 the SeasonMapType and its subdivision (SeasonInfoTemplate.lua:
 // 228-259; SeasonUtil.lua:379-384), achievements the achievements v2 group (season_achievements,
-// SeasonUtil.lua:1166-1174), trends the lw_season_trends season_group and goldenTree the
-// season_golden_tree row (SeasonGoldTreeTemplateManager.lua:23-30). An empty cell is 0.
+// SeasonUtil.lua:1166-1174), trends the lw_season_trends season_group, goldenTree the
+// season_golden_tree row (SeasonGoldTreeTemplateManager.lua:23-30) and weekCard the
+// season_weekcard row the client falls back to when no week-card activity (228) is open
+// (SeasonPeriodicCardManager.lua:115-123, Lua 845). An empty cell is 0.
 type seasonConfigRow struct {
-	season, typ, type1, achievements, trends, goldenTree int32
+	season, typ, type1, achievements, trends, goldenTree, weekCard int32
 }
 
 // seasonAchievementRow is one row of table season_achievements: group is the lw_season
@@ -558,8 +561,8 @@ type seasonTrendRow struct {
 	b.WriteString("var seasonConfigTable = map[int32]seasonConfigRow{\n")
 	for _, r := range t.configs {
 		fmt.Fprintf(&b, "\t%d: {", r.id)
-		writeFields(&b, []string{"season", "typ", "type1", "achievements", "trends", "goldenTree"},
-			[]int64{r.season, r.typ, r.type1, r.achievements, r.trends, r.goldenTree})
+		writeFields(&b, []string{"season", "typ", "type1", "achievements", "trends", "goldenTree", "weekCard"},
+			[]int64{r.season, r.typ, r.type1, r.achievements, r.trends, r.goldenTree, r.weekCard})
 		b.WriteString("},\n")
 	}
 	b.WriteString("}\n\n")

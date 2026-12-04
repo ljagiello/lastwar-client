@@ -43,7 +43,7 @@ func TestRunCrossServerTestCheckVersionAndCheckDeviceChange(t *testing.T) {
 		wantBuildID, wantResVersion    string
 	}{
 		{"Android", false, "", "", gsl.Platform, gsl.PackageName, gsl.AppVersion, gsl.VersionCode, "2343.1502_826F_39516.23570"},
-		{"iOS", true, "", "", "iOS", "com.lastwar.ios", "1.0.370", "918", "2159.1505_821F_39516.23570"},
+		{"iOS", true, "", "", "iOS", "com.lastwar.ios", "1.0.371", "922", "2159.1505_821F_39516.23570"},
 		{"iOS, config build", true, "1.0.350", "801", "iOS", "com.lastwar.ios", "1.0.350", "801", "2159.1505_821F_39516.23570"},
 	} {
 		t.Run(c.name, func(t *testing.T) {

@@ -36,6 +36,15 @@ func evWithSeason(in *Init, id int32) *Init {
 	return in
 }
 
+// evSeasonEnded moves both season infos' seasonEndTime to an hour before evTestNow: evSeasonID is
+// then 0, while evSeasonConfig still reads the season config.
+func evSeasonEnded(in *Init) *Init {
+	for _, k := range []string{"playerServerSeasonInfo", "curServerSeasonInfo"} {
+		in.Object(k).PutLong("seasonEndTime", evTestNow.Add(-time.Hour).UnixMilli())
+	}
+	return in
+}
+
 // seasonParamIs checks that p carries key with SFS type typ and value val.
 func seasonParamIs(t *testing.T, p *sfs.SFSObject, key string, typ byte, val any) {
 	t.Helper()
@@ -68,7 +77,7 @@ func TestEvSeasonID(t *testing.T) {
 func TestEvSeasonConfig(t *testing.T) {
 	withEvNow(t, evTestNow)
 	cfg, id, ok := evSeasonConfig(evWithSeason(evInit(1), 7))
-	if !ok || id != 1477 || cfg != (seasonConfigRow{season: 7, typ: 4, type1: 1, achievements: 9000, trends: 70}) {
+	if !ok || id != 1477 || cfg != (seasonConfigRow{season: 7, typ: 4, type1: 1, achievements: 9000, trends: 70, weekCard: 10014}) {
 		t.Errorf("S7 config = %+v, %d, %v", cfg, id, ok)
 	}
 	unknown := evWithSeason(evInit(1), 6)

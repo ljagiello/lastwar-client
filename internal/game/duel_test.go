@@ -164,13 +164,19 @@ func TestRadarClaimsIsHeldForRadarDays(t *testing.T) {
 	}
 }
 
-func TestDuelTablesAreTables40413(t *testing.T) {
-	// MASTER B53, B52, B54: duel_scores_gen.go is generated from tables 40413 (genduelscores).
+func TestDuelTablesAreTables40863(t *testing.T) {
+	// MASTER B53, B52, B54: duel_scores_gen.go is generated from tables 40863 (genduelscores).
+	// score and officer_recruit are as in 40413; lw_hero adds 4500061, 4500131 and 4500191.
 	if len(duelScoreTable) != 1486 || duelScoreTable[350] != (duelScoreRow{typ: 416, value: "5005", points: 2}) {
-		t.Errorf("score: %d rows, #350 %+v; want 1486 and the 40413 row {416, 5005, 2}", len(duelScoreTable), duelScoreTable[350])
+		t.Errorf("score: %d rows, #350 %+v; want 1486 and the 40863 row {416, 5005, 2}", len(duelScoreTable), duelScoreTable[350])
 	}
-	if len(duelHeroTable) != 398 || duelHeroTable[50006] != (duelHeroRow{quality: 5, maxRank: 26, maxHonorLevel: 600}) {
-		t.Errorf("lw_hero: %d rows, #50006 %+v; want 398 and {5, 26, 600}", len(duelHeroTable), duelHeroTable[50006])
+	if len(duelHeroTable) != 401 || duelHeroTable[50006] != (duelHeroRow{quality: 5, maxRank: 26, maxHonorLevel: 600}) {
+		t.Errorf("lw_hero: %d rows, #50006 %+v; want 401 and {5, 26, 600}", len(duelHeroTable), duelHeroTable[50006])
+	}
+	for _, id := range []int32{4500061, 4500131, 4500191} {
+		if r, ok := duelHeroTable[id]; !ok || r != (duelHeroRow{quality: 5, maxRank: 26}) {
+			t.Errorf("lw_hero #%d: %+v (present %v); want the 40863 row {5, 26, 0}", id, r, ok)
+		}
 	}
 	if r := duelRecruitTable["401100"]; len(duelRecruitTable) != 30 || r.typ != 9 || duelRecruitTable["301112"].timeType != "10" {
 		t.Errorf("officer_recruit: %d rows, 401100 %+v; want 30, type 9, and 301112 with time_type 10", len(duelRecruitTable), r)

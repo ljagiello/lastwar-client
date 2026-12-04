@@ -73,7 +73,7 @@ const (
 // phaseAction entries are the actions named in MASTER B3 (aud-events F2, aud-dailies F3) and every
 // feature with a Duel field; they are listed so the table shows what the progress claims follow.
 // The phaseProgress entries are B3's five claims and the opt-in progress claims added with the
-// 1.0.367 and 1.0.370 audits. battle-pass-overflow must follow battle-pass, which changes the pass's exp and
+// 1.0.367, 1.0.370 and 1.0.371 audits. battle-pass-overflow must follow battle-pass, which changes the pass's exp and
 // level; it does, by name within the phase.
 var featurePhases = map[string]int{
 	"finished-timers":    phaseCapacity,
@@ -152,6 +152,13 @@ var featurePhases = map[string]int{
 	"theme-prenotice":          phaseProgress,
 	"world-boss-kill-rewards":  phaseProgress,
 	"zone-mobilization-tasks":  phaseProgress,
+
+	// 1.0.371 audit D8: the opt-in Season 7 claims (photo tasks, Season Green progress, Season Last
+	// War tasks, season tower stage and group rewards).
+	"season-green-rewards":  phaseProgress,
+	"season-last-war-tasks": phaseProgress,
+	"season-photo-tasks":    phaseProgress,
+	"season-tower-rewards":  phaseProgress,
 }
 
 // featurePhase returns name's run phase.

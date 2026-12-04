@@ -306,9 +306,10 @@ func TestActivityTableKeepsTheHandMap(t *testing.T) {
 	}
 }
 
-// table40413Added are the 79 ids tables 40413 added to table activity over 39879, by type (none
-// was removed or retyped). 99301 is the 2026 Thanksgiving sign-in (desc1 "2026感恩节-签到活动",
-// para1 "2026-11-23-0-0-0"), which sign-in (ON) must see; most of the rest are Season 7 rows.
+// table40413Added are the ids tables 40413 added to table activity over 39879, by type (none was
+// removed or retyped then): 78 of the 79, without 1201020 (type 249), which tables 40863 removed.
+// 99301 is the 2026 Thanksgiving sign-in (desc1 "2026感恩节-签到活动", para1 "2026-11-23-0-0-0"),
+// which sign-in (ON) must see; most of the rest are Season 7 rows.
 var table40413Added = map[int32][]int32{
 	100: {1201007}, 106: {1201025}, 124: {1071002},
 	126: {1071023, 1071024, 1071025, 1071026, 1071027, 1071028, 1071029, 1071030, 1071031},
@@ -317,31 +318,50 @@ var table40413Added = map[int32][]int32{
 	161: {1071018, 1071019, 1071020, 1071021}, 171: {2110632}, 172: {2110631}, 200: {1201016, 1201017},
 	202: {94318, 94319}, 212: {1201003}, 223: {1201001}, 224: {1201002}, 226: {1201011}, 228: {1201008},
 	236: {1201018}, 237: {1200222, 1200223}, 240: {1201009}, 241: {1201010}, 242: {1201004}, 243: {1201012},
-	244: {1201005}, 246: {1201013}, 247: {1201014}, 248: {1201019}, 249: {1201020}, 250: {1201026},
+	244: {1201005}, 246: {1201013}, 247: {1201014}, 248: {1201019}, 250: {1201026},
 	252: {2300011, 2300012, 2300013, 2300014, 2300015, 2300017}, 253: {1201029}, 257: {2300016},
 	261: {2300018, 2300019, 2300020, 2300021}, 270: {1201027}, 321: {99302}, 322: {99304},
 	350: {1071005, 1071006}, 353: {1200225}, 389: {1200224}, 391: {1200226}, 397: {1200227},
 	401: {1201030}, 421: {1200403},
 }
 
-func TestActivityTableHas40413Rows(t *testing.T) {
-	if tableVersion != "40413" {
-		t.Fatalf("tableVersion = %q; these expectations are for 40413", tableVersion)
+// table40863Added are the 5 ids tables 40863 added to table activity over 40413, by type: the
+// Season 7 sign-in calendars of two server ranges (158, the ON sign-in feature's), the Season 7
+// Alliance Drill (202) and two Season 7 Zombie Rush rows (303). 40863 also removed 1201020 (type
+// 249) and moved 14 task events (129) from stage 4 to stage 200 (feature_stage_quests.go).
+var table40863Added = map[int32][]int32{
+	158: {1071033, 1071034}, 202: {94323}, 303: {94320, 94321},
+}
+
+func TestActivityTableHas40863Rows(t *testing.T) {
+	// 40931 changed one activity row's season_activity_banner_new over 40863, which genactivities
+	// doesn't read, so these 40863 expectations hold for it too.
+	if tableVersion != "40931" {
+		t.Fatalf("tableVersion = %q; these expectations are for 40863 and 40931", tableVersion)
 	}
-	if len(activityTable) != 1451 {
-		t.Errorf("activityTable has %d rows, table activity 40413 has 1451", len(activityTable))
+	if len(activityTable) != 1455 {
+		t.Errorf("activityTable has %d rows, table activity 40863 has 1455", len(activityTable))
 	}
-	n := 0
-	for typ, ids := range table40413Added {
-		for _, id := range ids {
-			n++
-			if got, ok := activityTypeOf(id); !ok || got != typ {
-				t.Errorf("activityTypeOf(%d) = %d, %v; want type %d (new in 40413)", id, got, ok, typ)
+	for _, c := range []struct {
+		version string
+		added   map[int32][]int32
+		want    int
+	}{{"40413", table40413Added, 78}, {"40863", table40863Added, 5}} {
+		n := 0
+		for typ, ids := range c.added {
+			for _, id := range ids {
+				n++
+				if got, ok := activityTypeOf(id); !ok || got != typ {
+					t.Errorf("activityTypeOf(%d) = %d, %v; want type %d (new in %s)", id, got, ok, typ, c.version)
+				}
 			}
 		}
+		if n != c.want {
+			t.Errorf("the %s fixture lists %d added ids, want %d", c.version, n, c.want)
+		}
 	}
-	if n != 79 {
-		t.Errorf("the fixture lists %d added ids, want 79", n)
+	if got, ok := activityTypeOf(1201020); ok {
+		t.Errorf("activityTypeOf(1201020) = %d, true; tables 40863 removed it", got)
 	}
 	// The Thanksgiving sign-in reaches the sign-in feature through the sweep.
 	withEvNow(t, evTestNow)

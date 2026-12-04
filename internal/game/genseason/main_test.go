@@ -34,15 +34,15 @@ func dump(t *testing.T, name string, cols []string, linked map[string]bool, rows
 // dump types them (numbers for number columns, strings for string and linked columns).
 func fixtures(t *testing.T) map[string][]byte {
 	t.Helper()
-	cfgCols := []string{"id", "type", "type1", "season", "trends", "season_achievements", "season_golden_tree"}
+	cfgCols := []string{"id", "type", "type1", "season", "trends", "season_achievements", "season_golden_tree", "week_card"}
 	milCols := []string{"id", "group", "level", "unlock_score", "unlock_condition_type", "unlock_condition_para", "standard_level", "need_rank"}
 	return map[string][]byte{
 		"season": dump(t, "lw_season", cfgCols, nil,
-			[]any{3, 1, 0, 1, 10, nil, nil},
-			[]any{85, 5, 0, 4, 40, "5000", "10001"},
-			[]any{1075, 6, 1, 6, 60, "8000", nil},
-			[]any{1477, 4, 1, 7, 70, "9000", nil},
-			[]any{1500000, 4, 1, 7, 70, "9000", nil}),
+			[]any{3, 1, 0, 1, 10, nil, nil, "10001"},
+			[]any{85, 5, 0, 4, 40, "5000", "10001", "10005"},
+			[]any{1075, 6, 1, 6, 60, "8000", nil, "10007"},
+			[]any{1477, 4, 1, 7, 70, "9000", nil, "10014"},
+			[]any{1500000, 4, 1, 7, 70, "9000", nil, nil}),
 		"achievements": dump(t, "season_achievements", []string{"id", "group", "flag", "not_show"}, nil,
 			[]any{7003, 7000, 1, 1}, []any{9001, 9000, 0, 0}, []any{9002, 9000, 1, 0}),
 		"military": dump(t, "lw_season_military_level", milCols, nil,
@@ -51,7 +51,7 @@ func fixtures(t *testing.T) map[string][]byte {
 			[]any{715, "70", "15", "704420", nil, nil, "1", nil},
 			[]any{716, "70", "16", nil, nil, nil, nil, "1"}),
 		"trends": dump(t, "lw_season_trends", []string{"id", "season_group", "unlock_time", "para2"}, nil,
-			[]any{1, 10, 1, 5}, []any{623, 70, 43, 100000}, []any{624, 70, 50, 10}),
+			[]any{1, 10, 1, 5}, []any{623, 70, 43, 500000}, []any{624, 70, 50, 10}),
 		"activity": dump(t, "activity", []string{"id", "type", "para_2"}, map[string]bool{"para_2": true},
 			[]any{1200101, 389, "60"}, []any{1200224, 389, "70"}, []any{1200021, 256, nil}),
 		"bloodplan": dump(t, "season_blood_night_plan", []string{"id", "flag"}, nil, []any{1001, 4}, []any{1002, 4}),
@@ -74,16 +74,17 @@ func TestParseAndRender(t *testing.T) {
 	for _, want := range []string{
 		"(table version 40413)",
 		"all 5 rows of table lw_season",
-		"3:       {season: 1, typ: 1, trends: 10},",
-		"85:      {season: 4, typ: 5, achievements: 5000, trends: 40, goldenTree: 10001},",
-		"1477:    {season: 7, typ: 4, type1: 1, achievements: 9000, trends: 70},",
+		"3:       {season: 1, typ: 1, trends: 10, weekCard: 10001},",
+		"85:      {season: 4, typ: 5, achievements: 5000, trends: 40, goldenTree: 10001, weekCard: 10005},",
+		"1477:    {season: 7, typ: 4, type1: 1, achievements: 9000, trends: 70, weekCard: 10014},",
+		"1500000: {season: 7, typ: 4, type1: 1, achievements: 9000, trends: 70},",
 		"{id: 7003, group: 7000, flag: 1, notShow: 1},",
 		"{id: 9001, group: 9000},",
 		"60: {\n\t\t{level: 2, unlockScore: 12000},\n\t},",
 		"{level: 15, unlockScore: 704420, standardLevel: 1},",
 		"{level: 16, needRank: 1},",
 		"1200224: 70,",
-		"623: {group: 70, unlockTime: 43, target: 100000},",
+		"623: {group: 70, unlockTime: 43, target: 500000},",
 		"1001: 4,",
 		`10001: "2|6",`,
 	} {
@@ -100,13 +101,14 @@ func TestParseRejectsWrongTables(t *testing.T) {
 	for name, c := range map[string]struct{ table, old, new string }{
 		"another table":                {"season", `"name":"lw_season"`, `"name":"lw_season_trends"`},
 		"type one cell off":            {"season", `"type":[2,`, `"type":[3,`},
-		"a known config changed":       {"season", `[1477,4,1,7,70,"9000",null]`, `[1477,4,1,7,70,"8000",null]`},
+		"a known config changed":       {"season", `[1477,4,1,7,70,"9000",null,"10014"]`, `[1477,4,1,7,70,"8000",null,"10014"]`},
+		"a known week card changed":    {"season", `[1075,6,1,6,60,"8000",null,"10007"]`, `[1075,6,1,6,60,"8000",null,"10013"]`},
 		"a key that isn't the id":      {"achievements", `[9002,[9002,`, `[9003,[9002,`},
 		"a known threshold changed":    {"military", `"704420"`, `"704421"`},
 		"a level twice":                {"military", `"70","16"`, `"70","15"`},
 		"military para_2 changed":      {"activity", `[1200224,389,"70"]`, `[1200224,389,"60"]`},
 		"a SeasonMilitary without one": {"activity", `[1200101,389,"60"]`, `[1200101,389,null]`},
-		"a known trend target changed": {"trends", `[623,70,43,100000]`, `[623,70,43,10000]`},
+		"a known trend target changed": {"trends", `[623,70,43,500000]`, `[623,70,43,10000]`},
 		"a known golden tree changed":  {"goldtree", `"2|6"`, `"1|6"`},
 		"a non-number id":              {"bloodplan", `[1002,[1002,4]]`, `[1002,[1002,"x"]]`},
 	} {
