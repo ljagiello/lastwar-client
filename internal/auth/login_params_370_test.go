@@ -116,8 +116,8 @@ func TestLegacyConfigBuild(t *testing.T) {
 	if a, c := LegacyConfigBuild(false); a != "1.0.364" || c != "1892" {
 		t.Errorf("Android legacy = %s/%s, want 1.0.364/1892", a, c)
 	}
-	if b := loginBuild(true, "", ""); b.AppVersion != "1.0.370" || b.VersionCode != "918" {
-		t.Errorf("iOS default = %s/%s, want 1.0.370/918", b.AppVersion, b.VersionCode)
+	if b := loginBuild(true, "", ""); b.AppVersion != "1.0.371" || b.VersionCode != "922" {
+		t.Errorf("iOS default = %s/%s, want 1.0.371/922", b.AppVersion, b.VersionCode)
 	}
 	if b := loginBuild(false, "", ""); b.AppVersion != "1.0.370" || b.VersionCode != "1911" {
 		t.Errorf("Android default = %s/%s, want 1.0.370/1911", b.AppVersion, b.VersionCode)
