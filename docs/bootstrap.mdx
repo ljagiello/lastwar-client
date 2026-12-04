@@ -97,7 +97,7 @@ The `{table}.{locale}` tail is **local state**, not a field copied from the resp
 
 After a successful update, those equal check-version's `table_version` and `locale`, which the server returns only for `table_env=table_online` (confirmed live). On 2026-10-05 a `table_online` request returned table version 39516 and locale 23570, exactly the iOS app's tail. Every part of the 1.0.364 APK's own baseline is in the APK: `2342.1501_825F_39432.23557` (`gameres.version`, `dllres.version`, `LWScripts.txt`, `table/version`, `locale/version`). `goclient` derives `resVersion` from the check-version reply for the build that login claims: the iOS build under `-cs-ios`, otherwise Android. It sends `"0"` when that reply lacks a part. `"0"` is what it sent for months, and the server accepted that.
 
-On 2026-12-03 check-version named GameRes 2179, DllRes 1516, `lwfile2` 845, table 40863 and locale 23735 for iOS 1.0.370/918 and 1.0.371/922 alike, so `goclient` sends `2179.1516_845F_40863.23735` (Android 1.0.370/1911: `2363.1514_850F_40863.23735`). Late that day the same requests named GameRes 2181, DllRes 1517, `lwfile2` 847, table 40931 and locale 23737 for both iOS builds, giving `2181.1517_847F_40931.23737` (Android: `2365.1515_852F_40931.23737`). The 1.0.371 iOS app's own baseline is `2175.1515_839F_40589.23700` (see [Client 1.0.371](/client-1-0-371)).
+On 2026-12-03 check-version named GameRes 2179, DllRes 1516, `lwfile2` 845, table 40863 and locale 23735 for iOS 1.0.370/918 and 1.0.371/922 alike, so `goclient` sends `2179.1516_845F_40863.23735` (Android 1.0.370/1911: `2363.1514_850F_40863.23735`). Late that day the same requests named GameRes 2181, DllRes 1517, `lwfile2` 847, table 40931 and locale 23737 for both iOS builds, giving `2181.1517_847F_40931.23737` (Android: `2365.1515_852F_40931.23737`). On 2026-12-04 the 1.0.371/922 request named the same GameRes and DllRes with `lwfile2` 848, table 40962 and locale 23741, giving `2181.1517_848F_40962.23741` (Android: `2365.1515_853F_40962.23741`). The 1.0.371 iOS app's own baseline is `2175.1515_839F_40589.23700` (see [Client 1.0.371](/client-1-0-371)).
 
 ## Hot-update transport & patch format
 
@@ -166,7 +166,7 @@ Lua bundle versions seen on 2026-10-04:
 
 At the command-catalog level, both live bundles match the 1.0.364 APK. Their differences are debug-only UI modules, a removed diagnostic, and a handful of changed chunks outside `Net/`. Every request schema `goclient` uses is identical across all four versions, see [Command reference](/command-reference).
 
-Lua bundle versions seen on 2026-12-03:
+Lua bundle versions seen on 2026-12-03 and 2026-12-04:
 
 | Bundle | `LWLF` version | Chunks |
 |---|---|---|
@@ -177,5 +177,7 @@ Lua bundle versions seen on 2026-12-03:
 | Live Android (the same code as live iOS) | 850 | 19,031 |
 | Live iOS, late on 2026-12-03 | 847 | 19,032 |
 | Live Android, late on 2026-12-03 (not compared) | 852 | |
+| Live iOS, 2026-12-04 | 848 | 19,033 |
+| Live Android, 2026-12-04 (not compared) | 853 | |
 
 The version number is per platform: iOS 835 and Android 840 carry the same code, as do iOS 845 and Android 850. Lua 845 calls C# methods that only the DllRes 1516 (iOS) and 1514 (Android) hot update has, so the live Lua and the live C# hot update go together (static-analysis-only, see [Client 1.0.371](/client-1-0-371)).

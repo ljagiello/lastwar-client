@@ -112,7 +112,7 @@ The 2026-10-06 (Base Expansion) entry listed eight ids, confirmed live:
 | 110301 | 119 / `801000\|1` | 1 |
 | 110302 | 119 / `801001\|1` | 2,500 |
 
-`goclient` embeds the whole table (1,486 rows, tables 40931) in `internal/game/duel_scores_gen.go`, which also holds the `lw_hero` (401 heroes: quality, max rank, max honor level) and `officer_recruit` (30 pools: type, time type, wish list) rows the duel features read. The generator, `internal/game/genduelscores`, reads a decoded `score.json` and the two other tables from the same directory, checks known rows before writing, and refuses another table or shifted columns:
+`goclient` embeds the whole table (1,486 rows, tables 40962) in `internal/game/duel_scores_gen.go`, which also holds the `lw_hero` (401 heroes: quality, max rank, max honor level) and `officer_recruit` (30 pools: type, time type, wish list) rows the duel features read. The generator, `internal/game/genduelscores`, reads a decoded `score.json` and the two other tables from the same directory, checks known rows before writing, and refuses another table or shifted columns:
 
 ```bash
 go generate ./internal/game    # with LASTWAR_TABLES and LASTWAR_TABLE_VERSION set
