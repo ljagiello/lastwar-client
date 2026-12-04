@@ -459,4 +459,23 @@ func TestHandCopiedListsMatchTheDump(t *testing.T) {
 			}
 		}
 	})
+
+	// red-packets opens only packets whose packetId is a red_packet row, capped by its num, and
+	// skips rows with a send_receive_condition (tables 40863 add 349-352 and 503-507).
+	t.Run("redPacketTemplates", func(t *testing.T) {
+		want := map[int64]rpTemplate{}
+		for id, r := range eventTableDump(t, "red_packet") {
+			want[key(id)] = rpTemplate{num: int(num(r["num"])), hasCondition: eventDumpScalar(r["send_receive_condition"]) != ""}
+		}
+		for id, w := range want {
+			if got, ok := redPacketTemplates[id]; !ok || got != w {
+				t.Errorf("redPacketTemplates[%d] = %+v, %v; red_packet num %d, send_receive_condition set %v", id, got, ok, w.num, w.hasCondition)
+			}
+		}
+		for id := range redPacketTemplates {
+			if _, ok := want[id]; !ok {
+				t.Errorf("redPacketTemplates lists %d, which table red_packet lacks", id)
+			}
+		}
+	})
 }
