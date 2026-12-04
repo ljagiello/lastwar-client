@@ -642,15 +642,16 @@ type LoginParamsInput struct {
 	Android AndroidInstall
 }
 
-// The audited iOS build, 1.0.370/918 (Info.plist). A GSL-issued `at` access token is bound to the
+// The audited iOS build, 1.0.371/922 (Info.plist). A GSL-issued `at` access token is bound to the
 // exact AppVersion/VersionCode it was obtained under, same as PackageName/Platform -- confirmed
 // live: our hardcoded Android 1.0.351/1835 build numbers, sent alongside a real captured iOS token
 // issued to 1.0.344/786, still got ec=28/E005 even after PackageName/Platform/pf matched. There is
 // no known way to derive these generically the way packageSign derives from PackageName, so a
-// session config carries the capture's own appVersion/versionCode once the real app moves on.
+// session config carries the capture's own appVersion/versionCode once the real app moves on: one
+// captured from 1.0.370/918 keeps claiming that build after this default moved to 1.0.371/922.
 const (
-	iosDefaultAppVersion  = "1.0.370"
-	iosDefaultVersionCode = "918"
+	iosDefaultAppVersion  = "1.0.371"
+	iosDefaultVersionCode = "922"
 	iosPlatformName       = "iOS" // GameUtility.GetPlatformName() on iOS (BU:1945-1961)
 )
 

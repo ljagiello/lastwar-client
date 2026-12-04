@@ -295,7 +295,7 @@ func TestCheckVersionForClaimsTheLoginBuild(t *testing.T) {
 		ios                                                     bool
 	}{
 		{"android", "", "", gsl.AppVersion, gsl.VersionCode, gsl.PackageName, "Android", false},
-		{"ios default", "", "", "1.0.370", "918", "com.lastwar.ios", "iOS", true},
+		{"ios default", "", "", "1.0.371", "922", "com.lastwar.ios", "iOS", true},
 		{"ios from the session config", "1.0.350", "801", "1.0.350", "801", "com.lastwar.ios", "iOS", true},
 	}
 	for _, c := range cases {
