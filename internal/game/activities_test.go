@@ -335,9 +335,9 @@ var table40863Added = map[int32][]int32{
 
 func TestActivityTableHas40863Rows(t *testing.T) {
 	// 40931 changed one activity row's season_activity_banner_new over 40863, which genactivities
-	// doesn't read, so these 40863 expectations hold for it too.
-	if tableVersion != "40931" {
-		t.Fatalf("tableVersion = %q; these expectations are for 40863 and 40931", tableVersion)
+	// doesn't read, and 40962 changed no activity row, so these 40863 expectations hold for both.
+	if tableVersion != "40962" {
+		t.Fatalf("tableVersion = %q; these expectations are for 40863, 40931 and 40962", tableVersion)
 	}
 	if len(activityTable) != 1455 {
 		t.Errorf("activityTable has %d rows, table activity 40863 has 1455", len(activityTable))

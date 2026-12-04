@@ -1,23 +1,23 @@
 ---
 title: "Client 1.0.371"
-description: "What changed for the Go client with Last War 1.0.371 (iOS 922), live Lua 845 and 847 and tables 40863 and 40931: the build numbers, the DllRes hot update, new commands, Season 7 table data, the user's decisions, four new opt-in Season 7 claims, which opt-ins could be enabled once Season 7 starts, and what to check on the first runs."
+description: "What changed for the Go client with Last War 1.0.371 (iOS 922), live Lua 845, 847 and 848 and tables 40863, 40931 and 40962: the build numbers, the DllRes hot update, new commands, Season 7 table data, the user's decisions, four new opt-in Season 7 claims, which opt-ins could be enabled once Season 7 starts, and what to check on the first runs."
 ---
 
-`goclient` follows Last War **1.0.371** (Mac/iOS app build 922; the newest Android build seen is still 1.0.370, build 1911) and the live content of 2026-12-03: Lua 845 (iOS) and 850 (Android, the same code), tables **40863**, locale 23735, GameRes 2179 (iOS) / 2363 (Android) and DllRes 1516 (iOS) / 1514 (Android). The 1.0.371 app itself ships Lua 839 (tag `20261123_922_App`, 19,009 chunks), tables 40589, locale 23700, DllRes 1515 and GameRes 2175. A December 2026 audit compared the client with the decompiled Lua 845, tables 40863, the 1.0.371 C# and the live C# hot update. **All of it is static analysis: none of these changes has been sent to a game server yet.** The only live observations are the anonymous check-version and CDN requests of 2026-12-03. Late that day the live content moved again, to Lua 847 and tables **40931**; `goclient` now follows those (see [Lua 847 and tables 40931](#lua-847-and-tables-40931)). For the previous update see [Client 1.0.370](/client-1-0-370).
+`goclient` follows Last War **1.0.371** (Mac/iOS app build 922; the newest Android build seen is still 1.0.370, build 1911) and the live content of 2026-12-03: Lua 845 (iOS) and 850 (Android, the same code), tables **40863**, locale 23735, GameRes 2179 (iOS) / 2363 (Android) and DllRes 1516 (iOS) / 1514 (Android). The 1.0.371 app itself ships Lua 839 (tag `20261123_922_App`, 19,009 chunks), tables 40589, locale 23700, DllRes 1515 and GameRes 2175. A December 2026 audit compared the client with the decompiled Lua 845, tables 40863, the 1.0.371 C# and the live C# hot update. **All of it is static analysis: none of these changes has been sent to a game server yet.** The only live observations are the anonymous check-version and CDN requests of 2026-12-03 and 2026-12-04. Late that day the live content moved again, to Lua 847 and tables 40931, and on 2026-12-04 to Lua 848 and tables **40962**; `goclient` now follows those (see [Lua 847 and tables 40931](#lua-847-and-tables-40931) and [Lua 848 and tables 40962](#lua-848-and-tables-40962)). For the previous update see [Client 1.0.370](/client-1-0-370).
 
 ## Build and tables
 
 - check-version answered `updateType` 3 (no forced update) for iOS 1.0.370/918, iOS 1.0.371/922 and Android 1.0.370/1911 in anonymous requests on 2026-12-03. The two iOS replies were byte-identical.
-- From those replies `goclient` derives `resVersion` `2179.1516_845F_40863.23735` (iOS) or `2363.1514_850F_40863.23735` (Android), see [resVersion](/bootstrap#resversion). The 1.0.371 app's own baseline, before any hot update, is `2175.1515_839F_40589.23700`. With the later content it derives `2181.1517_847F_40931.23737` (iOS) or `2365.1515_852F_40931.23737` (Android); it builds `resVersion` from each run's reply, so this needs no code change.
+- From those replies `goclient` derives `resVersion` `2179.1516_845F_40863.23735` (iOS) or `2363.1514_850F_40863.23735` (Android), see [resVersion](/bootstrap#resversion). The 1.0.371 app's own baseline, before any hot update, is `2175.1515_839F_40589.23700`. With the later content it derives `2181.1517_847F_40931.23737` (iOS) or `2365.1515_852F_40931.23737` (Android), and on 2026-12-04 `2181.1517_848F_40962.23741` (iOS) or `2365.1515_853F_40962.23741` (Android); it builds `resVersion` from each run's reply, so this needs no code change.
 - The built-in iOS build is now the 1.0.371 app's, 1.0.371/922 (see [The user's decisions](#the-users-decisions)). Android stays 1.0.370/1911, the newest Android build seen. Fresh binds, `-own-device-session` and runs without a session config claim these builds. A session config that names its build keeps claiming it: one captured from 1.0.370/918 still claims 918, and a capture from the 1.0.371 app with `cmd/pcap -session-out` records 1.0.371/922.
-- Every generated table now comes from tables 40931, and `tableVersion` in `internal/game/tables.go` names it. Against 40413, which 1.0.370 used, the rows below are what 40863 changed; 40931 changes none of them:
+- Every generated table now comes from tables 40962, and `tableVersion` in `internal/game/tables.go` names it. Against 40413, which 1.0.370 used, the rows below are what 40863 changed; 40931 and 40962 change none of them:
   - activities: 1,455 rows. New are the Season 7 sign-in calendars 1071033 and 1071034, the Season 7 Alliance Drill 94323 and the Zombie Rush rows 94320 and 94321; 1201020 is gone. 14 task events (1000288, 1000290, 1000292, 1000294, 1000312, 1000509, 1010235, 1010236, 1010239, 1010240, 1020215, 1030215, 1041013 and 1051013) moved from stage 4 to stage 200.
   - `lw_season`: 1,721 configs, with new Season 7 rows.
   - `lw_season_trends`: 269 rows, with new Season 7 targets.
   - dig: 508 maps and 120 blocks, with the Season 7 relic blocks 700001-700020.
   - duel scores: 1,486 score rows, 401 `lw_hero` rows (three new heroes) and 30 `officer_recruit` pools.
   - production, radar events, alliance science, visitor types and mail groups: only the header stamp changed.
-- The 1.0.371 app bundles tables 40589, which lacks the new sign-in calendars, the Season 7 drill row, the relic blocks and some of the new Season 7 configs, so `goclient` follows the live tables instead (40863, then 40931).
+- The 1.0.371 app bundles tables 40589, which lacks the new sign-in calendars, the Season 7 drill row, the relic blocks and some of the new Season 7 configs, so `goclient` follows the live tables instead (40863, then 40931 and 40962).
 - The hand-copied lists follow the tables too. `stage-quests` maps the 14 task events to stage 200, and `red-packets` knows red packets 349-352 (Season 7 trade packets, up to 20 claimers) and 503-507 (up to 50). A drift test now compares the red-packet list with the table dump.
 
 ## C# and the hot update
@@ -39,6 +39,14 @@ Asked again between 21:38 and 21:45 PST on 2026-12-03, check-version named newer
 - **Lua 847** (19,032 chunks) adds one module and changes 11. The desert battlefield gains a cooldown on helping to heal an ally's soldiers, with a new push, `push.battle.help.heal.cd` (`Net/Msgs/Activity/Dragon/PushBattleHelpHealCdMessage.lua`, `DataCenter/ActDragonManager/ActDragonManager.lua`). In a MummyV2 season the sand-worm fishing event asks `season.rank.reward.info` for rank ids 770 and 771 instead of 370 and 371 (`DataCenter/SandWorm/SandWormFishingDataManager.lua`, `Net/Msgs/Season/GetSeasonRankRewardInfoMessage.lua`). The rest is UI. `goclient` sends neither command, so no request it sends changed.
 - **Tables 40931** change 10 tables over 40863: `activity` (one row's `season_activity_banner_new`), `battle_plan`, `battle_plan_pool`, `battlefield_rules`, `battlefield_season_config` (three new help-heal columns), `goods` (23 rows' `drop_info_para` and `linked_item`), `lw_title` (4 new rows), `lw_zone_war` (16 rows' `server_ids`), `mail` (4 rows' `message` and `title_reward`, which now point at the new titles) and `season_city_s7` (30 rows' `city_big_icon`). None of the changed values is one `goclient` reads: activity 1200227 changed only its banner column, and goods 668001-668023 aren't letter items. Regenerating every table from 40931 changed only the version headers, and the hand-copied lists still match the dump.
 - The other Lua citations on this page are Lua 845, and none of the modules they cite changed in 847.
+
+## Lua 848 and tables 40962
+
+Asked at 12:13 PST on 2026-12-04, check-version named newer content for iOS 1.0.371/922 and Android 1.0.370/1911, both still `updateType` 3: `lwfile2` 848 (iOS) and 853 (Android), tables 40962 and locale 23741. GameRes and DllRes didn't change: 2181 and 1517 on iOS, 2365 and 1515 on Android. I compared the iOS Lua 848 and tables 40962 with 847 and 40931; I didn't decompile Android 853.
+
+- **Lua 848** (19,033 chunks) adds one module and changes 6, all for Winter Storm battle plans. A new push, `push.winter.battle.plan.state` (`Net/Msgs/WinterBattlePlanWorldMap/PushWinterBattlePlanStateMessage.lua`), updates an active plan's expiry, formation and battles remaining (`DataCenter/ActWinterStormManager/ActWinterStormManager.lua`), and a plan whose skill has a positive `cd_max_times` drops out of the active list once it has no battles left. The march view inside Winter Storm now lists that battlefield's plans, and the formation tips refresh on the push. `goclient` uses no battle plan and doesn't handle the push, so no request it sends changed.
+- **Tables 40962** change 2 tables over 40931: `item` (row `season_new_s7_station`, whose `k6` and `k8` id lists move from 80605-80608 and 15080-15083 to 80725-80728 and 15176-15179) and `red_packet` (packets 349-352, whose `show_id_list` moves from 351 to 201). `goclient` reads other `item` rows but not that one, and `red-packets` reads only a packet's `num` and `send_receive_condition`. Regenerating every table from 40962 changed only the version headers, and the hand-copied lists still match the dump.
+- Of the Lua 845 modules this page cites, only `ActWinterStormManager.lua` changed in 848. Its cited lines 40-159 and 207-230 are 40-182 and 255-278 in Lua 848.
 
 ## Lua 845 changes that touch `goclient`
 
@@ -165,7 +173,7 @@ These apply from the first run of this build, before and after the start:
 Go comments cite 1.0.370 line numbers (Lua 835 and the 1.0.370 `Assembly-CSharp.decompiled.cs`) unless they say otherwise. Lua 845 moves some of them:
 
 - `SeasonUtil.lua`: +30 lines.
-- `ActWinterStormManager.lua`: 733-796 is now 974-1037.
+- `ActWinterStormManager.lua`: 733-796 is now 974-1037 (1022-1085 in Lua 848).
 - `SandWormHuntDataManager.lua`: +8 after about line 63.
 - `MasteryManager.lua`: +9 from line 203. The new lines come before Lua 835's line 203, which is line 212 in Lua 845.
 - `SeasonInfoTemplate.lua`: +1 from line 544.
