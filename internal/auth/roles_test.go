@@ -114,7 +114,8 @@ func TestPickRole(t *testing.T) {
 }
 
 func TestValidServerRejectsNonNumbers(t *testing.T) {
-	for _, ok := range []string{"2", "258", "APS2", "aps8001", " 72 "} {
+	// "0123456789" pins both ends of the digit check.
+	for _, ok := range []string{"2", "258", "APS2", "aps8001", " 72 ", "0123456789"} {
 		if err := validServer(ok); err != nil {
 			t.Errorf("validServer(%q) = %v, want nil", ok, err)
 		}
