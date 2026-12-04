@@ -49,6 +49,8 @@ Everything in this section is from the 1.0.364 Lua (`ChatNetManager`, `ChatManag
 
 Nothing claimable travels on the chat socket. Red packets, gift boxes, and shared rewards are claimed with game-socket commands; the chat socket only delivers the ids those commands need.
 
+Lua 845 changed how photos reach chat (static-analysis-only). `rq.new.photo.version`, the game-socket request the client sends before a photo upload, gained a `chatType` parameter (`""`, `privatechat`, `moment` or `custom`; `Net/Msgs/PhotoAlbum/FetchNewPicVerMessage.lua:5-9`). A chat photo message can now name its image by `extra.photoId` instead of a `picVer` (`Chat/ChatManager2.lua:603, 632-633`; `DataCenter/ChatSendPhotoManager/ChatPhotoUtils.lua:3-38`), and the image uploads through `api/upload/img/chat/v2` in the DllRes 1516 (iOS) and 1514 (Android) hot update. `goclient` sends neither.
+
 ### goclient's read-only chat reader
 
 Since 1.0.370 `goclient` has a read-only reader (`internal/chat`, static-analysis-only). It runs the discovery and connect steps above, then waits for `login.success` and sends only two commands: `room.joinMulti` for the alliance room (or, with `room_join_control` on, waits for `push.room.synPermission`) and `history.roomsv2` for that room's newest page. It listens 3 s for room pushes and closes. It never sends `user.setInfo`, `user.setSwitchFlag`, a message, a like or a share, and refuses to write any other command. It keeps only posts 600 (treasure dug up), 611 (red packet), 693 and 695 (firework chests).

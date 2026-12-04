@@ -1,0 +1,105 @@
+---
+title: "Client 1.0.371"
+description: "What changed for the Go client with Last War 1.0.371 (iOS 922), live Lua 845 and tables 40863: the build numbers, the DllRes hot update, new commands, Season 7 table data, what to check on the first runs, and what still waits for a decision."
+---
+
+`goclient` follows Last War **1.0.371** (Mac/iOS app build 922; the newest Android build is still 1.0.370, build 1911) and the live content of 2026-12-03: Lua 845 (iOS) and 850 (Android, the same code), tables **40863**, locale 23735, GameRes 2179 (iOS) / 2363 (Android) and DllRes 1516 (iOS) / 1514 (Android). The 1.0.371 app itself ships Lua 839 (tag `20261123_922_App`, 19,009 chunks), tables 40589, locale 23700, DllRes 1515 and GameRes 2175. A December 2026 audit compared the client with the decompiled Lua 845, tables 40863, the 1.0.371 C# and the live C# hot update. **All of it is static analysis: none of these changes has been sent to a game server yet.** The only live observations are the anonymous check-version and CDN requests of 2026-12-03. For the previous update see [Client 1.0.370](/client-1-0-370).
+
+## Build and tables
+
+- check-version answered `updateType` 3 (no forced update) for iOS 1.0.370/918, iOS 1.0.371/922 and Android 1.0.370/1911 in anonymous requests on 2026-12-03. The two iOS replies were byte-identical.
+- From those replies `goclient` derives `resVersion` `2179.1516_845F_40863.23735` (iOS) or `2363.1514_850F_40863.23735` (Android), see [resVersion](/bootstrap#resversion). The 1.0.371 app's own baseline, before any hot update, is `2175.1515_839F_40589.23700`.
+- The built-in builds stay 1.0.370/918 (iOS) and 1.0.370/1911 (Android): fresh binds, `-own-device-session` and runs without a session config still claim them. A session captured from the 1.0.371 app with `cmd/pcap -session-out` records 1.0.371/922. Whether the iOS default moves to 1.0.371/922 waits for a decision (see [Not done](#not-done)).
+- Every generated table now comes from tables 40863, and `tableVersion` in `internal/game/tables.go` names it:
+  - activities: 1,455 rows. New are the Season 7 sign-in calendars 1071033 and 1071034, the Season 7 Alliance Drill 94323 and the Zombie Rush rows 94320 and 94321; 1201020 is gone. 14 task events (1000288, 1000290, 1000292, 1000294, 1000312, 1000509, 1010235, 1010236, 1010239, 1010240, 1020215, 1030215, 1041013 and 1051013) moved from stage 4 to stage 200.
+  - `lw_season`: 1,721 configs, with new Season 7 rows.
+  - `lw_season_trends`: 269 rows, with new Season 7 targets.
+  - dig: 508 maps and 120 blocks, with the Season 7 relic blocks 700001-700020.
+  - duel scores: 1,486 score rows, 401 `lw_hero` rows (three new heroes) and 30 `officer_recruit` pools.
+  - production, radar events, alliance science, visitor types and mail groups: only the header stamp changed.
+- The 1.0.371 app bundles tables 40589, which lacks the new sign-in calendars, the Season 7 drill row, the relic blocks and some of the new Season 7 configs, so `goclient` follows the live 40863 instead.
+- The hand-copied lists follow the tables too. `stage-quests` maps the 14 task events to stage 200, and `red-packets` knows red packets 349-352 (Season 7 trade packets, up to 20 claimers) and 503-507 (up to 50). A drift test now compares the red-packet list with the table dump.
+
+## C# and the hot update
+
+- The 1.0.371 app's C# is 1.0.370's plus one hunk. 119 of its 120 assemblies are byte-identical to 1.0.370's, and `Assembly-CSharp` differs only where AIHelp's user id now prefers the account's server `uid` over the device's (`Assembly-CSharp.decompiled.cs:7921-7926`, 1.0.371).
+- The live `DllRes` hot update replaces `Assembly-CSharp` again: iOS 1516 over the app's 1515, and Android 1514 over the 1.0.370 APK's 1511. Android 1514 carries exactly the same hunks as iOS 1516. They change four things:
+  - The parallel-init gray bucket grows from 60 % to 80 % of devices. It gates only local start-up steps.
+  - `client_config` switch 30, named `IMG_DOWNLOAD` before, is now `ENABLE_DALOG_UPLOAD`.
+  - A new uploader copies every ThinkingData event to `https://dalog.lastwar.com/sync` while switch 30 is on. It was on in the 2026-12-03 replies.
+  - Chat and moment photos upload through `api/upload/img/chat/v2` and are addressed by photo id.
+- Lua 845 calls C# methods that only DllRes 1516 (iOS) and 1514 (Android) have, for example `UploadImageManager.GenAssetKeyById` (`UI/UIChatNew/Component/ChatItem/ChatItemSendPhoto.lua:83-84`). The live Lua and the live C# hot update go together.
+- Nothing `goclient` mirrors changed. The check-version parser (`CheckResVersionState`), the URL config, the GSL (Gate Server List) request, `GetResVersion`, both `Login` builders and the `BaseUtils` framing are the same in 1.0.370, 1.0.371 and DllRes 1516. `goclient` sends neither the ThinkingData nor the dalog stream.
+- check-version's `warmup` field named the next hot update: DllRes 1517 (iOS) and 1515 (Android). On iOS, 1517 adds one more xLua wrapper to `Assembly-CSharp`, which no Lua 845 module calls, and changes the `heightfog` bundle.
+
+## Lua 845 changes that touch `goclient`
+
+- **No sent request changed.** No request `goclient` sends changed its parameters, its message module or its reply handler between Lua 835 and 845. The changes reach it through table data and one client constant.
+- **Visitor queues.** 1.0.371 moved BattlePlanCaptive (queue type 9) from queue 1 to queue 2 (`Scene/CityVisitor/Const.lua:42`, Lua 839 and 845). `goclient`'s `visitor-fresh` still counts type 9 in queue 1, so it can skip a `visitor.fresh` the client would send, but it never sends an extra one. Following the client waits for a decision.
+- **Season 7 sign-in.** A new `SignInType.S7SeasonTower` (3) opens in the existing tactical-weapon sign-in view (`Global/EnumType.lua:14526-14544`). Its Claim All sends the same `sign.receive.day.reward {activityId, day}` that `sign-in` already sends (`UITacticalWeaponSignIn.lua:219-247`, `LWActSignInManager.lua:37-52`), so the regenerated activity table is all `sign-in` needs.
+- **Stage-200 task events and red packets.** See [Build and tables](#build-and-tables).
+- **Ban reason 703.** Since Lua 839 (the 1.0.371 app; live 845) the ban dialog labels code `703` "Using prohibited tools" (`operate_notice_10007`, `UI/UIAccount/UIAccountBan/View/UIAccountBanView.lua:113-119`; the text is from the app's English locale 23700). This is the client's label only; it says nothing about what triggered a ban. See [Reading a ban](/auth#reading-a-ban).
+
+## New commands
+
+Lua 845 adds ten commands and changes the parameters of one (static-analysis-only):
+
+| Command | Params | Reply and use | `goclient` |
+|---|---|---|---|
+| `shooting.task.info` | `activityId: Int` | `{activityId, taskArr[{taskId, num, state, reward}], extra}`. The client sends it for every type-163 (TaskATTblActivity) entry in the activity list (`ActivityListDataManager.lua:377-379`). `push.activity.tasks` with `type` 163 updates `num` and `state` | Doesn't claim it: tables 40863 have no type-163 activity |
+| `shooting.task.reward` | `activityId: Int, taskId: UtfString` | Claims a task whose `state` is 1 (`TaskATTblActivityItem.lua:139-170`). The reply carries `reward`, and the client reads the info again. No cost or march is involved | Doesn't claim it, as above |
+| `rq.new.photo.version` | `funcType: Int`, now also `chatType: UtfString` (`""`, `privatechat`, `moment` or `custom`) | `photoVersion` and `funcType`; for chat, moment and alliance-notice photos also `photoId` and `chatType` (`Net/Msgs/PhotoAlbum/FetchNewPicVerMessage.lua:5-54`; sent from `ChatSendPhotoManager.lua:117, 135, 254, 459`) | Never sent: `goclient` doesn't post to chat |
+| `push.common.log.append.record`, `push.common.log.remove.record` | push | One handler for both (`PushCommonLogChangedMessage.lua`, `BattlePlanManager.lua:75-107`). The payload is `data` (an array of logs), else `record`, else the message itself. A log `{type, uuid}` with type 14 (use history) or 15 (received history) marks that Battle Plan history unread; an entry without a type that is an array of ids removes those records | Ignored: replies are paired with requests by `_id`, so a push is never taken for a reply |
+| `winter.storm.battle.plan.info`, `.select`, `.state`, `.use` | none; `plans: IntArray`; none; `planId: Int, formationUuid: Long` | Winter Storm gained battle plans: a loadout picked before the battle, and plans used on a formation inside it (`ActWinterStormManager.lua:40-159, 207-230`) | Not automated: picking and using battle plans is out of scope. The Winter Storm reward requests `goclient` sends are unchanged |
+| `battle.plan.received.record.list` | none | The Season 7 Battle Plan's received history, `data[{uuid, timestamp, subType, content}]` | Not sent |
+| `push.sandworm.daily.first.kill` | push | The day's first sandworm kill for the hunt panel (`DataCenter/SandWorm/SandWormHuntDataManager.lua:64-70`). Its reward arrives by mail after a kill | Ignored |
+
+## Season 7 on tables 40863
+
+- **New configs.** `lw_season` gains Season 7 configs (type 4, type1 1, MummyV2) for more server groups, with achievements group 9000 and trends group 70, plus two Season 1 rows. With them `season-dailies` logs the Season 7 config instead of a Warn, and `season-achievements` finds its row.
+- **Dig relics.** The Season 7 dig maps 17001-17062 now place their relics on blocks 700001-700020, which have the sizes of blocks 10001-10020. Maps 17001-17042 are group 7000 (single, type 1), 17043-17052 group 7001 (alliance, type 2) and 17053-17062 group 7002 (single, type 3). Without the new blocks `season-dig` can't place a relic in an alliance vault and claims none. The Season 7 hammer is item 666903 (activity 1201010's `para_1`); earlier seasons keep 650054.
+- **Trend targets.** Trends 600, 601, 602, 606 and 613 now need 1,000,000 (they needed 2,000,000 or 3,000,000), and 607, 612, 618 and 623 need 500,000 (they needed 100,000). The client compares the table's target with the current count (`LWSeasonTrendsManager.lua:491-513`), and so does `season-trends`.
+- **Sign-in and Alliance Drill.** Two Season 7 sign-in calendars, 1071033 and 1071034, cover different server ranges. Each runs 7 days from HQ 20, opening on season day 8 or day 4 depending on the range. The Season 7 Alliance Drill row 94323 opens on season day 3 for its range. The drill uses the sandworm boss table (`AllyDrillDataManager.lua:397-402`), and the client flags a drill dig vault only for the RoadHog boss (`:836-838`), so `alliance-boss-dig` likely lists the drill and finds no vault. These day numbers are the table's plan (`timeType` 200, `para1` the season day); the server's `init` push carries the real window.
+- **How the client picks its season row.** The `init` push's season info carries `seasonConfigId` and `nextSeasonConfigId`, the season's start, settle and end times, and the next season's preview and start times. `SeasonInfoTemplate.lua:5-71` turns them into a mode: 1 before and during the season, with the current config; 2 after its end (the halt); 3 from the next season's preview time, with the next config.
+- **Encoded server lists.** The `lw_season` server lists (`server`, `camp_group`, `camp_sever`) ship in `*_local` columns as `lw:` followed by hex, XOR'd with a fixed key (`DataCenter/SeasonManager/ConfigFieldCodec.lua:1-27`). `SeasonTemplateData.lua:3-7` decodes them when it parses a row, so a plain read of the table doesn't show which servers a row covers. Lua 835 already worked this way.
+- **Events by season condition.** Season 7 events also open through the activity table's `season_condition` (such as `7-7` or `7-7;1`), not only through the season row's `activity`, `pre_activity` and `truce_activity` lists. Every such row in 40863 is in the regenerated table, and their types map to existing features.
+- **Season 7 opt-ins.** These are all off by default and static-analysis-only: `season-week-card`, `season-achievements`, `military-rank-up`, `season-trends`, `season-mummies`, `sand-worm-tasks`, `counter-attack-rounds`, `stage-quests` and `captive-visitors`. `season-achievements`, `season-trends` and `stage-quests` need the 40863 tables. Check each one's first reply on a config copy before you enable it.
+
+## Alliance trains
+
+From 2026-12-07 02:00 UTC the client allows one alliance train purchase a day instead of two. DataConfig `alliance_train_newswitch` holds the switch time (k2) and the new limit (k3) (`DataCenter/LWRailway/Station/LWAllyStationDataManager.lua:43-56, 516-574`). `goclient` never buys trains. See [World map](/world-map#railway-trucks-and-alliance-trains).
+
+## Windows PC client
+
+The Windows PC client is a separate build: 1.0.372, build 1122. A Rust launcher downloads the game from a signed manifest on the CDN, `https://lastwar-cdn.akamaized.net/hotupdate/pc/micro/manifest/{channel}/manifests/{version}.json`, and fetches each file as `{url}/files/{name}.{hash}.bin`. `https://lastwar-serverlist-cf.lastwarapp.net/gameservice/getversion.php?pc_channel=all&server=0&gm=0` answered `all,1124` on 2026-12-03. `GameAssembly.dll` is the same FM_Mono bridge over Mono as on mobile. The non-game assemblies such as `mscorlib` still use the mobile `.mdl` XOR, but the game assemblies ship as `.rdl`. The Lua bundle is `LWLF` file version 3, and every chunk in it is wrapped in `LENC`. The PC `xlua.dll` reports almost every load failure as the opaque `E8472`. The mobile builds (Android 1.0.370 and iOS/Mac 1.0.371) have none of this (static-analysis-only).
+
+## What to check on the first runs
+
+These apply to the first runs once Season 7 starts on the account's server:
+
+- A run at the season opening may exit 1 on `E015`. The session is kept, and the next run retries.
+- `season-dailies` logs the Season 7 config, type 4 / type1 1, instead of the missing-config Warn.
+- `sign-in` lists the Season 7 calendar from about season day 4 or 8 (HQ 20).
+- `alliance-boss-dig` lists the Season 7 drill from about day 3, probably without a vault.
+- `season-dig` logs relic claims in alliance vaults from about day 8.
+- `season-output`'s stronghold info and output, and the `alliance-tasks` season list (`isSeason: true`), send their first in-season requests. An error code in either exits the run 1.
+- The core collect lists the Season 7 farms 853000-857000 once they exist.
+
+## Citations
+
+Go comments cite 1.0.370 line numbers (Lua 835 and the 1.0.370 `Assembly-CSharp.decompiled.cs`) unless they say otherwise. Lua 845 moves some of them:
+
+- `SeasonUtil.lua`: +30 lines.
+- `ActWinterStormManager.lua`: 733-796 is now 974-1037.
+- `SandWormHuntDataManager.lua`: +8 after about line 63.
+- `MasteryManager.lua`: +9 after line 203.
+- `SeasonInfoTemplate.lua`: +1 from line 544.
+- The Season 7 stronghold list's batch send (`UILWSeasonCityOccupyListS7View.lua`): 452 is now 454.
+
+In the 1.0.371 `Assembly-CSharp.decompiled.cs`, every line after 7921 is 5 higher than in 1.0.370. The DllRes 1516 C# shifts again after its own hunks.
+
+## Not done
+
+- **Waiting for a decision:** whether `visitor-fresh` stops counting captives in visitor queue 1, whether the core collect stops collecting the Season 6 week-card families after the client switched to the Season 7 card, and whether the built-in iOS build moves to 1.0.371/922.
+- **Not built:** Season 7 photo tasks (`season.photo.task.get.reward`), Season Green progress rewards (`season.green.city.activity.progress.get.reward`), Season Last War tasks (`lw.season.activity.eve.decisive.battle.task`), season tower rewards, shooting tasks (no table row yet) and the Bounty Hunter event shop's free items (untraced).
+- **Out of scope:** Winter Storm and Season 7 battle plans, the sandworm first kill, alliance train purchases, chat photos and the analytics uploads.

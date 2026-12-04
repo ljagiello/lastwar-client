@@ -48,7 +48,7 @@ function UIRoleLoginView:OnClickLogin()
 end
 ```
 
-This triggers the `CrossServerLogin` FSM state (`Assembly-CSharp.decompiled.cs:108752-108812`), which dials the role's own `ip:port` **directly, no second GSL HTTP call**, and sends the same base SFS `Login` request. This was reimplemented exactly and tested with every plausible field combination:
+This triggers the `CrossServerLogin` FSM state (`Assembly-CSharp.decompiled.cs:71451-71497`, 1.0.370), which dials the role's own `ip:port` **directly, no second GSL HTTP call**, and sends the same base SFS `Login` request. This was reimplemented exactly and tested with every plausible field combination:
 
 | # | `un` | `p.at` | `shumeiBoxId` | Result |
 |---|---|---|---|---|
@@ -134,7 +134,7 @@ What static analysis of 1.0.364 adds (static-analysis-only, see [Identity, login
 
 ## The complete `Login` params field list ([Identity, login & session](/auth) was a partial reconstruction)
 
-`LoginMessage.CSSetData` (`Assembly-CSharp.decompiled.cs:122440-122598`), read in full, in call order:
+`LoginMessage.CSSetData` (`Assembly-CSharp.decompiled.cs:83053-83186`, 1.0.370), read in full, in call order:
 
 ```text
 _id, netType, ta, distinct_id, phone_screen, configVersion

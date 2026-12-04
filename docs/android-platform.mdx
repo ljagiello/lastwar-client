@@ -19,7 +19,7 @@ A war-strategy game asking for `CAMERA`/`RECORD_AUDIO`/calendar access looks sus
 
 | Category | SDK |
 | --- | --- |
-| Analytics/attribution | AppsFlyer, Firebase (Analytics/Crashlytics/FCM), ThinkingData 2.8.2.3 (it builds every `Login`'s `ta` and `distinct_id`; receiver `https://te-receiver.lastwar.com`, Android `Assembly-CSharp.decompiled.cs:59157`) |
+| Analytics/attribution | AppsFlyer, Firebase (Analytics/Crashlytics/FCM), ThinkingData 2.8.2.3 (it builds every `Login`'s `ta` and `distinct_id`; receiver `https://te-receiver.lastwar.com`, Android `Assembly-CSharp.decompiled.cs:59157`). Since the DllRes hot update (iOS 1516, Android 1514), a second uploader also posts every tracked event to `https://dalog.lastwar.com/sync` while `client_config` switch 30 is on (the switch was `IMG_DOWNLOAD` before and is `ENABLE_DALOG_UPLOAD` now; it is on in the 2026-12-03 replies). `goclient` sends neither stream |
 | Anti-fraud | ShuMei (数美), device fingerprint, heavily Obfuscator-LLVM hardened |
 | Anti-cheat | Tencent ACE ("anogs"), root/inline-hook detection |
 | Voice chat | Tencent GME/TRTC, own BoringSSL TLS stack, unrelated to game protocol |

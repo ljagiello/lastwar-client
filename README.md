@@ -65,14 +65,16 @@ code 4, see "Running unattended (cron)".
   #56](https://github.com/ljagiello/lastwar-client/discussions/56): one established account, one
   run); it hasn't been reproduced here.
 
-- **Follows the 1.0.370 client (iOS build 918, Android 1911) and its data tables 40413.** The
-  November 2026 audit of that build was fixed in place: login, GSL and transport details, the
-  ShuMei fingerprint, every generated table, and the features' gates. A follow-up applied the
-  user's decisions on it: the iOS `ta` is filled like the app's, `finished-timers` holds finished
-  upgrades and research for their Alliance Duel day, and a read-only alliance chat reader feeds
-  four chat features. Its fixes and the 66 opt-in features it added are static analysis only and
-  haven't been sent live yet; see [docs/client-1-0-370.mdx](docs/client-1-0-370.mdx) for what
-  changed and what to check on the first runs.
+- **Follows the 1.0.371 client's live content (Lua 845, data tables 40863); fresh binds claim the
+  1.0.370 builds (iOS 918, Android 1911).** The November 2026 audit of 1.0.370 was fixed in
+  place: login, GSL and transport details, the ShuMei fingerprint, every generated table, and the
+  features' gates. A follow-up applied the user's decisions on it: the iOS `ta` is filled like the
+  app's, `finished-timers` holds finished upgrades and research for their Alliance Duel day, and a
+  read-only alliance chat reader feeds four chat features. Its fixes and the 66 opt-in features it
+  added are static analysis only and haven't been sent live yet; see
+  [docs/client-1-0-370.mdx](docs/client-1-0-370.mdx) for what changed and what to check on the
+  first runs, and [docs/client-1-0-371.mdx](docs/client-1-0-371.mdx) for 1.0.371, tables 40863
+  and Season 7.
 
 ## Scope
 
