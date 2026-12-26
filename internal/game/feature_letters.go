@@ -28,8 +28,8 @@ const (
 	letterVIP18ID    = "654125" // vip_letter.k2, table item 40413
 )
 
-// letterItemIDs are the goods of type 160 in tables 40413 except the VIP 18 invitation.
-var letterItemIDs = []string{"654120", "654124", "670002", "670003", "670004", "670005", "670006", "670007", "670008", "670009", "670010"}
+// letterItemIDs are the goods of type 160 in tables 41349 except the VIP 18 invitation.
+var letterItemIDs = []string{"654120", "654124", "654312", "670002", "670003", "670004", "670005", "670006", "670007", "670008", "670009", "670010"}
 
 func init() {
 	registerFeature(Feature{

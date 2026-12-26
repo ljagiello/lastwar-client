@@ -94,7 +94,7 @@ type rpTemplate struct {
 	hasCondition bool
 }
 
-// redPacketTemplates is table red_packet (40863): id -> num and send_receive_condition present.
+// redPacketTemplates is table red_packet (41349): id -> num and send_receive_condition present.
 var redPacketTemplates = map[int64]rpTemplate{
 	1: {num: 20}, 2: {num: 5}, 3: {num: 20}, 4: {num: 20}, 5: {num: 20},
 	100: {num: 20}, 101: {num: 20},
@@ -106,7 +106,7 @@ var redPacketTemplates = map[int64]rpTemplate{
 	347: {num: 20}, 348: {num: 20}, 349: {num: 20}, 350: {num: 20}, 351: {num: 20}, 352: {num: 20},
 	401: {num: 40}, 501: {num: 20}, 502: {num: 20},
 	503: {num: 50}, 504: {num: 50}, 505: {num: 50}, 506: {num: 50}, 507: {num: 50},
-	601: {num: 20},
+	600: {num: 20}, 601: {num: 20},
 }
 
 // rpClaimPace is the gap between opens, about a person tapping one card after another.

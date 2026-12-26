@@ -56,7 +56,7 @@ func TestFlowerTrainCheerClaimsWhenACheerBoxIsListed(t *testing.T) {
 		"type 7 supply on another entry type": {[]*sfs.SFSObject{cheerEntry(2, 22, "183|1203|9001", later)}, nil},
 		"expired cheer box":                   {[]*sfs.SFSObject{cheerEntry(2, 21, "183|1203|9001", earlier)}, nil},
 		"cheer box expiring now":              {[]*sfs.SFSObject{cheerEntry(2, 21, "183|1203|9001", evTestNow)}, nil},
-		"supply id newer than the table":      {[]*sfs.SFSObject{cheerEntry(2, 21, "190|1203|9001", later)}, nil},
+		"supply id newer than the table":      {[]*sfs.SFSObject{cheerEntry(2, 21, "999|1203|9001", later)}, nil},
 		"no contentId":                        {[]*sfs.SFSObject{cheerEntry(2, 21, "", later)}, nil},
 		"empty panel":                         {nil, nil},
 	} {
@@ -135,11 +135,11 @@ func TestFlowerTrainCheerIsOptInAndRunsAfterCollectRewards(t *testing.T) {
 	}
 }
 
-// TestFlowerTrainCheerSupplyTableHasTheCheerRows pins the embedded ice_supplies type column: 73
-// rows in 40413, of which exactly 180-187 are type 7.
+// TestFlowerTrainCheerSupplyTableHasTheCheerRows pins the embedded ice_supplies type column: 77
+// rows in 41349, of which exactly 180-191 are type 7.
 func TestFlowerTrainCheerSupplyTableHasTheCheerRows(t *testing.T) {
-	if n := len(flowerTrainCheerSupplyTypes); n != 73 {
-		t.Errorf("ice_supplies rows = %d, want 73 (tables 40413)", n)
+	if n := len(flowerTrainCheerSupplyTypes); n != 77 {
+		t.Errorf("ice_supplies rows = %d, want 77 (tables 41349)", n)
 	}
 	var cheer []int64
 	for id, typ := range flowerTrainCheerSupplyTypes {
@@ -148,7 +148,7 @@ func TestFlowerTrainCheerSupplyTableHasTheCheerRows(t *testing.T) {
 		}
 	}
 	slices.Sort(cheer)
-	if want := []int64{180, 181, 182, 183, 184, 185, 186, 187}; !slices.Equal(cheer, want) {
+	if want := []int64{180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191}; !slices.Equal(cheer, want) {
 		t.Errorf("type-7 supplies = %v, want %v", cheer, want)
 	}
 }

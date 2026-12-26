@@ -37,7 +37,7 @@ const (
 	flowerTrainCheerSupplyType  = 7  // WorldSuppliesType.FlowerTrainCheerBoxType
 )
 
-// flowerTrainCheerSupplyTypes is table ice_supplies (tables tableVersion, all 73 rows): id ->
+// flowerTrainCheerSupplyTypes is table ice_supplies (tables tableVersion, all 77 rows): id ->
 // type. The whole type column is kept, not only the type-7 ids, so a supply id newer
 // than the table is told apart from a known non-cheer one and logged.
 var flowerTrainCheerSupplyTypes = map[int64]int64{
@@ -46,7 +46,7 @@ var flowerTrainCheerSupplyTypes = map[int64]int64{
 	36: 3, 37: 3, 41: 2, 42: 2, 43: 2, 44: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2, 50: 2, 61: 5, 62: 4,
 	64: 4, 71: 3, 121: 6, 122: 6, 123: 6, 124: 6, 125: 6, 126: 6, 127: 6, 128: 6, 129: 6, 130: 6,
 	141: 6, 142: 6, 143: 6, 144: 6, 145: 6, 146: 6, 147: 6, 148: 6, 149: 6, 150: 6, 180: 7, 181: 7,
-	182: 7, 183: 7, 184: 7, 185: 7, 186: 7, 187: 7,
+	182: 7, 183: 7, 184: 7, 185: 7, 186: 7, 187: 7, 188: 7, 189: 7, 190: 7, 191: 7,
 }
 
 func init() {
