@@ -134,6 +134,8 @@ accept.personal.reward {actId: UtfString, stage: Int (the target value), eventTy
 
 A chest is claimable when `userScore.score` has reached its target, its flag isn't in `newRewardFlagList`, and its index is within the number of chests the account's tech unlocks (3, 6, 9, or 12). Confirmed live: `newRewardFlagList` is a comma-joined list of claimed chest indexes, for example `1,2,3`.
 
+One claim pays every reached chest, not only the one in `stage` (confirmed live, 2026-12-20 to 2026-12-22). The reply lists them in `rewardStages` and, as claimed, in `scoreInfo.newRewardFlagList`; a further claim gets `E000000` "no reward can get". `arms-race-chests` reads that list and doesn't ask again.
+
 ## How goclient uses it
 
 Every optional feature in `goclient` can declare the duel score types it earns (`Feature.Duel`, a list of `{Type, Value}`; an empty `Value` matches any). A feature with `Hold` set runs only on a day whose entry lists one of those types. With no current entry (Sunday, not in an alliance, the read failed) a held feature stays held. `-list-features` shows each feature's policy as `duel:hold`, `duel:always`, or `duel:-`.

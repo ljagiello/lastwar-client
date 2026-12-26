@@ -179,11 +179,7 @@ func claimAllianceDuel(s *ActivitySweep, b *evBatch, in *Init, a Activity) {
 	userScore := evObject(ev, "userScore")
 	score, _ := evNum(userScore, "score")
 	claimed := map[int]bool{}
-	for _, f := range strings.Split(evString(userScore, "newRewardFlagList"), ",") {
-		if n, err := strconv.Atoi(strings.TrimSpace(f)); err == nil {
-			claimed[n] = true
-		}
-	}
+	markClaimed(claimed, userScore)
 	unlocked := 3
 	for _, u := range allianceDuelUnlocks {
 		if evInitEffect(in, u.effect) == 1 {
@@ -208,7 +204,21 @@ func claimAllianceDuel(s *ActivitySweep, b *evBatch, in *Init, a Activity) {
 		p.PutUtfString("actId", actID)
 		p.PutInt("stage", int32(target))
 		p.PutInt("eventType", allianceDuelEventType)
-		b.send(fmt.Sprintf("alliance duel chest %d (score %d)", idx, target), allianceDuelRewardCmd, p)
+		// One claim pays every reached chest, not just its own: the replies of 2026-12-20 to 12-22
+		// listed them all in rewardStages and in scoreInfo.newRewardFlagList, and each further claim
+		// got E000000 "no reward can get". So the reply's list decides what is still left to send.
+		if msg := b.send(fmt.Sprintf("alliance duel chest %d (score %d)", idx, target), allianceDuelRewardCmd, p); msg != nil {
+			markClaimed(claimed, evObject(msg.Params, "scoreInfo"))
+		}
+	}
+}
+
+// markClaimed adds the 1-based chests in scoreInfo's newRewardFlagList, a CSV, to claimed.
+func markClaimed(claimed map[int]bool, scoreInfo *sfs.SFSObject) {
+	for _, f := range strings.Split(evString(scoreInfo, "newRewardFlagList"), ",") {
+		if n, err := strconv.Atoi(strings.TrimSpace(f)); err == nil {
+			claimed[n] = true
+		}
 	}
 }
 

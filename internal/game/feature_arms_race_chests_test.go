@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -175,6 +176,52 @@ func TestAllianceDuelClaimsReachedUnclaimedUnlockedChests(t *testing.T) {
 		if v.Type != sfs.SFSUtfString || v.Val != "duel-day-3" || p.GetInt("stage") != want || p.GetInt("eventType") != 15 {
 			t.Errorf("claim %d = %v, want {actId:\"duel-day-3\", stage:%d, eventType:15}", i, p, want)
 		}
+	}
+}
+
+// The live server pays every reached chest on the first claim, lists them in the reply's
+// scoreInfo.newRewardFlagList and refuses the rest with E000000 "no reward can get", which made the
+// run fail (2026-12-20 to 12-22). A chest the reply doesn't list is still claimed on its own.
+func TestAllianceDuelSkipsChestsAnEarlierClaimPaid(t *testing.T) {
+	for name, c := range map[string]struct {
+		flags string // the first claim's newRewardFlagList
+		want  []int32
+	}{
+		"every reached chest": {"1,2,3,4,", []int32{100000}},
+		"chests 1 and 3":      {"1,3,", []int32{100000, 200000, 400000}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			withEvNow(t, evTestNow)
+			conn, fake := startEvFake(t, func(cmd string, p *sfs.SFSObject) *sfs.SFSObject {
+				switch {
+				case cmd == "hero.event.info.get" && p.GetString("activityId") == "70000":
+					return allianceDuelTestInfo("450000", "100000|200000|300000|400000|500000", "")
+				case cmd == allianceDuelRewardCmd && !slices.Contains(c.want, p.GetInt("stage")):
+					return evErr("E000000")
+				case cmd == allianceDuelRewardCmd && p.GetInt("stage") == 100000:
+					si := sfs.NewSFSObject()
+					si.PutUtfString("newRewardFlagList", c.flags)
+					r := sfs.NewSFSObject()
+					r.PutSFSObject("scoreInfo", si)
+					return r
+				}
+				return evOK()
+			})
+			in := evInit(30, duelActivity())
+			eff := sfs.NewSFSObject()
+			eff.PutInt("92001", 1) // 6 chests unlocked
+			in.Raw.PutSFSObject("effect", eff)
+			if err := runArmsRaceChests(conn, in); err != nil {
+				t.Errorf("err = %v, want none", err)
+			}
+			var got []int32
+			for _, r := range fake.only(allianceDuelRewardCmd) {
+				got = append(got, r.Params.GetInt("stage"))
+			}
+			if !slices.Equal(got, c.want) {
+				t.Errorf("claimed stages %v, want %v", got, c.want)
+			}
+		})
 	}
 }
 
