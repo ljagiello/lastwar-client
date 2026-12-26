@@ -52,11 +52,11 @@ Asked at 12:13 PST on 2026-12-04, check-version named newer content for iOS 1.0.
 
 On 2026-12-26 check-version named tables 41349, locale 23823 and `lwfile2` 860 for iOS 1.0.375/947, still `updateType` 3. I compared the archive with 40962 (140 files changed, 44 added). I didn't audit Lua 849 to 860.
 
-- **`activity`** gains 34 rows and loses none. Seven are the Christmas 2026 set, 99205-99211, open from 2026-12-20 to 2026-12-27 (18:00 PST). A client on older tables logs `id not in table activity` for them and skips them. These `goclient` features act on them, none of them sent live yet:
+- **`activity`** gains 34 rows and loses none. Seven are the Christmas 2026 set, 99205-99211, open from 2026-12-20 to 2026-12-27 (18:00 PST). A client on older tables logs `id not in table activity` for them and skips them. These `goclient` features act on them; no claim on these activities has been sent live yet:
   - 99206 (type 142): `battle-pass`, and the opt-in `battle-pass-overflow`.
   - 99208 (type 309, `activity_torch_relay` row 4): `event-shop-freebies` for the daily pack, and the opt-in `torch-relay`.
   - 99209 (type 160, `activity_partynew` row 6): the opt-in `banquet-v2-claims`. That table gained columns whose Lua may be newer than 848, so run `banquet-v2-claims-plan` first.
-  - 99210 (type 340), the parade float: the opt-in `flower-train-cheer-boxes` for its cheer boxes, `ice_supplies` 188-191.
+  - 99210 (type 340), the parade float: the opt-in `flower-train-cheer-boxes` for its cheer boxes: `ice_supplies` 184-187, and the new 188-191 of a second, common cheer (item 654279) that Lua 848 doesn't read.
 
   `goclient` has no feature for 99205 (type 180), 99207 (187) and 99211 (141), or for the 20 bounty task rows (163) of seasons 0 to 7. Two more type-142 rows, 41309001 and 41309002 (HQ 20, server-restricted), also reach `battle-pass`; their view isn't in Lua 848.
 - **`activity_hunter`** lowers the last three score milestones from 1800, 3000 and 5000 to 1400, 2000 and 3000, except in rows 12 and 13. `bounty-hunter-milestones` now takes them by row.
