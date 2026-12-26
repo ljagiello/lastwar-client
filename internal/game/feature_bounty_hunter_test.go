@@ -55,8 +55,8 @@ func TestBountyMilestones(t *testing.T) {
 		}
 		got = append(got, strconv.Itoa(int(r.Params.GetInt("phaseId"))))
 	}
-	if strings.Join(got, ",") != "1000,1800" {
-		t.Errorf("milestones claimed %v, want 1000 and 1800 (300 claimed, 3000 not reached)", got)
+	if strings.Join(got, ",") != "1000,1400,2000" {
+		t.Errorf("milestones claimed %v, want 1000, 1400 and 2000 (300 claimed, 3000 not reached)", got)
 	}
 }
 
@@ -90,10 +90,32 @@ func TestBountyMilestonesRowAndErrors(t *testing.T) {
 	}
 }
 
+// Rows 12 and 13 of activity_hunter keep the older, higher thresholds in tables 41349.
+func TestBountyMilestonesFollowTheActivitysRow(t *testing.T) {
+	withEvNow(t, evTestNow)
+	withActivityRows(t, map[int32]activityRow{777350: {typ: actTypeBountyHunter, subType: 12}})
+	conn, fake := startEvFake(t, func(cmd string, p *sfs.SFSObject) *sfs.SFSObject {
+		if cmd == bountyHunterInfoCmd {
+			return bountyInfo(2000, []int32{300})
+		}
+		return evOK()
+	})
+	if err := runBountyMilestones(conn, evInit(30, evActivity(777350))); err != nil {
+		t.Fatal(err)
+	}
+	var got []int32
+	for _, r := range fake.only(bountyPhaseRewardCmd) {
+		got = append(got, r.Params.GetInt("phaseId"))
+	}
+	if !slices.Equal(got, []int32{1000, 1800}) {
+		t.Errorf("milestones claimed %v, want 1000 and 1800", got)
+	}
+}
+
 // G25, refused twin of TestBountyMilestones: the client builds milestones only from the
 // activity_hunter row named by tableInfoType (UpdateData, BountyHunterActData.lua:62-79), and 40413
 // has rows 1-17. Activities with tableInfoType 0 or 18 get no read and no claim; 98800 (row 1) on the
-// same fake claims 1000 and 1800.
+// same fake claims 1000, 1400 and 2000.
 func TestBountyMilestonesNeedAKnownHunterRow(t *testing.T) {
 	withEvNow(t, evTestNow)
 	withActivityRows(t, map[int32]activityRow{777350: {typ: 350}, 777351: {typ: 350, subType: 18}})
@@ -113,7 +135,8 @@ func TestBountyMilestonesNeedAKnownHunterRow(t *testing.T) {
 	want := []string{
 		"bounty.hunter.get.info 98800 ",
 		"bounty.hunter.receive.phase.reward 98800 1000",
-		"bounty.hunter.receive.phase.reward 98800 1800",
+		"bounty.hunter.receive.phase.reward 98800 1400",
+		"bounty.hunter.receive.phase.reward 98800 2000",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("sent %q\nwant %q", got, want)
@@ -227,8 +250,12 @@ func TestBountyHunterPhaseScoresMatchTheDump(t *testing.T) {
 			}
 			got = append(got, n)
 		}
-		if !slices.Equal(got, bountyPhaseScores) {
-			t.Errorf("row %s thresholds %v, want %v", key, got, bountyPhaseScores)
+		id, err := strconv.ParseInt(key, 10, 32)
+		if err != nil {
+			t.Fatalf("activity_hunter id %q", key)
+		}
+		if want := bountyPhaseScores(int32(id)); !slices.Equal(got, want) {
+			t.Errorf("row %s thresholds %v, want %v", key, got, want)
 		}
 		if shows := strings.Split(eventDumpScalar(r["score_reward_show"]), "|"); len(shows) < len(got) {
 			t.Errorf("row %s has %d score_reward_show entries for %d thresholds", key, len(shows), len(got))

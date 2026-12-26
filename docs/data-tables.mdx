@@ -37,6 +37,7 @@ https://lastwar-cdn.akamaized.net/hotupdate/table/table_{new}_{old}.patch
 - A patch is a plain `BSDIFF40` file; the ChaCha `PURBDP` wrapping is optional. The client downloads one only when `client_config` switch 0 is on and its local version is in the `;old|size|crc` patch chain.
 - The origin is the Aliyun OSS bucket `lastwar-client-us`; listing it returns AccessDenied.
 - The live patch chain skips the APK build. On 2026-10-05 it listed 39500, 39487, 39323, 39277, 39273, 39267, 39250, 39228, 39191, and 39182, but not 39432, so a fresh 1.0.364 install downloads the full 19.5 MB archive instead of a patch.
+- On 2026-12-26 the 41349 chain listed 41308, 41263, 41213, 41187, 41160, 41102, 41081, 41017 and older versions.
 - On 2026-12-04 the 40962 chain listed 40957, 40931, 40914, 40863 and older versions, so 40931 patches to 40962. Late on 2026-12-03 the 40931 chain listed 40914, 40863, 40852 and older versions, so 40863 patches to 40931. Earlier that day the 40863 chain listed 40852, 40790, 40772, 40651, 40643, 40615, 40565, 40563, 40460 and 40451, so neither 40589 nor 40413 can patch, and a fresh 1.0.370 or 1.0.371 install downloads the full 19.9 MB archive.
 
 ### What changed in the live set (39432 to 39516)

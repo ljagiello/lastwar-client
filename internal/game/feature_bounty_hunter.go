@@ -35,14 +35,19 @@ const (
 	bountyChestsFeature     = "bounty-hunter-chests"
 	bountyPhaseRewardCmd    = "bounty.hunter.receive.phase.reward"
 	bountyClickChestCmd     = "bounty.hunter.click.chest.reward"
-	// bountyHunterRows is the activity_hunter row count of tables 40413 (ids 1-17).
+	// bountyHunterRows is the activity_hunter row count of tables 41349 (ids 1-17).
 	bountyHunterRows = 17
 )
 
-// bountyPhaseScores is activity_hunter.score_reward's thresholds, the same in all 17 rows of tables
-// 40413 ("300;388017006|1000;...|1800;...|3000;...|5000;388017010"); TestBountyHunterPhaseScoresMatchTheDump
-// pins them.
-var bountyPhaseScores = []int64{300, 1000, 1800, 3000, 5000}
+// bountyPhaseScores is activity_hunter.score_reward's thresholds in tables 41349, by row
+// ("300;388017006|1000;...|1400;...|2000;...|3000;388017010"). Rows 12 and 13 keep the 1800, 3000 and
+// 5000 that every row had up to tables 40962. TestBountyHunterPhaseScoresMatchTheDump pins them.
+func bountyPhaseScores(row int32) []int64 {
+	if row == 12 || row == 13 {
+		return []int64{300, 1000, 1800, 3000, 5000}
+	}
+	return []int64{300, 1000, 1400, 2000, 3000}
+}
 
 func init() {
 	registerFeature(Feature{
@@ -92,7 +97,7 @@ func runBountyMilestones(conn *session.GameConn, in *Init) error {
 		}
 		slog.Info(bountyMilestonesFeature+": info", "activity", a.ID, "hasCommonKey", common != nil, "score", score,
 			"phaseReward", len(done))
-		for _, need := range bountyPhaseScores {
+		for _, need := range bountyPhaseScores(a.SubType()) {
 			if score < need || done[need] {
 				continue
 			}

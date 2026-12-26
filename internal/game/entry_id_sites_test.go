@@ -3,6 +3,7 @@ package game
 import (
 	"maps"
 	"slices"
+	"strconv"
 	"testing"
 
 	"lastwar-client/internal/sfs"
@@ -53,6 +54,43 @@ func TestSeasonPreTasksSendTheEntryID(t *testing.T) {
 			t.Errorf("%s activityId = %q, want the entry's id %q", cmd, got, want)
 		}
 	}
+}
+
+// The Christmas 2026 battle pass (99206) and Torch Relay (99208), new in tables 41349, reach the
+// features that claim them: older tables lacked the ids, and the sweep dropped both.
+func TestChristmas2026ActivitiesReachTheirFeatures(t *testing.T) {
+	withEvNow(t, evTestNow)
+	conn, fake := startEvFake(t, func(cmd string, p *sfs.SFSObject) *sfs.SFSObject {
+		if cmd == "hero.event.info.get" {
+			r := sfs.NewSFSObject()
+			typ, _ := activityTypeOf(evTestID(t, p.GetString("activityId")))
+			r.PutInt("activityType", typ)
+			return r
+		}
+		return evOK()
+	})
+	in := evInit(30, evActivity(99206), evActivity(99208))
+	if err := runBattlePass(conn, in); err != nil {
+		t.Fatal(err)
+	}
+	if got := fake.only("hero.event.info.get"); len(got) != 1 || got[0].Params.GetString("activityId") != "99206" {
+		t.Errorf("battle-pass read %v, want 99206's info once", got)
+	}
+	if err := runEventShopFreebies(conn, in); err != nil {
+		t.Fatal(err)
+	}
+	if got := fake.only("torch.relay.daily.reward"); len(got) != 1 || got[0].Params.GetInt("activityId") != 99208 {
+		t.Errorf("torch.relay.daily.reward sent %v, want once, for 99208", got)
+	}
+}
+
+func evTestID(t *testing.T, s string) int32 {
+	t.Helper()
+	n, err := strconv.ParseInt(s, 10, 32)
+	if err != nil {
+		t.Fatalf("activityId %q: %v", s, err)
+	}
+	return int32(n)
 }
 
 // TestTorchRelayFreebieNeedsItsTableRow: the Torch Relay free pack needs the activity's

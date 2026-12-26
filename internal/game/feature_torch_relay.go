@@ -44,10 +44,10 @@ const (
 
 // torchRelayActivityRows maps each type-309 activity to its activity_torch_relay row: the client
 // reads the row whose id is the activity's subType, table activity's tableInfoType
-// (ActivityInfoData.lua:231; ActivityTorchRelayData.lua:33-40). Tables 39879.
-var torchRelayActivityRows = map[int32]int32{99086: 1, 99101: 1, 99113: 2, 99162: 3}
+// (ActivityInfoData.lua:231; ActivityTorchRelayData.lua:33-40). Tables 41349.
+var torchRelayActivityRows = map[int32]int32{99086: 1, 99101: 1, 99113: 2, 99162: 3, 99208: 4}
 
-// torchRelayRow is the part of an activity_torch_relay row (tables 39879) the claims read: the
+// torchRelayRow is the part of an activity_torch_relay row (tables 41349) the claims read: the
 // task_daily and task_game ids (GetDailyTaskIdList, GetMilesTaskIdList,
 // ActivityTorchRelayConfigTemplate.lua:293-319) and the milestone thresholds, the first field of
 // each game_task_reward_show entry (GetMilestonesPointList, :226-247).
@@ -73,6 +73,12 @@ var torchRelayRows = map[int32]torchRelayRow{
 		daily: []int64{7026100, 7026101, 7026102},
 		game: []int64{7026200, 7026201, 7026202, 7026203, 7026204, 7026205, 7026206, 7026207, 7026208,
 			7026209, 7026210, 7026211, 7026212, 7026213, 7026214},
+		milestones: []int64{4, 8, 12, 16, 20},
+	},
+	4: {
+		daily: []int64{7021840, 7021841, 7021842},
+		game: []int64{7021846, 7021847, 7021848, 7021849, 7021850, 7021851, 7021852, 7021853, 7021854,
+			7021855, 7021856, 7021857, 7021858, 7021859, 7021860},
 		milestones: []int64{4, 8, 12, 16, 20},
 	},
 }

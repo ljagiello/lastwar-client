@@ -66,10 +66,10 @@ func TestAllianceTechBlocked(t *testing.T) {
 }
 
 // TestAllianceTechSeasonTab pins MASTER B35: a tab-3 tech of lw_alliance_science_tab (40863 to
-// 40962: 10031100-10032600) is refused out of season (AlScienceDonateInfo.lua:426-430); tabs 1 and 2
+// 41349: 10031100-10032600) is refused out of season (AlScienceDonateInfo.lua:426-430); tabs 1 and 2
 // and unknown ids are not.
 func TestAllianceTechSeasonTab(t *testing.T) {
-	if tableVersion != "40962" || allianceScienceTab[10031100] != 3 || allianceScienceTab[10032600] != 3 ||
+	if tableVersion != "41349" || allianceScienceTab[10031100] != 3 || allianceScienceTab[10032600] != 3 ||
 		allianceScienceTab[10011100] != 1 || allianceScienceTab[10021100] != 2 {
 		t.Fatalf("generated tab column: version %s, %d %d %d %d", tableVersion, allianceScienceTab[10031100],
 			allianceScienceTab[10032600], allianceScienceTab[10011100], allianceScienceTab[10021100])

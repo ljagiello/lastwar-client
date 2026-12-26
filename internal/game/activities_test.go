@@ -290,11 +290,12 @@ func TestActivityTableKeepsTheHandMap(t *testing.T) {
 			t.Errorf("activityNeedHQ(%d) = %d, the hand map had %d", id, got, lv)
 		}
 	}
-	// No other id of the handled types gained an HQ gate (39879 and 40413 added none).
+	// No other id of the handled types gained an HQ gate, except the two battle passes 41349 added.
+	newHQ := map[int32]int32{41309001: 20, 41309002: 20}
 	for typ := range handMapTypeCounts {
 		for id, lv := range hqByType[typ] {
-			if handMapNeedHQ[id] != lv {
-				t.Errorf("activity %d (type %d): needHQ %d, the hand map had %d", id, typ, lv, handMapNeedHQ[id])
+			if want := handMapNeedHQ[id] + newHQ[id]; want != lv {
+				t.Errorf("activity %d (type %d): needHQ %d, want %d", id, typ, lv, want)
 			}
 		}
 	}
@@ -333,20 +334,31 @@ var table40863Added = map[int32][]int32{
 	158: {1071033, 1071034}, 202: {94323}, 303: {94320, 94321},
 }
 
-func TestActivityTableHas40863Rows(t *testing.T) {
-	// 40931 changed one activity row's season_activity_banner_new over 40863, which genactivities
-	// doesn't read, and 40962 changed no activity row, so these 40863 expectations hold for both.
-	if tableVersion != "40962" {
-		t.Fatalf("tableVersion = %q; these expectations are for 40863, 40931 and 40962", tableVersion)
+// table41349Added are the 34 ids tables 41349 added to table activity over 40962, by type: the
+// Christmas 2026 set (99205-99211), Season 7 bounty tasks (163) and others. None was removed or
+// retyped.
+var table41349Added = map[int32][]int32{
+	141: {99211, 1200402}, 142: {99206, 41309001, 41309002}, 160: {99209},
+	163: {
+		98807, 98808, 98809, 98810, 98811, 1031040, 1031041, 1031042, 1031043, 1031044, 1041040,
+		1041041, 1051040, 1051041, 1071035, 1071036, 10202132, 10202192, 10202193, 10205042,
+	},
+	180: {99205}, 187: {99207}, 270: {1201028}, 309: {99208}, 340: {99210}, 413: {41300001, 41300002},
+	422: {1200404},
+}
+
+func TestActivityTableHas41349Rows(t *testing.T) {
+	if tableVersion != "41349" {
+		t.Fatalf("tableVersion = %q; these expectations are for 41349", tableVersion)
 	}
-	if len(activityTable) != 1455 {
-		t.Errorf("activityTable has %d rows, table activity 40863 has 1455", len(activityTable))
+	if len(activityTable) != 1489 {
+		t.Errorf("activityTable has %d rows, table activity 41349 has 1489", len(activityTable))
 	}
 	for _, c := range []struct {
 		version string
 		added   map[int32][]int32
 		want    int
-	}{{"40413", table40413Added, 78}, {"40863", table40863Added, 5}} {
+	}{{"40413", table40413Added, 78}, {"40863", table40863Added, 5}, {"41349", table41349Added, 34}} {
 		n := 0
 		for typ, ids := range c.added {
 			for _, id := range ids {
