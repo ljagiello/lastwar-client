@@ -225,6 +225,32 @@ func TestAllianceDuelSkipsChestsAnEarlierClaimPaid(t *testing.T) {
 	}
 }
 
+// A refused claim, such as a chest the phone claimed after the info read, carries no flag list; the
+// chests after it are still claimed and the error is reported.
+func TestAllianceDuelGoesOnPastARefusedChest(t *testing.T) {
+	withEvNow(t, evTestNow)
+	conn, fake := startEvFake(t, func(cmd string, p *sfs.SFSObject) *sfs.SFSObject {
+		switch {
+		case cmd == "hero.event.info.get" && p.GetString("activityId") == "70000":
+			return allianceDuelTestInfo("250000", "100000|200000|300000", "")
+		case cmd == allianceDuelRewardCmd && p.GetInt("stage") == 100000:
+			return evErr("E000000")
+		}
+		return evOK()
+	})
+	err := runArmsRaceChests(conn, evInit(30, duelActivity()))
+	if err == nil || !strings.Contains(err.Error(), "E000000") {
+		t.Errorf("err = %v, want the refused chest's E000000", err)
+	}
+	var got []int32
+	for _, r := range fake.only(allianceDuelRewardCmd) {
+		got = append(got, r.Params.GetInt("stage"))
+	}
+	if !slices.Equal(got, []int32{100000, 200000}) {
+		t.Errorf("claimed stages %v, want 100000 (refused) then 200000", got)
+	}
+}
+
 func TestAllianceDuelDefaultsToThreeChestsAndNeedsHQ10(t *testing.T) {
 	withEvNow(t, evTestNow)
 	conn, fake := startEvFake(t, func(cmd string, p *sfs.SFSObject) *sfs.SFSObject {

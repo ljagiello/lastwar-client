@@ -15,9 +15,8 @@ import (
 //   - bounty-hunter-milestones: the reply's commonKey.score and commonKey.phaseReward (the claimed
 //     thresholds) (BountyHunterActData.lua:80-95, 328-333). The milestones are the thresholds of the
 //     activity_hunter row (the activity's tableInfoType) score_reward column, paired with
-//     score_reward_show (ParsePhaseReward, :125-159); every one of the 17 rows in 40413 reads 300,
-//     1000, 1800, 3000, 5000. A milestone whose threshold the score reached and that is not in
-//     phaseReward sends bounty.hunter.receive.phase.reward {activityId: Int, phaseId: Int <the
+//     score_reward_show (ParsePhaseReward, :125-159); bountyPhaseScores has them by row. A milestone
+//     whose threshold the score reached and that is not in phaseReward sends bounty.hunter.receive.phase.reward {activityId: Int, phaseId: Int <the
 //     threshold>} (BountyHunterPhaseItemComponent.lua:64-103; BountyHunterReceivePhaseRewardMessage.
 //     lua:6-7: the wire's phaseId is the score threshold, not an ordinal).
 //   - bounty-hunter-chests: the reply's stageKey.chestArray[{uuid, id}] are the free chests in the

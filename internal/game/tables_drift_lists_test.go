@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"maps"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -377,6 +378,40 @@ func TestHandCopiedListsMatchTheDump(t *testing.T) {
 	})
 
 	// The lists the new opt-in features copy by hand (final-r3 new-features 6).
+	t.Run("flowerTrainCheerSupplyTypes", func(t *testing.T) {
+		want := map[int64]int64{}
+		for id, r := range eventTableDump(t, "ice_supplies") {
+			want[key(id)] = num(r["type"])
+		}
+		if !maps.Equal(flowerTrainCheerSupplyTypes, want) {
+			t.Errorf("flowerTrainCheerSupplyTypes = %v, ice_supplies type %v", flowerTrainCheerSupplyTypes, want)
+		}
+	})
+
+	t.Run("torchRelayRows", func(t *testing.T) {
+		ids := func(v any, sep string) (out []int64) {
+			for _, part := range strings.Split(eventDumpScalar(v), sep) {
+				first, _, _ := strings.Cut(part, ",")
+				out = append(out, num(first))
+			}
+			return out
+		}
+		rows := eventTableDump(t, "activity_torch_relay")
+		if len(rows) != len(torchRelayRows) {
+			t.Errorf("torchRelayRows has %d rows, activity_torch_relay %d", len(torchRelayRows), len(rows))
+		}
+		for id, r := range rows {
+			want := torchRelayRow{
+				daily:      ids(r["task_daily"], ";"),
+				game:       ids(r["task_game"], ";"),
+				milestones: ids(r["game_task_reward_show"], "|"),
+			}
+			if got := torchRelayRows[int32(key(id))]; !reflect.DeepEqual(got, want) {
+				t.Errorf("torchRelayRows[%s] = %+v, activity_torch_relay %+v", id, got, want)
+			}
+		}
+	})
+
 	t.Run("tacticalBoxRewards", func(t *testing.T) {
 		got := map[int64][2]int64{}
 		for id, r := range tacticalBoxRewards {

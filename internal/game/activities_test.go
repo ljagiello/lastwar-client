@@ -292,6 +292,11 @@ func TestActivityTableKeepsTheHandMap(t *testing.T) {
 	}
 	// No other id of the handled types gained an HQ gate, except the two battle passes 41349 added.
 	newHQ := map[int32]int32{41309001: 20, 41309002: 20}
+	for id, lv := range newHQ {
+		if got := activityNeedHQ(id); got != lv {
+			t.Errorf("activityNeedHQ(%d) = %d, want %d", id, got, lv)
+		}
+	}
 	for typ := range handMapTypeCounts {
 		for id, lv := range hqByType[typ] {
 			if want := handMapNeedHQ[id] + newHQ[id]; want != lv {
@@ -335,7 +340,7 @@ var table40863Added = map[int32][]int32{
 }
 
 // table41349Added are the 34 ids tables 41349 added to table activity over 40962, by type: the
-// Christmas 2026 set (99205-99211), Season 7 bounty tasks (163) and others. None was removed or
+// Christmas 2026 set (99205-99211), bounty tasks for seasons 0 to 7 (163) and others. None was removed or
 // retyped.
 var table41349Added = map[int32][]int32{
 	141: {99211, 1200402}, 142: {99206, 41309001, 41309002}, 160: {99209},

@@ -90,25 +90,32 @@ func TestBountyMilestonesRowAndErrors(t *testing.T) {
 	}
 }
 
-// Rows 12 and 13 of activity_hunter keep the older, higher thresholds in tables 41349.
+// Rows 12 and 13 of activity_hunter keep the older, higher thresholds in tables 41349; their
+// neighbours don't.
 func TestBountyMilestonesFollowTheActivitysRow(t *testing.T) {
 	withEvNow(t, evTestNow)
-	withActivityRows(t, map[int32]activityRow{777350: {typ: actTypeBountyHunter, subType: 12}})
-	conn, fake := startEvFake(t, func(cmd string, p *sfs.SFSObject) *sfs.SFSObject {
-		if cmd == bountyHunterInfoCmd {
-			return bountyInfo(2000, []int32{300})
-		}
-		return evOK()
-	})
-	if err := runBountyMilestones(conn, evInit(30, evActivity(777350))); err != nil {
-		t.Fatal(err)
-	}
-	var got []int32
-	for _, r := range fake.only(bountyPhaseRewardCmd) {
-		got = append(got, r.Params.GetInt("phaseId"))
-	}
-	if !slices.Equal(got, []int32{1000, 1800}) {
-		t.Errorf("milestones claimed %v, want 1000 and 1800", got)
+	for row, want := range map[int32][]int32{
+		11: {1000, 1400, 2000}, 12: {1000, 1800}, 13: {1000, 1800}, 14: {1000, 1400, 2000},
+	} {
+		t.Run(strconv.Itoa(int(row)), func(t *testing.T) {
+			withActivityRows(t, map[int32]activityRow{777350: {typ: actTypeBountyHunter, subType: row}})
+			conn, fake := startEvFake(t, func(cmd string, p *sfs.SFSObject) *sfs.SFSObject {
+				if cmd == bountyHunterInfoCmd {
+					return bountyInfo(2000, []int32{300})
+				}
+				return evOK()
+			})
+			if err := runBountyMilestones(conn, evInit(30, evActivity(777350))); err != nil {
+				t.Fatal(err)
+			}
+			var got []int32
+			for _, r := range fake.only(bountyPhaseRewardCmd) {
+				got = append(got, r.Params.GetInt("phaseId"))
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("milestones claimed %v, want %v", got, want)
+			}
+		})
 	}
 }
 
