@@ -319,7 +319,7 @@ No OAuth is required to play: `account.login.new` with `type=1` and only `device
 
 ### New-device account selection
 
-With `client_config` switch 21 on and no stored `gameUid`, the 1.0.364 C# first connects to the `loginServer {ip, port, ws_ip, ws_port}` that the GSL response names, not to a game zone. The server then pushes `login.push.shumei.exception.level`, whose `creat_account_rick_level == 1` hides the account picker's **New game** button (`AccountSelectState.OnPushShumeiExceptLevel`, `Assembly-CSharp:8978-8992`). Switch 36 (`ENABLE_SHUMEI_CREATE_ACCOUNT_RISK_BAN`) makes the button start hidden and brings it back after 1.5 s without a push, but the push handler itself is not gated on switch 36, and level 2 leaves **New game** shown. It's the login-server half of the ShuMei risk ban; see [How ShuMei drives account bans](/shumei#how-shumei-drives-account-bans) (static-analysis-only).
+With `client_config` switch 21 on and no stored `gameUid`, the 1.0.371 C# first connects to the `loginServer {ip, port, ws_ip, ws_port}` that the GSL response names, not to a game zone. The server then pushes `login.push.shumei.exception.level`, whose `creat_account_rick_level == 1` hides the account picker's **New game** button (`AccountSelectState.OnPushShumeiExceptLevel`, `Assembly-CSharp:8978-8992`). Switch 36 (`ENABLE_SHUMEI_CREATE_ACCOUNT_RISK_BAN`) makes the button start hidden and brings it back after 1.5 s without a push, but the push handler itself is not gated on switch 36, and level 2 leaves **New game** shown. It's the login-server half of the ShuMei risk ban; see [How ShuMei drives account bans](/shumei#how-shumei-drives-account-bans) (static-analysis-only).
 
 ## A second, optional channel: chat
 

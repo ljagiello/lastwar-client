@@ -194,8 +194,8 @@ the server sets to `1` or `2` when it classifies the device behind the login as 
 | `push.shumei.exception.level` | in game, after `init` | `AccountManager:OnPushShumeiExceptionLevel` (`AccountManager.lua:526-540`) | opens the account-ban popup when the level is `1` or `2`, provided switch 25 is on, the client is not PC, and switch 36 is on |
 
 Switch 36 (`ENABLE_SHUMEI_CREATE_ACCOUNT_RISK_BAN`, `Assembly-CSharp:44459`) does not gate the
-login-server push handler. It controls three things: the account-select
-screen starts with **New Game** hidden (`ShowNewGame(!_enableShumei)`, `:8960-8966`), its 1.5 s
+login-server push handler. On the account-select screen it controls three things: the screen
+starts with **New Game** hidden (`ShowNewGame(!_enableShumei)`, `:8960-8966`), its 1.5 s
 fallback shows the button when no push arrives (`:9068-9082`), and a successful login-server
 connection sends `shumei.request` (`:9178-9181`). The handler itself always sets
 `newGameBannedByShumei = level == 1` and calls `ShowNewGame(!newGameBannedByShumei)` (`:8978-8992`),
@@ -205,12 +205,13 @@ server's decision to push is independent of the switch.
 The in-game check is stricter. `AccountManager:IsShumeiCreateAccountRisk()` first requires switch 25
 via `ShumeiSdkManager.IsFunctionOpen` and rejects the PC client (`Config.IsPlayPC`), then tests
 `level == 1` or `level == 2` (`AccountManager.lua:486-494`). `TriggerShumeiCreateAccountBan` opens
-`UIAccountBan` only when switch 36 is on, but still tracks telemetry without it
-(`AccountManager.lua:496-524`). If the push arrives before guide init finishes, the handler stores
-the level and returns (`:531-539`). On a level-one guide, the popup path runs only after
-`hasShownLevelOneBattleMainView`; `UIParkourBattleMainView.lua:542-548` hides the start button on a
-risk level when switch 36 is on, and `LWGuideUtil.lua:246-251` uses a 4.8 s delay instead of 3.5 s
-when the risk is not active.
+`UIAccountBan` only when switch 36 is on, but still tracks telemetry without it outside the early
+level-one window (`AccountManager.lua:496-524`). If the push arrives before guide init finishes, the
+handler stores the level and returns (`:531-539`). On a level-one guide, the popup path runs only
+after `hasShownLevelOneBattleMainView` (`:476-480`), which is set when `UIParkourBattleMainView` is
+created; a push before that sets the level but the trigger does nothing (`:505-517`).
+`UIParkourBattleMainView.lua:542-548` hides the start button on a risk level when switch 36 is on,
+and `LWGuideUtil.lua:246-251` uses a 4.8 s delay instead of 3.5 s when the risk is not active.
 
 ### What the levels mean
 
