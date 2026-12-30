@@ -136,8 +136,10 @@ The dialog names a reason for `705` (Data Error), `706` (Exploitation of Glitche
 The `ep[0]` ban above is the account-level `ERROR_BANID`, returned as a `Login` rejection. A separate,
 ShuMei-driven ban arrives **after a successful login** as a server push: `push.shumei.exception.level`
 in game (or `login.push.shumei.exception.level` on the account-selection screen) carries
-`creat_account_rick_level`, which the client turns into the account-ban popup when it's `1` or `2`.
-It targets the *device* behind the account, not a specific role, and it never appears in `ep[0]`. See
+`creat_account_rick_level`. In game, the client opens the account-ban popup when the level is `1` or
+`2`, provided switch 25 is on, the client is not PC (`Config.IsPlayPC`), and switch 36 is on; on the
+account-select screen, a level-1 push hides **New Game** and a level-2 push does not. It targets the
+*device* behind the account, not a specific role, and it never appears in `ep[0]`. See
 [How ShuMei drives account bans](/shumei#how-shumei-drives-account-bans).
 
 ### Following a `serverInfo` redirect
@@ -317,7 +319,7 @@ No OAuth is required to play: `account.login.new` with `type=1` and only `device
 
 ### New-device account selection
 
-With `client_config` switch 21 on and no stored `gameUid`, the 1.0.364 C# first connects to the `loginServer {ip, port, ws_ip, ws_port}` that the GSL response names, not to a game zone. The server then pushes `login.push.shumei.exception.level`, whose `creat_account_rick_level == 1` hides the account picker's **New game** button (`AccountSelectState.OnPushShumeiExceptLevel`, `Assembly-CSharp:8915-8929`; gated on switch 36, `ENABLE_SHUMEI_CREATE_ACCOUNT_RISK_BAN`). It's the login-server half of the ShuMei risk ban, see [How ShuMei drives account bans](/shumei#how-shumei-drives-account-bans) (static-analysis-only).
+With `client_config` switch 21 on and no stored `gameUid`, the 1.0.371 C# first connects to the `loginServer {ip, port, ws_ip, ws_port}` that the GSL response names, not to a game zone. The server then pushes `login.push.shumei.exception.level`, whose `creat_account_rick_level == 1` hides the account picker's **New game** button (`AccountSelectState.OnPushShumeiExceptLevel`, `Assembly-CSharp:8978-8992`). Switch 36 (`ENABLE_SHUMEI_CREATE_ACCOUNT_RISK_BAN`) makes the button start hidden and brings it back after 1.5 s without a push, but the push handler itself is not gated on switch 36, and level 2 leaves **New game** shown. It's the login-server half of the ShuMei risk ban; see [How ShuMei drives account bans](/shumei#how-shumei-drives-account-bans) (static-analysis-only).
 
 ## A second, optional channel: chat
 

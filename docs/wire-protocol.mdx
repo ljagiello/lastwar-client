@@ -217,12 +217,12 @@ The check-version response's `client_config` field is a `|`-separated list of `"
 | 4 | `DISABLE_NEW_NET_PACKET` | The receive path falls back to the old packet class, without Zstd |
 | 5 | `DISABLE_ZSTD` | The client stops sending `isUseLz4` in `Login`, so the server doesn't Zstd-compress |
 | 20 | named `ENABLE_CDN_SPEED_TEST` | Sets a `tcpSecurityEnabled` value that the 1.0.364 connection constructor ignores |
-| 25 | ShuMei SDK on | When off, `shumeiBoxId` is `""` |
+| 25 | ShuMei SDK on | When off, the SDK is never started, `shumeiBoxId` is `""`, `shumei.request` is never sent, and the in-game risk and create-role gates are off |
 | 26 | `ENABLE_SERVER_WS_CONNECTION` | Connect to `ws_ip` on port 80 with connection type 1 |
 | 29 | `ENABLE_CROSS_FORWARD` | Together with the Lua switch `EnableServerRangeRouting`, sets the forward bit and server id on every send |
 | 44 | `ENABLE_CONNECT_GAME_WEBSOCKET_FALLBACK` | Every second connect retry uses the WebSocket path |
 
-The forward bit in the 2026-10-04 capture suggests switch 29 is on for the iOS app today; the server still accepts `goclient`'s frames without it. `goclient` reads switches 4 and 5 (with either on, it leaves `isUseLz4` out of the `Login` and keeps its own framing) and 25 (an empty `shumeiBoxId` when off). It also logs 21, 26, 29, 36, 44 and 46, but doesn't act on them.
+The forward bit in the 2026-10-04 capture suggests switch 29 is on for the iOS app today; the server still accepts `goclient`'s frames without it. `goclient` reads switches 4 and 5 (with either on, it leaves `isUseLz4` out of the `Login` and keeps its own framing) and 25 (an empty `shumeiBoxId` when off; it also skips `-cs-shumei-gen`). It also logs 21, 26, 29, 36, 44 and 46, but doesn't act on them.
 
 <Check>
 **Settled: the shipped client never sends a `Handshake`**

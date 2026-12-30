@@ -13,7 +13,7 @@ The protocol uses three ShuMei-related identifiers that are easy to conflate:
 |---|---|---|
 | `smid` | `deviceprofile/v4` response, `detail.deviceId` | The ShuMei Machine ID that the server assigns (88 characters). |
 | `shumeiBoxId` | `Login` request field | What the SDK's `getDeviceId()` returns: `"B"` + `smid` (89 characters) once the server has assigned one. Before that, it returns a `"D"`-prefixed local value instead. Empty is a first-class, non-error client path. |
-| `shumeiId` | server push `push.shumei.id`, ~0.5 s after `Login` | A separate server-issued value; the client caches it and reports it as `ta.lw_shumei_id` in its *next* `Login`. It is **not** the `shumeiBoxId` sent in the current request. Since the 1.0.370 follow-up `goclient` keeps it in the session config's `shumeiId` (recorded by `pcap -session-out`, saved by a run as the push arrives, for the config's own `deviceId`) and the iOS `Login` sends it as `ta` `lw_shumei_id`. |
+| `shumeiId` | server push `push.shumei.id`, ~0.5 s after `Login` | A separate server-issued value; the client caches it under the PlayerPrefs key `LW_CacheShumeiDeviceId` and reports it as `ta.lw_shumei_id` in its *next* `Login`. It is **not** the `shumeiBoxId` sent in the current request. Since the 1.0.370 follow-up `goclient` keeps it in the session config's `shumeiId` (recorded by `pcap -session-out`, saved by a run as the push arrives, for the config's own `deviceId`) and the iOS `Login` sends it as `ta` `lw_shumei_id`. |
 
 ## The flow
 
@@ -152,6 +152,33 @@ decompiled Java builder references `enc` or `sid`.
 The `detail` object (`l1l11I1l.l11l1111I11l`) carries `deviceId` (the smid),
 `oldDeviceId`, `sid`, `c`, `t` (`l11l111llI1l.java`).
 
+## The game-side SDK wrapper and `shumei.request`
+
+The 1.0.371 C# wraps the native SDK in `ShumeiSdkManager` (`Assembly-CSharp.decompiled.cs:59904-60151`, static-analysis-only). The game controls it with switches 25 (`ENABLE_SHUMEI_SDK`) and 36 (`ENABLE_SHUMEI_CREATE_ACCOUNT_RISK_BAN`). Switch 25 gates the wrapper itself, including `CallCreate`, `GetLoginSmsdkId`, `shumei.request`, and the risk checks below.
+
+After `client_config` is parsed in `CheckResVersionState`, the game calls `CallCreate()` (`:9708`). `CallCreate` does nothing when switch 25 is off and ignores a repeat call once the state has left `None` (`:59942`, `:59958-59971`). The native side reports back through `OnShumeiSdkInitSuccess`/`OnShumeiSdkInitError` (`:59973-59991`).
+
+In addition to the Login field, the wrapper has a separate message, `shumei.request {boxId, _id}` (`ShumeiSendDeviceIdMessage`, `:84261-84299`). It is sent in two places:
+
+- `AccountSelectState` sends it when the login-server connection succeeds, only when switch 36 is on and no risk push has arrived (`:9178-9181`).
+- `EnterGameState` sends it when loading finishes (`:12417`).
+
+`SendDeviceIdToServer()` sets `_isSendRequested`; `TrySendDeviceId()` (`:60000-60047`) then aborts if the Login already consumed the device ID (`_hasBeenUsedByLogin`), sends the device ID as `boxId` when the SDK initialized successfully, or sends `boxId: ""` and tracks `ShumeiSdkInitError` when initialization failed. If initialization succeeded with an empty device ID, it sends nothing and the state stays `InitSuccess`. A reply carrying `errorCode` shows a tip; a clean reply only logs.
+
+The Login itself still uses `GetLoginSmsdkId()` (`:83168`), which returns `""` unless switch 25 is on and the state is `InitSuccess` or `SentToServerSuccess`. A successful call marks the ID as used by the Login, so a later `SendDeviceIdToServer()` will not send `shumei.request`. The Login response's `new_version` feeds `SetMostNewVersion` (`:83255-83259`).
+
+`goclient` does not send `shumei.request`; it either replays a configured `shumeiBoxId` or mints one locally with `-cs-shumei-gen` (see [Go implementation](#go-implementation)).
+
+### How the client puts `lw_shumei_id` into `ta`
+
+The push handler stores `shumeiId` in `LW_CacheShumeiDeviceId` and sets the ThinkingData
+superproperty `lw_shumei_id` (`PushShumeiIdMessage.lua:14-18`). At check-version startup
+`SetDeviceIdSuperProperty` reads the cached value and also sets `lw_device_id` and `lw_airKey` as
+superproperties (`Assembly-CSharp:9339`, `:59122-59130`). The Login's `ta` is ThinkingData's preset
+properties merged with the superproperties (`GetTaPresetProp`, `:59275-59284`, sent at `:83077`), so
+the real client's `ta` carries those three values on Android as well as iOS. `goclient` keeps the
+Android `ta` values blank by design; see `internal/auth/identity.go`.
+
 ## How ShuMei drives account bans
 
 The `shumeiBoxId` isn't only a stored fingerprint. It feeds a ShuMei-backed
@@ -163,29 +190,45 @@ the server sets to `1` or `2` when it classifies the device behind the login as 
 
 | Push | When | Client handler | Effect |
 |---|---|---|---|
-| `login.push.shumei.exception.level` | while the account-selection screen is connected to the login server, before a zone is chosen | `AccountSelectState.OnPushShumeiExceptLevel` (`Assembly-CSharp:8915-8929`) | hides the **New Game** button when `creat_account_rick_level == 1` |
-| `push.shumei.exception.level` | in game, after `init` | `AccountManager:OnPushShumeiExceptionLevel` (`AccountManager.lua:526-540`) | opens the account-ban popup when the level is `1` or `2` |
+| `login.push.shumei.exception.level` | while the account-selection screen is connected to the login server, before a zone is chosen | `AccountSelectState.OnPushShumeiExceptLevel` (`Assembly-CSharp:8978-8992`) | hides **New Game** when `creat_account_rick_level == 1`; with switch 36 on it starts hidden and is shown after 1.5 s if no push arrives |
+| `push.shumei.exception.level` | in game, after `init` | `AccountManager:OnPushShumeiExceptionLevel` (`AccountManager.lua:526-540`) | opens the account-ban popup when the level is `1` or `2`, provided switch 25 is on, the client is not PC, and switch 36 is on |
 
-The login-server variant tests only `== 1` (`Assembly-CSharp:8921`); the in-game one treats both
-`1` and `2` as a ban (`AccountManager.lua:486-494`). Both are gated client-side on
-`ClientSwitch.IsOn(36)` (`ENABLE_SHUMEI_CREATE_ACCOUNT_RISK_BAN`, `Assembly-CSharp:44163`): with the
-switch off, the real client still shows **New Game** and never pops the ban, whatever the level the
-server pushed. The server's decision to push is independent of that switch.
+Switch 36 (`ENABLE_SHUMEI_CREATE_ACCOUNT_RISK_BAN`, `Assembly-CSharp:44459`) does not gate the
+login-server push handler. On the account-select screen it controls three things: the screen
+starts with **New Game** hidden (`ShowNewGame(!_enableShumei)`, `:8960-8966`), its 1.5 s
+fallback shows the button when no push arrives (`:9068-9082`), and a successful login-server
+connection sends `shumei.request` (`:9178-9181`). The handler itself always sets
+`newGameBannedByShumei = level == 1` and calls `ShowNewGame(!newGameBannedByShumei)` (`:8978-8992`),
+so with switch 36 off a level-1 push still hides the button, while level 2 does not hide it. The
+server's decision to push is independent of the switch.
+
+The in-game check is stricter. `AccountManager:IsShumeiCreateAccountRisk()` first requires switch 25
+via `ShumeiSdkManager.IsFunctionOpen` and rejects the PC client (`Config.IsPlayPC`), then tests
+`level == 1` or `level == 2` (`AccountManager.lua:486-494`). `TriggerShumeiCreateAccountBan` opens
+`UIAccountBan` only when switch 36 is on, but still tracks telemetry without it outside the early
+level-one window (`AccountManager.lua:496-524`). If the push arrives before guide init finishes, the
+handler stores the level and returns (`:531-539`). On a level-one guide, the popup path runs only
+after `hasShownLevelOneBattleMainView` (`:476-480`), which is set when `UIParkourBattleMainView` is
+created; a push before that sets the level but the trigger does nothing (`:505-517`).
+`UIParkourBattleMainView.lua:542-548` hides the start button on a risk level when switch 36 is on,
+and `LWGuideUtil.lua:246-251` uses a 4.8 s delay instead of 3.5 s when the risk is not active.
 
 ### What the levels mean
 
 The server's own telemetry lumps the reason into one string,
-`shumei_null_or_emulator` (`AccountManager.lua:510-515`), but the two levels map onto its two halves:
+`shumei_null_or_emulator` (`AccountManager.lua:510-515`), and the two levels select different
+contact entrances and titles in the in-game popup:
 
-| Level | In-game effect | Contact escalation | Meaning |
-|---|---|---|---|
-| `1` | ban popup, **New Game** still offered | AIHelp `E021` → `shumei_id_risk_e021` | the device fingerprint is *risky* — an emulator, virtualized, or farm device |
-| `2` | harder ban, **New Game** hidden, title `error_notice_title_001` | AIHelp `E022` → `shumei_id_null_e022` | the ShuMei ID is *null* — the login carried no usable fingerprint |
+| Level | In-game popup | Account-select **New Game** | Contact escalation | Meaning |
+|---|---|---|---|---|
+| `1` | **New Game** button hidden, **Switch Account** shown; title `120069`; ban time `280098` | hidden | AIHelp `E021` → `shumei_id_risk_e021` | the device fingerprint is *risky* — an emulator, virtualized, or farm device |
+| `2` | **New Game** button hidden, **Switch Account** shown; title `error_notice_title_001`; ban time cleared | shown (only `== 1` hides it) | AIHelp `E022` → `shumei_id_null_e022` | the ShuMei ID is *null* — the login carried no usable fingerprint |
 
-The level-to-contact mapping is `UIAccountBanView.lua:121-149` (`contactType 2` → `E021`,
-`contactType 3` → `E022`) and the contact entrances are `Assembly-CSharp:238427-238432`. So
-`creat_account_rick_level == 2` is the "no ShuMei ID at all" case, and it's the one the client treats
-as permanent: the popup offers no way to start a new game.
+Both levels hide `new_game_btn` in `UIAccountBanView` and show `switch_account_btn`
+(`UIAccountBanView.lua:122-149`). Level 2 differs by `contactType = 3` (`E022`, `:145`,
+`:226-229`), the `error_notice_title_001` title, and cleared ban-time fields. The contact entrances
+are `Assembly-CSharp:239679-239683`. The meaning column is an inference from the AIHelp entrance
+ids; the client code itself only switches on the level number.
 
 This risk push is a separate surface from the `Login` rejection ban (`ec=28`, `ep[0]` starting with
 `4;`). The `Login` ban is the account-level `ERROR_BANID` documented in
@@ -194,11 +237,20 @@ targets the *device behind the account* rather than a specific role.
 
 ### A stale build is a separate ShuMei gate
 
-`ShumeiSdkManager.IsForbidCreateRole` (`Assembly-CSharp:59785-59841`) blocks **new role creation** on
-a different signal: when the server has set the player switch `shumei_new_user_check` and the client's
-claimed `appVersion` is more than `login_shumei_level_limit.k6` minor-versions behind the server's
-`new_version`, the client shows a "go to the store" dialog instead of creating the role. It's a version
-gate, not a ban, but it's ShuMei-branded and targets the same fresh-account flow.
+`ShumeiSdkManager.IsForbidCreateRole` (`Assembly-CSharp:60072-60128`) blocks **new role creation** on
+a different signal. It requires switch 25 on, the player switch `shumei_new_user_check`, a non-empty
+`_mostNewVersion` (filled from the Login response's `new_version`, `:83255-83259`), and a positive
+`login_shumei_level_limit.k6` from the item table (`k6` is `10` in tables 40589, 40863, 40931 and
+40962). It splits the installed **`Application.version`** (not the Login's claimed `appVersion`) and
+`new_version` into three dot-separated numbers and computes
+`Δmajor*10000 + Δminor*100 + Δpatch`. A gap above `k6` forbids role creation (`:60101-60127`); the
+formula is a weighted linear difference, not a count of minor versions.
+
+The gate is called from `UIRolesCell.lua:100-104` before opening the server picker and from
+`UIParkourBattleMainView.lua:549-551` on the level-one guide. Both call
+`GotoStoreToUpgrade()`, which shows the localized `shumei_version_gap` dialog with the `Google Play`
+or `AppStore` name and opens `GlobalData.downloadurl` (`:60130-60146`). It's a version gate, not a
+ban, but it's ShuMei-branded and targets the same fresh-account flow.
 
 ### What this means for a clean-room client
 
